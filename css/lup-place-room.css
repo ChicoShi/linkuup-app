@@ -511,3 +511,69 @@ md-dialog.md-default-theme:not(.place-dialog) .md-button {border:0;border-radius
 /* Keep the menu in its usual location before publication, with a quiet state. */
 .place-tool.place-menu-entry.is-unpublished {color:#9aadc0;background:#142337;border:1px dashed #3b5065;box-shadow:none;}
 .place-tool.place-menu-entry.is-unpublished:hover,.place-tool.place-menu-entry.is-unpublished:focus-visible {color:#d9e6f2;border-color:#8ca5bc;}
+
+/* Tab Pill Glide: let the selected control drive one non-interactive highlight.
+   Keep the existing per-button highlight on browsers without :has(). */
+@supports selector(:has(> .active)) {
+  .location-page.lup-place md-tabs.place-tabs > md-tabs-wrapper,
+  .lup-place .place-inbox-switch {
+    border-radius: 28px;
+    background: linear-gradient(180deg, #0d1629, #101c31);
+    border-color: #9bcfff38;
+  }
+  .lup-place .place-inbox-switch {
+    position: relative;
+    gap: 0;
+  }
+  .location-page.lup-place md-tabs.place-tabs md-pagination-wrapper,
+  .lup-place .place-inbox-switch {
+    isolation: isolate;
+    --pill-offset: 0%;
+  }
+  .lup-place .place-tabs md-pagination-wrapper:has(> md-tab-item:nth-child(2).md-active),
+  .lup-place .place-inbox-switch:has(> button:nth-child(2).active) {
+    --pill-offset: 100%;
+  }
+  .lup-place .place-tabs md-pagination-wrapper:has(> md-tab-item:nth-child(3).md-active) {
+    --pill-offset: 200%;
+  }
+  .lup-place .place-tabs md-pagination-wrapper:has(> md-tab-item.md-active)::before,
+  .lup-place .place-inbox-switch:has(> button.active)::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: calc(100% / 3);
+    border-radius: 24px;
+    background: linear-gradient(115deg, #234f76, #2b426c 65%, #393f6c);
+    box-shadow: inset 0 0 0 1px #93d8ff80, inset 0 2px 6px #bce7ff24, 0 2px 10px #020e215c;
+    transform: translateX(var(--pill-offset));
+    transition: transform 300ms cubic-bezier(.22,.85,.25,1);
+  }
+  .lup-place .place-inbox-switch:has(> button.active)::before {
+    inset: 4px auto 4px 4px;
+    width: calc(50% - 4px);
+  }
+  .location-page.lup-place md-tabs.place-tabs md-tab-item,
+  .lup-place .place-inbox-switch button {
+    border-radius: 24px;
+    outline-offset: -3px;
+  }
+  .location-page.lup-place md-tabs.place-tabs md-tab-item.md-active,
+  .lup-place .place-inbox-switch button.active {
+    color: #f5fbff;
+    background: transparent;
+  }
+  .lup-place .md-active .place-tab-count,
+  .lup-place .place-inbox-switch button.active b {
+    background: #ade4ff;
+    color: #12243a;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lup-place .place-tabs md-pagination-wrapper:has(> md-tab-item.md-active)::before,
+    .lup-place .place-inbox-switch:has(> button.active)::before {
+      transition: none;
+    }
+  }
+}
