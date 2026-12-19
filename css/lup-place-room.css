@@ -537,8 +537,8 @@ md-dialog.md-default-theme:not(.place-dialog) .md-button {border:0;border-radius
   .lup-place .place-tabs md-pagination-wrapper:has(> md-tab-item:nth-child(3).md-active) {
     --pill-offset: 200%;
   }
-  .lup-place .place-tabs md-pagination-wrapper:has(> md-tab-item.md-active)::before,
-  .lup-place .place-inbox-switch:has(> button.active)::before {
+  .lup-place .place-tabs md-pagination-wrapper::before,
+  .lup-place .place-inbox-switch::before {
     content: "";
     position: absolute;
     pointer-events: none;
@@ -551,7 +551,7 @@ md-dialog.md-default-theme:not(.place-dialog) .md-button {border:0;border-radius
     transform: translateX(var(--pill-offset));
     transition: transform 300ms cubic-bezier(.22,.85,.25,1);
   }
-  .lup-place .place-inbox-switch:has(> button.active)::before {
+  .lup-place .place-inbox-switch::before {
     inset: 4px auto 4px 4px;
     width: calc(50% - 4px);
   }
@@ -571,8 +571,8 @@ md-dialog.md-default-theme:not(.place-dialog) .md-button {border:0;border-radius
     color: #12243a;
   }
   @media (prefers-reduced-motion: reduce) {
-    .lup-place .place-tabs md-pagination-wrapper:has(> md-tab-item.md-active)::before,
-    .lup-place .place-inbox-switch:has(> button.active)::before {
+    .lup-place .place-tabs md-pagination-wrapper::before,
+    .lup-place .place-inbox-switch::before {
       transition: none;
     }
   }
