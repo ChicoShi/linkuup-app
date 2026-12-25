@@ -108,17 +108,19 @@ angular.module('LUP').config(function($routeProvider) {
     $scope.refreshGastro = function() {
         var sequence = ++gastroSequence, room = $scope.data.room, rid = String(room.id());
         $scope.data.gastroAvailable = false;
+        $scope.data.gastroOrdering = false;
         if (!['app.localhost','localhost','127.0.0.1'].includes(location.hostname)) {
             $scope.data.gastroState = 'unavailable'; return Promise.resolve();
         }
         $scope.data.gastroState = 'loading';
         var abort = new AbortController(), timer = setTimeout(function(){abort.abort();},10000);
         function current(){return !gastroDestroyed && sequence===gastroSequence && String($scope.data.room.id())===rid;}
+        // "unavailable" is the local pilot gate above, "forbidden" is the answer of the server.
         // Ordering is for members. Guests get "forbidden" there, which is no outage: show them the public card instead.
         function load(method) {
             return fetch('/backend/index.php?_mo=LinkUUp&_me='+method+'&_fmt=json&_ajax=1&room='+encodeURIComponent(rid),{credentials:'same-origin',signal:abort.signal}).then(function(r){
                 if(r.status===403 && method==='GastroLocal')return load('GastroMenu');
-                if(!r.ok){var failure=new Error('Gastro request failed');failure.gastroState=r.status===403?'unavailable':'service';throw failure;}
+                if(!r.ok){var failure=new Error('Gastro request failed');failure.gastroState=r.status===403?'forbidden':'service';throw failure;}
                 return r.json();
             });
         }

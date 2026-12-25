@@ -838,10 +838,18 @@ angular.module('LUP').config(function($routeProvider) {
 		track.focus();
 		if (track.lupViewer) { return; }
 		track.lupViewer = true;
+		var width = track.clientWidth;
 		track.addEventListener('scroll', function() {
+			// Turning the phone changes the width first. The old offset would then point at another photo.
+			if (track.clientWidth !== width) { return; }
 			var shown = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
 			if (shown !== $scope.data.galleryIndex) { $scope.$evalAsync(function() { $scope.data.galleryIndex = shown; }); }
 		}, {passive: true});
+		new ResizeObserver(function() {
+			if (!track.clientWidth || track.clientWidth === width) { return; }
+			width = track.clientWidth;
+			track.scrollLeft = $scope.data.galleryIndex * width;
+		}).observe(track);
 		track.addEventListener('keydown', function(event) {
 			var step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
 			if (step) { event.preventDefault(); $scope.stepGallery(step); }

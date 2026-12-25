@@ -97,6 +97,7 @@ md-dialog.lup-topup-dialog {width:min(420px,calc(100vw - 24px));max-width:none;m
 .lup-topup-dialog .topup-note {margin:12px 0 0;font-size:13px;line-height:1.5;color:#a9c0dd;}
 .lup-topup-dialog md-dialog-actions {padding:16px 24px 22px;}
 .lup-topup-dialog .topup-next {display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;border:0;border-radius:26px;background:linear-gradient(100deg,#a9dcff,#c3b8ff);color:#10203a;font:500 16px/1 Ubuntu,Roboto,sans-serif;cursor:pointer;}.lup-topup-dialog .topup-next i {font-size:20px;color:inherit;}
+.lup-topup-dialog .topup-next:disabled {background:#dcebff14;box-shadow:inset 0 0 0 1px #ffffff24;color:#c9d6f2;cursor:not-allowed;}
 .lup-topup-dialog button:focus-visible {outline:2px solid #9bcfff;outline-offset:2px;}
 @media (prefers-reduced-motion:reduce) {.profile-page .profile-gallery .gallery-tile img,.lup-place .place-people-list .place-person-actions button {transition:none;}.profile-page .profile-gallery .gallery-tile:hover img {transform:none;}}
 /* Five amounts: three on top, two below. */
