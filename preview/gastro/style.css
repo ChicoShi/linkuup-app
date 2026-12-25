@@ -219,3 +219,17 @@ button:not(:disabled):hover{background:#263f58;color:var(--ink);border-color:#a8
 .order-queue{max-width:760px;margin:0 auto}.queue-heading{margin:24px 0 16px}.queue-heading h2{font-size:20px;margin:0 0 8px}.queue-heading h2 span{font-variant-numeric:tabular-nums;margin-left:8px}.queue-heading p{color:#aebed3;font-size:13px;margin:0}
 .queue-ticket{background:#10243e;border:1px solid #314863;border-radius:18px;padding:18px;margin-bottom:16px;min-width:0}.queue-ticket .ticket-head{align-items:flex-start;gap:12px}.queue-ticket .ticket-head>div{min-width:0}.queue-ticket .ticket-head strong{font-size:23px}.queue-ticket .ticket-head small{display:block;margin-top:6px;color:#aebed3;font-size:12px}.queue-ticket .badge{white-space:normal;text-align:center}.queue-ticket ul{padding:16px 0;margin:16px 0;border-top:1px solid #314863;border-bottom:1px solid #314863;list-style:none}.queue-ticket li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start;margin:12px 0}.queue-ticket li span{overflow-wrap:anywhere}.queue-ticket li strong{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.ticket-total{display:flex;justify-content:space-between;gap:12px;margin:16px 0}.ticket-total small{display:block;font-size:12px;color:#aebed3;margin-top:5px}.ticket-total>strong{font-size:21px;white-space:nowrap;font-variant-numeric:tabular-nums}.queue-ticket button{min-height:44px}.queue-ticket .ticket-actions{gap:8px}.operator-workspace>.order-history{max-width:760px;margin:24px auto}.queue-ticket:focus-within{border-color:#8baacf}
 @media(max-width:360px){.queue-ticket{padding:12px}.queue-ticket .ticket-head strong{font-size:21px}.queue-ticket .ticket-actions button{font-size:13px}}
+
+/* Accent (Grenadine pink) marks what the guest has chosen and the one button that orders. */
+.dish .add.is-chosen,.add.is-chosen.is-chosen {background:#f48067;border-color:transparent;color:#1c1224;}
+#dialog-body #submit-order:not(:disabled) {background:#f48067;border-color:transparent;color:#1c1224;}
+#topup-form .topup-amounts {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0;}
+#topup-form .topup-amounts button {min-width:0;min-height:48px;padding:0 2px;border:0;border-radius:15px;font-size:14px;white-space:nowrap;background:#dcebff1a;box-shadow:inset 0 1px 1px #ffffff4d,inset 0 0 0 .5px #ffffff29;color:#eef4ff;}
+#topup-form .topup-amounts button[aria-pressed=true] {background:#f48067;color:#1c1224;}
+#topup-form .topup-methods {display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px;padding:0;list-style:none;}
+#topup-form .topup-methods li {display:flex;align-items:center;gap:8px;min-height:36px;padding:0 13px;border-radius:18px;background:#dcebff14;font-size:13px;}
+#topup-form .topup-methods em {font-style:normal;font-size:12px;color:#a9c0dd;}
+dialog #notice {z-index:5;}
+/* Inside the app sheet this bar stays on top, so the list scrolls below the round close button and never under it. */
+body.embedded .testbar {position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 60px;background:#131f38;}
+html:has(body.embedded) {scroll-padding:64px 0 84px;}

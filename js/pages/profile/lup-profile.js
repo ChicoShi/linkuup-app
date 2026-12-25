@@ -826,6 +826,38 @@ angular.module('LUP').config(function($routeProvider) {
 		setTimeout($scope.$apply.bind($scope), 1);
 	};
 
+	/** Photo viewer: native scroll snapping gives swiping, the arrows only scroll the same track. */
+	$scope.data.galleryIndex = 0;
+	function galleryViewer() { return document.getElementById('lup-gallery-viewer'); }
+	$scope.openGalleryViewer = function(index) {
+		var viewer = galleryViewer(), track = viewer && viewer.querySelector('.gallery-track');
+		if (!track || !viewer.showModal) { return; }
+		$scope.data.galleryIndex = index;
+		if (!viewer.open) { viewer.showModal(); }
+		track.scrollLeft = index * track.clientWidth;
+		track.focus();
+		if (track.lupViewer) { return; }
+		track.lupViewer = true;
+		track.addEventListener('scroll', function() {
+			var shown = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+			if (shown !== $scope.data.galleryIndex) { $scope.$evalAsync(function() { $scope.data.galleryIndex = shown; }); }
+		}, {passive: true});
+		track.addEventListener('keydown', function(event) {
+			var step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+			if (step) { event.preventDefault(); $scope.stepGallery(step); }
+		});
+	};
+	$scope.stepGallery = function(step) {
+		var viewer = galleryViewer(), track = viewer && viewer.querySelector('.gallery-track');
+		if (track) { track.scrollBy({left: step * track.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+	};
+	$scope.closeGalleryViewer = function() { var viewer = galleryViewer(); if (viewer && viewer.open) { viewer.close(); } };
+	$scope.deleteShownGalleryImage = function() {
+		var image = $scope.data.galleryImages[$scope.data.galleryIndex];
+		$scope.closeGalleryViewer();
+		return image && $scope.deleteGalleryImage(image);
+	};
+
 	/**
 	 * Delete gallery image.
 	 */

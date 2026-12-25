@@ -5,7 +5,7 @@ angular.module('LUP').
 controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $location, $mdMedia, $mdSidenav, $mdToast, $mdDialog, $translate,
 		WebsocketSrvc, RequestSrvc, LoadingSrvc, PositionSrvc, ErrorSrvc,
 		UserSrvc, RoomSrvc, ChatSrvc, EnumSrvc, TypeSrvc,
-		SettingsSrvc, ConfigSrvc, FXSrvc, DialogSrvc, ShoutSrvc, DistanceSrvc,
+		SettingsSrvc, ConfigSrvc, FXSrvc, DialogSrvc, TopupSrvc, ShoutSrvc, DistanceSrvc,
 		CategorySrvc, NotificationSrvc, CountrySrvc, TimezoneSrvc) {
 	
 	// Hook Services into model globals;
@@ -522,7 +522,9 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	};
 	$scope.gotoBackend = function() { $scope.gotoExternal(window.LUP_CONFIG.server); };
 	$scope.gotoBuyCredits = function() {
-		$scope.gotoExternal(window.LUP_CONFIG.server + 'paymentcredits.ordercredits.html');
+		return $scope.closeLeft().then(function() { return TopupSrvc.open($scope.data.ownUser.credits()); }).then(function(choice) {
+			$scope.gotoExternal(window.LUP_CONFIG.server + 'paymentcredits.ordercredits.html?co_credits=' + encodeURIComponent(choice.credits));
+		})['catch'](angular.noop);
 	};
 	$scope.openShout = function() {
 		return $scope.closeLeft().then(function() { return ShoutSrvc.open(); }).then(function(result) {

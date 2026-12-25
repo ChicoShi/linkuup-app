@@ -114,15 +114,23 @@ angular.module('LUP').config(function($routeProvider) {
         $scope.data.gastroState = 'loading';
         var abort = new AbortController(), timer = setTimeout(function(){abort.abort();},10000);
         function current(){return !gastroDestroyed && sequence===gastroSequence && String($scope.data.room.id())===rid;}
-        return fetch('/backend/index.php?_mo=LinkUUp&_me='+($scope.data.authenticated===false?'GastroMenu':'GastroLocal')+'&_fmt=json&_ajax=1&room='+encodeURIComponent(rid),{credentials:'same-origin',signal:abort.signal})
-            .then(function(r){if(!r.ok)throw new Error('Gastro request failed');return r.json();})
+        // Ordering is for members. Guests get "forbidden" there, which is no outage: show them the public card instead.
+        function load(method) {
+            return fetch('/backend/index.php?_mo=LinkUUp&_me='+method+'&_fmt=json&_ajax=1&room='+encodeURIComponent(rid),{credentials:'same-origin',signal:abort.signal}).then(function(r){
+                if(r.status===403 && method==='GastroLocal')return load('GastroMenu');
+                if(!r.ok){var failure=new Error('Gastro request failed');failure.gastroState=r.status===403?'unavailable':'service';throw failure;}
+                return r.json();
+            });
+        }
+        return load($scope.data.authenticated===false?'GastroMenu':'GastroLocal')
             .then(function(raw){var g=raw && (raw.data||raw);if(!g || typeof g.canManage!=='boolean')throw new Error('Invalid Gastro response');
                 $scope.$evalAsync(function(){if(!current())return;
                     $scope.data.gastroAvailable=!!(g.canManage||g.menuPublished||g.orderingEnabled||(Array.isArray(g.orders)&&g.orders.length));
+                    $scope.data.gastroOrdering=!!g.orderingEnabled;
                     $scope.data.gastroState='ready';
                     $scope.$emit('lup-gastro-context',$scope.data.gastroAvailable?{id:rid,name:room.name(),canManage:g.canManage}:null);
                 });
-            }).catch(function(){$scope.$evalAsync(function(){if(current())$scope.data.gastroState='error';});})
+            }).catch(function(failure){$scope.$evalAsync(function(){if(current())$scope.data.gastroState=(failure && failure.gastroState)||'error';});})
             .finally(function(){clearTimeout(timer);});
     };
     function notifyGastro(frame, message) {

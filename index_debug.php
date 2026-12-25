@@ -109,6 +109,7 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <link rel="stylesheet" href="css/lup-place-room.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-place-atmosphere.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-glass-frame.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-glas.css<?=$v?>">
 
 </head>
 
@@ -222,6 +223,7 @@ window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
   <script src="js/service/lup-room-service.js<?=$v?>"></script>
   <script src="js/service/lup-settings-service.js<?=$v?>"></script>
 	<script src="js/service/lup-shout-service.js<?=$v?>"></script>
+	<script src="js/service/lup-topup-service.js<?=$v?>"></script>
 	<script src="js/service/lup-distance-service.js<?=$v?>"></script>
   <script src="js/service/lup-storage-service.js<?=$v?>"></script>
   <script src="js/service/lup-timezone-service.js<?=$v?>"></script>
