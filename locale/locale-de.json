@@ -603,6 +603,7 @@
 	"NAV_OPEN": "Ort entdecken",
 	"NAV_ROUTE": "Route",
 	"NAV_QR": "QR-Code anzeigen",
+	"NAV_QR_SHORT": "QR-Code",
 	"NAV_CHAT": "Chat betreten",
 	"NAV_EMPTY": "Hier ist noch kein Treffer.",
 	"NAV_EMPTY_HINT": "Ändere die Suche, Kategorie oder Entfernung.",

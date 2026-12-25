@@ -106,7 +106,13 @@ md-dialog.lup-topup-dialog {width:min(420px,calc(100vw - 24px));max-width:none;m
 .lup-topup-dialog .topup-amounts button {padding:13px 12px;}
 .lup-topup-dialog .topup-amounts span {font-size:12px;white-space:nowrap;}
 
-/* Nearby: whoever is at the place gets one clear next step, in the accent colour. */
-.nearby .nav-actions:has(.is-here) {display:grid;grid-template-columns:minmax(0,1fr) 48px;}
-.nearby .nav-actions .nav-route-chat.is-here {grid-column:1/-1;order:-1;width:100%;min-height:48px;border-color:transparent;background:var(--lup-akzent);color:var(--lup-akzent-tinte);box-shadow:var(--lup-glas-kante);white-space:nowrap;}
-.nearby .nav-actions .nav-route-chat.is-here :is(i,span) {color:inherit;white-space:nowrap;}
+/* Nearby: one highlighted step across the card, two equal glass buttons below it. */
+.navigator-view.nearby .nav-actions {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.navigator-view.nearby .nav-actions > * {min-height:48px;border-radius:16px;white-space:nowrap;}
+.navigator-view.nearby .nav-actions > :is(.nav-open,.is-here) {grid-column:1/-1;}
+.navigator-view.nearby .nav-actions > .is-here {order:-1;border-color:transparent;background:var(--lup-akzent);color:var(--lup-akzent-tinte);box-shadow:var(--lup-glas-kante);}
+.navigator-view.nearby .nav-actions > .is-here :is(i,span) {color:inherit;white-space:nowrap;}
+.navigator-view.nearby .nav-actions:has(.is-here) > .nav-open {grid-column:auto;}
+.navigator-view.nearby .nav-actions:has(.is-here) > .nav-open i {display:none;}
+.navigator-view.nearby .nav-actions > :is(.nav-qr,.nav-route-chat:not(.is-here)),.navigator-view.nearby .nav-actions:has(.is-here) > .nav-open {border-color:transparent;background:var(--lup-glas);box-shadow:var(--lup-glas-kante);color:#eef4ff;font:500 14px/1.2 Ubuntu,Roboto,sans-serif;}
+.navigator-view.nearby .nav-actions > .nav-qr {display:flex;align-items:center;justify-content:center;gap:7px;padding:0 9px;}
