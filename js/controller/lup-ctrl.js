@@ -135,8 +135,10 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		$scope.friendArrivalShown[notification.id()] = true;
 		var toast = $mdToast.simple()
 			.toastClass('lup-friend-arrival-toast')
-			.textContent(friend.displayName() + ' ist jetzt bei ' + room.name())
-			.action('Ansehen')
+			// This is plain text, so "&" in a name must not become "&amp;".
+			.textContent(window.t('FRIEND_ARRIVED', {friend: friend.displayName(), place: room.name()}, undefined, undefined, null))
+			.action(window.t('FRIEND_ARRIVED_SHOW'))
+			.dismissHint(window.t('FRIEND_ARRIVED_HINT'))
 			.highlightAction(true)
 			.hideDelay(6500)
 			.position('top right');
@@ -297,14 +299,14 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	
 	$scope.failedConnection = function(error) {
 		console.log('LUPCtrl.failedConnection()', error);
-		return ErrorSrvc.showError($translate.instant('err_websocket_connection'), 'Connection').then(function() {
+		return ErrorSrvc.showError($translate.instant('err_websocket_connection'), $translate.instant('ERR_TITLE_CONNECTION')).then(function() {
 			return $scope.fatalError().then($scope.gotoLogin);
 		})['catch']($scope.catchUnknown);
 	};
 	
 	$scope.failedTimezone = function(error) {
 		console.log('LUPCtrl.failedTimezone()', error);
-		return ErrorSrvc.showError("Ihre Zeitzone wurde nicht ermittelt: " + error.message, 'Timezone').
+		return ErrorSrvc.showError($translate.instant('ERR_TIMEZONE')).
 			then(function(){
 				$scope.gotoLogin();
 			});
@@ -312,7 +314,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	
 	$scope.failedPosition = function(error) {
 		console.log('LUPCtrl.failedPosition()', error);
-		return ErrorSrvc.showError($translate.instant('err_no_location'), 'Position').then(function() {
+		return ErrorSrvc.showError($translate.instant('err_no_location'), $translate.instant('ERR_TITLE_LOCATION')).then(function() {
 			// The alert has one affirmative action. Retrying here keeps the user in
 			// context and lets a late GPS fix or newly granted permission recover.
 			return PositionSrvc.probe().then(function(position) {
@@ -395,7 +397,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		if (WebsocketSrvc.isPageUnloading()) {
 			return;
 		}
-		ErrorSrvc.showError('Connection Failed', 'Websocket').then(function() {
+		ErrorSrvc.showError($translate.instant('ERR_CONNECTION_LOST'), $translate.instant('ERR_TITLE_CONNECTION')).then(function() {
 //			$scope.gotoLogin();
 			setTimeout($scope.initConnection, 500);
 		})['catch']($scope.catchUnknown);
@@ -491,8 +493,8 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
             var requestAtOpen=gastroRequest;
             if(!venues.length)return;
             var choice=venues.length===1?$q.when(venues[0].id):$mdDialog.show({
-                template:'<md-dialog aria-label="{{title}}"><md-dialog-content class="md-dialog-content"><h2>{{title}}</h2><md-list><md-list-item ng-repeat="venue in venues" ng-click="choose(venue.id)"><p>{{venue.name}}</p></md-list-item></md-list></md-dialog-content><md-dialog-actions><md-button ng-click="cancel()">{{closeLabel}}</md-button></md-dialog-actions></md-dialog>',
-                locals:{venues:venues},controller:function($scope,$mdDialog,venues){$scope.venues=venues;$scope.title=$translate.instant('GASTRO_CHOOSE_LOCATION');$scope.closeLabel=$translate.instant('GASTRO_CLOSE');$scope.choose=function(id){$mdDialog.hide(id)};$scope.cancel=function(){$mdDialog.cancel()};}
+                templateUrl:'js/dialogs/lup-venue-dialog.html?v='+window.LUP_BUILD,parent:angular.element(document.body),clickOutsideToClose:true,
+                locals:{venues:venues},controller:['$scope','$mdDialog','venues',function($scope,$mdDialog,venues){$scope.venues=venues;$scope.choose=function(id){$mdDialog.hide(id)};$scope.cancel=function(){$mdDialog.cancel()};}]
             });
             return choice.then(function(id){return $scope.closeLeft().then(function(){
                 if(!$scope.data.authenticated || gastroRequest!==requestAtOpen || $location.path()!==routeAtOpen || !$scope.gastroVenues.some(function(v){return v.id===id}))return;
@@ -527,9 +529,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		})['catch'](angular.noop);
 	};
 	$scope.openShout = function() {
-		return $scope.closeLeft().then(function() { return ShoutSrvc.open(); }).then(function(result) {
-			return ErrorSrvc.showMessage('Gesendet im Umkreis von ' + result.radius + ' km an ' + result.locations + ' Locations (' + result.recipients + ' Empfänger).', 'Shout');
-		})['catch'](angular.noop);
+		return $scope.closeLeft().then(function() { return ShoutSrvc.open(); }).then(ShoutSrvc.showSent)['catch'](angular.noop);
 	};
 	$scope.openBuyDistance = function() {
 		return $scope.closeLeft().then(function() { return DistanceSrvc.open(); }).then(function(result) {

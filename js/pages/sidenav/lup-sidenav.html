@@ -29,12 +29,12 @@
 
 	  <md-list-item class="md-1-line nav-friends" ng-click="gotoFriends(data.ownUser)" ng-if="data.ownUser.isAuthed()">
 	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-4"/></svg>
-			<p>{{data.friendsCount}} {{'TITLE_FRIENDS'|translate}}</p>
+			<p>{{'TITLE_FRIENDS'|translate}}</p><span class="nav-count" ng-if="data.friendsCount>0">{{data.friendsCount}}</span>
 	  </md-list-item>
 
 	  <md-list-item class="md-1-line nav-private-messages" ng-click="gotoMessages()" ng-if="data.ownUser.isAuthed()">
 	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4Z"/></svg>
-			<p>{{data.pmCount}} {{'TITLE_PRIVATE_MESSAGES'|translate}}</p>
+			<p>{{'TITLE_PRIVATE_MESSAGES'|translate}}</p><span class="nav-count is-new" ng-if="data.pmCount>0">{{data.pmCount}}</span>
 	  </md-list-item>
 	  
       <md-list-item class="md-1-line nav-events" ng-click="gotoNotification()" ng-if="data.ownUser.isAuthed()">

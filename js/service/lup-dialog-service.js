@@ -28,8 +28,18 @@ service('DialogSrvc', function($q, $mdDialog, $mdSidenav, RequestSrvc) {
 		$mdDialog.show(next.config).then(function(value) { finish(true, value); },
 			function(reason) { finish(false, reason); });
 	};
+	// A second tap must not put the same window with the same content in the queue again.
+	var isWaiting = function(config) {
+		var content = config.content;
+		return !!content && DialogSrvc.lastDialog.some(function(entry) {
+			var other = entry.config.content;
+			return entry.config.templateUrl === config.templateUrl && !!other &&
+				Object.keys(content).every(function(key) { return content[key] === other[key]; });
+		});
+	};
 	DialogSrvc.show = function(config) {
 		console.log('DialogSrvc.show()', config, DialogSrvc.lastDialog);
+		if (isWaiting(config)) return $q.reject();
 		var q = $q.defer();
 		DialogSrvc.lastDialog.push({config: config, q: q});
 		showNextDialog();
@@ -64,6 +74,7 @@ service('DialogSrvc', function($q, $mdDialog, $mdSidenav, RequestSrvc) {
 		var config = {
 			controller: ['$scope', '$mdDialog', DialogController],
 			templateUrl: DialogSrvc.versionedTemplate('js/dialogs/lup-ajax-dialog.html'),
+			content: {title: title},
 			parent: angular.element(document.body),
 			targetEvent: window.event,
 			clickOutsideToClose:true,
@@ -118,9 +129,10 @@ service('DialogSrvc', function($q, $mdDialog, $mdSidenav, RequestSrvc) {
 		DialogSrvc.show({
 			controller: ['$scope', '$mdDialog', DialogController],
 			templateUrl: DialogSrvc.versionedTemplate(templateUrl),
+			content: data || {},
 			parent: angular.element(document.body),
 			targetEvent: window.event,
-			clickOutsideToClose: false,
+			clickOutsideToClose: true,
 		})['catch'](function(reason) { defer.reject(reason); });
 
 		return defer.promise;
@@ -144,6 +156,7 @@ service('DialogSrvc', function($q, $mdDialog, $mdSidenav, RequestSrvc) {
 		DialogSrvc.show({
 			controller: ['$scope', '$mdDialog', DialogController],
 			templateUrl: DialogSrvc.versionedTemplate(templateUrl),
+			content: data || {},
 			parent: angular.element(document.body),
 			targetEvent: window.event,
 			clickOutsideToClose: true,

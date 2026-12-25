@@ -1,11 +1,10 @@
-<md-dialog class="lup-no-menu-dialog" aria-labelledby="no-menu-title" aria-describedby="no-menu-copy">
- <md-dialog-content>
-  <span class="no-menu-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h19l3 4 3-4h19v38H35l-3 4-3-4H10Z M32 16v38 M17 22h8 M17 30h8 M17 38h5 M39 22h8 M39 30h8 M39 38h5"/></svg></span>
-  <span class="no-menu-eyebrow">{{'GASTRO_CARD'|translate}}</span>
-  <h2 id="no-menu-title">{{(cardData.gastroState === 'ready' ? (cardData.gastroAvailable ? 'GASTRO_CARD_READY' : 'GASTRO_NO_MENU_TITLE') : 'GASTRO_CARD_' + cardData.gastroState)|translate}}</h2>
-  <p id="no-menu-copy">{{(cardData.gastroState === 'ready' ? (cardData.gastroAvailable ? 'GASTRO_CARD_READY_COPY' : 'GASTRO_NO_MENU') : 'GASTRO_CARD_' + cardData.gastroState + '_COPY')|translate}}</p>
-  <p class="no-menu-hint" ng-if="cardData.gastroState === 'ready' && !cardData.gastroAvailable">{{'GASTRO_NO_MENU_HINT'|translate}}</p>
-  <ol class="no-menu-steps" ng-if="cardData.gastroState === 'ready' && !cardData.gastroAvailable" aria-label="{{'GASTRO_STEPS'|translate}}"><li><i class="material-icons" aria-hidden="true">restaurant_menu</i>{{'GASTRO_STEP_CARD'|translate}}</li><li><i class="material-icons" aria-hidden="true">table_restaurant</i>{{'GASTRO_STEP_TABLE'|translate}}</li><li><i class="material-icons" aria-hidden="true">check</i>{{'GASTRO_STEP_ORDER'|translate}}</li></ol>
- </md-dialog-content>
- <md-dialog-actions><button type="button" ng-if="cardData.gastroState === 'error' || cardData.gastroState === 'service' || cardData.gastroState === 'idle'" ng-click="retry()">{{'GASTRO_CARD_RETRY'|translate}}</button><button type="button" ng-if="cardData.gastroState === 'ready' && cardData.gastroAvailable" ng-click="openCard()">{{'GASTRO_CARD_OPEN'|translate}}</button><button type="button" ng-click="close()">{{'GASTRO_NO_MENU_BACK'|translate}}</button></md-dialog-actions>
+<md-dialog class="place-dialog is-moment lup-no-menu-dialog" aria-labelledby="no-menu-title">
+  <md-dialog-content><div class="place-dialog-body">
+    <span class="place-dialog-mark is-quiet" aria-hidden="true"><i class="material-icons">menu_book</i></span>
+    <h2 id="no-menu-title">{{(cardData.gastroState === 'ready' ? (cardData.gastroAvailable ? 'GASTRO_CARD_READY' : 'GASTRO_NO_MENU_TITLE') : 'GASTRO_CARD_' + cardData.gastroState)|translate}}</h2>
+    <p>{{(cardData.gastroState === 'ready' ? (cardData.gastroAvailable ? 'GASTRO_CARD_READY_COPY' : 'GASTRO_NO_MENU') : 'GASTRO_CARD_' + cardData.gastroState + '_COPY')|translate}}</p>
+    <ol class="place-dialog-steps" ng-if="cardData.gastroState === 'ready' && !cardData.gastroAvailable" aria-label="{{'GASTRO_STEPS'|translate}}"><li><i class="material-icons" aria-hidden="true">restaurant_menu</i>{{'GASTRO_STEP_CARD'|translate}}</li><li><i class="material-icons" aria-hidden="true">table_restaurant</i>{{'GASTRO_STEP_TABLE'|translate}}</li><li><i class="material-icons" aria-hidden="true">check</i>{{'GASTRO_STEP_ORDER'|translate}}</li></ol>
+    <p class="place-dialog-note" ng-if="cardData.gastroState === 'ready' && !cardData.gastroAvailable">{{'GASTRO_NO_MENU_HINT'|translate}}</p>
+  </div></md-dialog-content>
+  <footer class="place-dialog-actions is-stacked"><button type="button" class="place-dialog-primary" ng-if="cardData.gastroState === 'error' || cardData.gastroState === 'service' || cardData.gastroState === 'idle'" ng-click="retry()">{{'GASTRO_CARD_RETRY'|translate}}</button><button type="button" class="place-dialog-primary" ng-if="cardData.gastroState === 'ready' && cardData.gastroAvailable" ng-click="openCard()">{{'GASTRO_CARD_OPEN'|translate}}</button><button type="button" ng-click="close()">{{'GASTRO_NO_MENU_BACK'|translate}}</button></footer>
 </md-dialog>

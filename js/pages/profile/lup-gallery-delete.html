@@ -1,29 +1,8 @@
-<md-dialog class="lup-gallery-delete-dialog" aria-label="{{'DLGT_DELETE_IMAGE'|translate}}">
-  <form ng-cloak>
-
-    <md-toolbar>
-      <div class="md-toolbar-tools">
-        <h2 translate="DLGT_DELETE_IMAGE"></h2>
-        <span flex></span>
-        <md-button class="md-icon-button" aria-label="{{'BTN_CANCEL'|translate}}" ng-click="cancel()">
-          <i class="material-icons">close</i>
-        </md-button>
-      </div>
-    </md-toolbar>
-
-    <md-dialog-content>
-      <div class="md-dialog-content">
-        <p translate="DLGP_DELETE_IMAGE"></p>
-        <div class="gallery-delete-preview">
-          <img ng-src="{{data.image.thumbURL()}}" alt="" />
-        </div>
-      </div>
-    </md-dialog-content>
-
-    <md-dialog-actions class="gallery-delete-actions" layout="row">
-      <md-button class="gallery-delete-cancel" ng-click="cancel()" translate="BTN_CANCEL"></md-button>
-      <md-button class="gallery-delete-confirm" ng-click="ok()"><i class="material-icons" aria-hidden="true">delete_outline</i><span translate="BTN_DELETE"></span></md-button>
-    </md-dialog-actions>
-    
-  </form>
+<md-dialog class="place-dialog" aria-label="{{'DLGT_DELETE_IMAGE'|translate}}">
+  <header class="place-dialog-header"><h2>{{'DLGT_DELETE_IMAGE'|translate}}</h2><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
+  <md-dialog-content><div class="place-dialog-body">
+    <p>{{'DLGP_DELETE_IMAGE'|translate}}</p>
+    <img class="place-dialog-picture" ng-src="{{data.image.thumbURL()}}" alt="">
+  </div></md-dialog-content>
+  <footer class="place-dialog-actions"><button type="button" ng-click="cancel()">{{'BTN_CANCEL'|translate}}</button><button type="button" class="place-dialog-danger" ng-click="ok()">{{'BTN_DELETE'|translate}}</button></footer>
 </md-dialog>

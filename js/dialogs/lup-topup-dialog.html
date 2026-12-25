@@ -1,10 +1,10 @@
-<md-dialog class="lup-topup-dialog" aria-labelledby="topup-title">
- <header><div><h2 id="topup-title">{{'TOPUP_TITLE'|translate}}</h2><p>{{'TOPUP_BALANCE'|translate}} <b>{{topup.format(topup.balance)}} {{'TITLE_CREDITS'|translate}}</b></p></div><button type="button" class="topup-close" ng-click="topup.close()" aria-label="{{'TOPUP_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
- <md-dialog-content>
-  <div class="topup-amounts" role="group" aria-label="{{'TOPUP_AMOUNT'|translate}}"><button type="button" ng-repeat="euro in topup.amounts" aria-pressed="{{euro===topup.euro}}" ng-click="topup.euro=euro"><strong>{{topup.money(euro)}}</strong><span>{{topup.format(topup.credits(euro))}} {{'TITLE_CREDITS'|translate}}</span></button></div>
-  <h3>{{'TOPUP_METHODS'|translate}}</h3>
-  <ul class="topup-methods"><li ng-repeat="m in topup.methods" ng-class="{'is-ready':m.ready}"><i class="material-icons" aria-hidden="true">{{m.icon}}</i><span>{{m.name|translate}}</span><em>{{(m.ready ? 'TOPUP_READY' : 'TOPUP_SOON')|translate}}</em></li></ul>
-  <p class="topup-note">{{(topup.canPay ? 'TOPUP_NOTE' : 'TOPUP_WAIT')|translate}}</p>
- </md-dialog-content>
- <md-dialog-actions><button type="button" class="topup-next" ng-disabled="!topup.canPay" ng-click="topup.next()">{{'TOPUP_NEXT'|translate}}<i class="material-icons" aria-hidden="true">arrow_forward</i></button></md-dialog-actions>
+<md-dialog class="place-dialog lup-topup-dialog" aria-labelledby="topup-title">
+  <header class="place-dialog-header"><div><h2 id="topup-title">{{'TOPUP_TITLE'|translate}}</h2><p>{{'TOPUP_BALANCE'|translate}} <b>{{topup.format(topup.balance)}} {{'TITLE_CREDITS'|translate}}</b></p></div><button type="button" class="place-dialog-close" ng-click="topup.close()" aria-label="{{'TOPUP_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
+  <md-dialog-content><div class="place-dialog-body">
+    <div class="topup-amounts" role="group" aria-label="{{'TOPUP_AMOUNT'|translate}}"><button type="button" ng-repeat="euro in topup.amounts" aria-pressed="{{euro===topup.euro}}" ng-click="topup.euro=euro"><strong>{{topup.money(euro)}}</strong><span>{{topup.format(topup.credits(euro))}} {{'TITLE_CREDITS'|translate}}</span></button></div>
+    <h3>{{'TOPUP_METHODS'|translate}}</h3>
+    <ul class="topup-methods"><li ng-repeat="m in topup.methods" ng-class="{'is-ready':m.ready}"><i class="material-icons" aria-hidden="true">{{m.icon}}</i><span>{{m.name|translate}}</span><em>{{(m.ready ? 'TOPUP_READY' : 'TOPUP_SOON')|translate}}</em></li></ul>
+    <p class="place-dialog-note">{{(topup.canPay ? 'TOPUP_NOTE' : 'TOPUP_WAIT')|translate}}</p>
+  </div></md-dialog-content>
+  <footer class="place-dialog-actions"><button type="button" class="place-dialog-primary" ng-disabled="!topup.canPay" ng-click="topup.next()">{{'TOPUP_NEXT'|translate}}<i class="material-icons" aria-hidden="true">arrow_forward</i></button></footer>
 </md-dialog>

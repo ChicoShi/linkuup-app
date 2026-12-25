@@ -142,12 +142,13 @@ angular.module('LUP').config(function($routeProvider) {
         review=review===true;
         if (gastroDestroyed) return;
         if (!review && ($scope.data.gastroState !== 'ready' || !$scope.data.gastroAvailable)) return $mdDialog.show({
-            locals: {cardData:$scope.data, retryCard:function(){return $scope.refreshGastro();}},
-            controller: ['$scope', '$mdDialog', 'cardData', 'retryCard', function(dialogScope, dialog, cardData, retryCard) {
-                dialogScope.cardData=cardData;
-                dialogScope.close=function(){dialog.hide();};
-                dialogScope.retry=function(){return retryCard();};
-                dialogScope.openCard=function(){dialog.hide();$scope.openGastro();};
+            locals: {cardData:$scope.data, retryCard:function(){return $scope.refreshGastro();}, showCard:function(){$scope.openGastro();}},
+            // The build renames the injected services after the parameters, so both must carry the same name.
+            controller: ['$scope', '$mdDialog', 'cardData', 'retryCard', 'showCard', function($scope, $mdDialog, cardData, retryCard, showCard) {
+                $scope.cardData=cardData;
+                $scope.close=function(){$mdDialog.hide();};
+                $scope.retry=function(){return retryCard();};
+                $scope.openCard=function(){$mdDialog.hide();showCard();};
             }],
             templateUrl: 'js/dialogs/lup-no-menu-dialog.html?v='+window.LUP_BUILD,
             parent: angular.element(document.body),
@@ -159,8 +160,8 @@ angular.module('LUP').config(function($routeProvider) {
         var d = document.getElementById('lup-gastro-sheet');
         if (!d) {
             d = document.createElement('dialog');d.id='lup-gastro-sheet';
-            var close=document.createElement('button');close.textContent='×';close.className='lup-gastro-close';close.setAttribute('aria-label',$translate.instant('GASTRO_CLOSE'));close.onclick=function(){d.close()};
-            var frame=document.createElement('iframe');frame.title=$translate.instant('GASTRO_CARD');frame.addEventListener('load',function(){notifyGastro(frame,{type:'gastro-visibility',visible:d.open});if(d.open)notifyGastro(frame,{type:'gastro-refresh'})});d.addEventListener('close',function(){notifyGastro(frame,{type:'gastro-visibility',visible:false})});d.appendChild(close);d.appendChild(frame);document.body.appendChild(d);
+            var close=document.createElement('button');close.type='button';close.innerHTML='<i class="material-icons" aria-hidden="true">close</i>';close.className='place-dialog-close';close.setAttribute('aria-label',$translate.instant('GASTRO_CLOSE'));close.onclick=function(){d.close()};
+            var frame=document.createElement('iframe');frame.title=$translate.instant('GASTRO_CARD');frame.addEventListener('load',function(){d.classList.remove('has-dialog');notifyGastro(frame,{type:'gastro-visibility',visible:d.open});if(d.open)notifyGastro(frame,{type:'gastro-refresh'})});d.addEventListener('close',function(){notifyGastro(frame,{type:'gastro-visibility',visible:false})});d.appendChild(close);d.appendChild(frame);document.body.appendChild(d);
         }
         var mode=review?'review':operator===true?'operator':'public';
         if(d.dataset.room!==id || d.dataset.mode!==mode){d.dataset.room=id;d.dataset.mode=mode;d.querySelector('iframe').src='preview/gastro/embed.html?room='+encodeURIComponent(id)+'&mode='+mode+'&v='+encodeURIComponent(window.LUP_BUILD||'gastro-equal-tabs424');}
@@ -172,7 +173,9 @@ angular.module('LUP').config(function($routeProvider) {
     function closeGastroFromFrame(event) {
         var d=document.getElementById('lup-gastro-sheet');
         var frame=d && d.querySelector('iframe');
-        if(!gastroDestroyed && event.origin===location.origin && frame && event.source===frame.contentWindow && event.data && event.data.type==='gastro-close') d.close();
+        if(gastroDestroyed || event.origin!==location.origin || !frame || event.source!==frame.contentWindow || !event.data) return;
+        if(event.data.type==='gastro-close') d.close();
+        if(event.data.type==='gastro-dialog') d.classList.toggle('has-dialog',event.data.open===true);
     }
     window.addEventListener('message',closeGastroFromFrame);
     $scope.$on('$destroy',function(){gastroDestroyed=true;window.removeEventListener('message',closeGastroFromFrame);var d=document.getElementById('lup-gastro-sheet');if(d)d.remove();});
@@ -309,7 +312,7 @@ angular.module('LUP').config(function($routeProvider) {
 		}).then(function() {
 			return CommentSrvc.withOwnComment($scope.data.room);
 		}).then($scope.loadedOwnComment).then(function() {
-			return ErrorSrvc.showMessage("Deine Stimme wurde aktualisiert.", "Danke");
+			return ErrorSrvc.showMessage($translate.instant('MSG_VOTE_SAVED'), $translate.instant('MSGT_THX'));
 		})['catch']($scope.catchUnknown);
 	};
 
@@ -432,6 +435,12 @@ angular.module('LUP').config(function($routeProvider) {
 	//////////////////
 	// --- Chat --- //
 	//////////////////
+	/** 350 m or 1,2 km */
+	function distanceText(km) {
+		km = Number(km) || 0;
+		return km < 1 ? Math.round(km * 1000) + ' m' :
+			km.toLocaleString($translate.use() || 'de', {maximumFractionDigits: 1}) + ' km';
+	}
 	$scope.joinChat = function(event) {
 		let room = $scope.data.room;
 		// A location check only makes sense with a real browser position. Ask at
@@ -444,16 +453,16 @@ angular.module('LUP').config(function($routeProvider) {
 				return $scope.joinChat(event);
 			}, function(error) {
 				return DialogSrvc.openHTMLDialog(
-					'<p>Bitte erlaube den Standort im Browser, damit Entfernung und Chat-Radius geprüft werden können.</p>',
-					'Standort aktivieren');
+					'<p>' + $translate.instant('LOCATION_PERMISSION_COPY') + '</p>',
+					$translate.instant('LOCATION_PERMISSION_TITLE'));
 			})['catch']($scope.catchUnknown);
 		}
 		if (room.inChatRange()) {
 			return $scope.chatVisible();
 		}
 		let msg = $translate.instant('MSG_JOIN_TOO_FAR', {
-			current_distance: Number(room.distance()).toFixed(1),
-			needed_distance: Number(room.radius()).toFixed(1),
+			current_distance: distanceText(room.distance()),
+			needed_distance: distanceText(room.radius()),
 			room_name: room.name(),
 		});
 		return DialogSrvc.openHTMLDialog(`<p>${msg}</p>`, room.name());
@@ -556,7 +565,7 @@ angular.module('LUP').config(function($routeProvider) {
 		}
 		return ShoutSrvc.open(message).then(function(result) {
 			$scope.data.message = '';
-			return ErrorSrvc.showMessage('Gesendet im Umkreis von ' + result.radius + ' km an ' + result.locations + ' Locations (' + result.recipients + ' Empfänger).', 'Shout');
+			return ShoutSrvc.showSent(result);
 		})['catch'](angular.noop);
 	};
 

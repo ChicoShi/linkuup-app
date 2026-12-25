@@ -171,31 +171,6 @@
 
 /* Profile relationship menu: visibility and relationship actions are separate
    decisions. The list's real ACL result is shown before its button can be used. */
-.lup-profile-friends-dialog {
-  width:min(420px,calc(100vw - 30px));
-  border:1px solid rgba(158,204,243,.18);
-  border-radius:18px;
-  overflow:hidden;
-  color:#edf6ff;
-  background:linear-gradient(145deg,rgba(20,37,58,.98),rgba(7,13,24,.99));
-  box-shadow:0 26px 68px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.08);
-}
-.lup-profile-friends-dialog md-toolbar {
-  min-height:58px;
-  color:#f4f9ff;
-  background:linear-gradient(100deg,rgba(87,179,238,.18),rgba(117,86,206,.16));
-  border-bottom:1px solid rgba(173,215,247,.12);
-}
-.lup-profile-friends-dialog md-dialog-actions { gap:7px; padding:12px; }
-.lup-profile-friends-dialog md-dialog-actions .md-button { width:100%; min-height:46px; margin:0; border:1px solid rgba(168,208,242,.14); border-radius:12px; color:#d9eaff; background:rgba(255,255,255,.04); text-align:left; }
-.lup-profile-friends-dialog md-dialog-actions .md-button .material-icons { margin-right:9px; vertical-align:middle; font-size:19px; color:#92d9ff; }
-.lup-profile-friends-dialog md-dialog-actions .md-button small { float:right; margin:3px 2px 0 0; color:#91a1b2; font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
-.lup-profile-friends-dialog md-dialog-actions .lup-friend-menu-view { border-color:rgba(105,205,246,.34); background:linear-gradient(100deg,rgba(66,179,232,.18),rgba(115,93,210,.12)); }
-.lup-profile-friends-dialog md-dialog-actions .lup-friend-menu-view:not([disabled]):hover { background:linear-gradient(100deg,rgba(66,179,232,.26),rgba(115,93,210,.19)); }
-.lup-profile-friends-dialog md-dialog-actions .lup-friend-menu-view[disabled] { opacity:.44; color:#8390a0; background:rgba(255,255,255,.018); }
-.lup-profile-friends-dialog md-dialog-actions .lup-friend-menu-view.is-private .material-icons { color:#9daabd; }
-.lup-profile-friends-dialog md-dialog-actions .lup-friend-menu-remove { margin-top:5px; color:#f0c3cc; border-color:rgba(225,125,145,.22); background:rgba(159,55,78,.08); }
-.lup-profile-friends-dialog md-dialog-actions .lup-friend-menu-remove .material-icons { color:#ff9cae; }
 
 /* The profile switch is a lit line inside the page, never a second boxed card.
    This final rule deliberately wins over legacy profile theme layers. */
@@ -232,8 +207,7 @@
 }
 .profile-page .profile-section-nav button.active span { color:#f4fbff; text-shadow:0 0 9px rgba(133,180,255,.42); }
 @media (prefers-reduced-motion:reduce) {
-  .profile-page .profile-section-nav button,
-  .lup-profile-friends-dialog md-dialog-actions .md-button { transition:none; }
+  .profile-page .profile-section-nav button { transition:none; }
 }
 
 /* Friends: a connection list, not a stack of generic system rows. Each person
@@ -330,34 +304,6 @@
 
 /* Gallery deletion is deliberate but should not feel like a generic system
    warning. The preview anchors the decision; the safe action gets priority. */
-.lup-gallery-delete-dialog {
-  width:min(390px,calc(100vw - 28px));
-  overflow:hidden;
-  border:1px solid rgba(169,210,246,.18);
-  border-radius:19px;
-  color:#eef6ff;
-  background:linear-gradient(150deg,#16273e,#090f1b);
-  box-shadow:0 26px 70px rgba(0,0,0,.50),inset 0 1px 0 rgba(255,255,255,.08);
-}
-.lup-gallery-delete-dialog md-toolbar {
-  min-height:56px;
-  color:#f4f9ff;
-  background:linear-gradient(100deg,rgba(100,181,234,.15),rgba(121,92,201,.13));
-  border-bottom:1px solid rgba(183,219,247,.11);
-}
-.lup-gallery-delete-dialog .md-toolbar-tools h2 { font-size:17px; font-weight:760; }
-.lup-gallery-delete-dialog .md-icon-button { width:34px; height:34px; min-height:34px; margin:0; border:1px solid rgba(220,237,255,.11); border-radius:10px; color:#d8e6f5; background:rgba(255,255,255,.035); }
-.lup-gallery-delete-dialog .md-dialog-content { padding:15px 16px 12px; }
-.lup-gallery-delete-dialog .md-dialog-content > p { margin:0 0 12px; color:#c1d0e0; font-size:13px; line-height:1.45; }
-.lup-gallery-delete-dialog .gallery-delete-preview { overflow:hidden; display:grid; place-items:center; min-height:118px; border:1px solid rgba(177,213,245,.13); border-radius:13px; background:rgba(4,8,15,.38); }
-.lup-gallery-delete-dialog .gallery-delete-preview img { display:block; width:100%; max-height:min(42vh,250px); object-fit:contain; }
-.lup-gallery-delete-dialog .gallery-delete-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:11px 16px 16px; border-top:1px solid rgba(183,219,247,.09); }
-.lup-gallery-delete-dialog .gallery-delete-actions .md-button { min-height:42px; margin:0; border-radius:12px; font-size:12px; font-weight:760; letter-spacing:.01em; text-transform:none; }
-.lup-gallery-delete-dialog .gallery-delete-cancel { border:1px solid rgba(177,213,245,.21); color:#edf7ff; background:linear-gradient(135deg,rgba(76,143,206,.25),rgba(81,91,161,.21)); box-shadow:inset 0 1px 0 rgba(255,255,255,.15); }
-.lup-gallery-delete-dialog .gallery-delete-confirm { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid rgba(236,151,173,.20); color:#d5aeba; background:rgba(171,72,98,.065); }
-.lup-gallery-delete-dialog .gallery-delete-confirm .material-icons { font-size:17px; }
-.lup-gallery-delete-dialog .gallery-delete-cancel:hover,.lup-gallery-delete-dialog .gallery-delete-cancel:focus-visible { background:linear-gradient(135deg,rgba(89,162,230,.35),rgba(92,105,184,.29)); outline:0; }
-.lup-gallery-delete-dialog .gallery-delete-confirm:hover,.lup-gallery-delete-dialog .gallery-delete-confirm:focus-visible { border-color:rgba(246,179,198,.42); color:#ffe0e8; background:rgba(200,91,124,.15); outline:0; }
 
 /* Ups: one glass heart connects a profile to the people behind its real Ups. */
 .ups-view {min-width:0;min-height:0;color:#eff7ff;font-family:Roboto,Arial,sans-serif;}

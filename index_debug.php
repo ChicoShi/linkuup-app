@@ -9,7 +9,7 @@ header('Expires: 0');
 /* Keep a deployable cache marker in tracked code.  The local PHP config is
  * intentionally ignored by git, so a view repair must not depend on a local
  * version bump to reach browsers after a pull request is deployed. */
-$v = sprintf("?v=%s-glas-app20261225", LUPConfig::$VERSION);
+$v = sprintf("?v=%s-glas-fenster20261225", LUPConfig::$VERSION);
 $min = LUPConfig::$MIN;
 $publicBase = 'https://app.www.linkuup.de';
 $shareImage = "{$publicBase}/images/lup-wapp-icon.png";
@@ -96,8 +96,6 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <link rel="stylesheet" href="css/lup-mira.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-tabs.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-stage.css<?=$v?>">
-	<link rel="stylesheet" href="css/lup-shout-dialog.css<?=$v?>">
-	<link rel="stylesheet" href="css/lup-distance-dialog.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-voices.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-discovery-card.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-navigator.css<?=$v?>">
@@ -110,6 +108,7 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <link rel="stylesheet" href="css/lup-place-atmosphere.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-glass-frame.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-glas.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-dialogs.css<?=$v?>">
 
 </head>
 
@@ -125,7 +124,7 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   </div>
 
 <script type="text/javascript">
-window.LUP_BUILD = <?=json_encode(LUPConfig::$VERSION . '-glas-app20261225')?>;
+window.LUP_BUILD = <?=json_encode(LUPConfig::$VERSION . '-glas-fenster20261225')?>;
 window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
 </script>
 
@@ -203,6 +202,7 @@ window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
   <script src="js/service/lup-comment-service.js<?=$v?>"></script>
   <script src="js/service/lup-cuddle-service.js<?=$v?>"></script>
   <script src="js/service/lup-dialog-service.js<?=$v?>"></script>
+  <script src="js/service/lup-dialog-windows.js<?=$v?>"></script>
   <script src="js/service/lup-enum-service.js<?=$v?>"></script>
   <script src="js/service/lup-error-service.js<?=$v?>"></script>
   <script src="js/service/lup-exception-service.js<?=$v?>"></script>

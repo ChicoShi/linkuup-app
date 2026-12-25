@@ -412,10 +412,6 @@ md-button.md-raised, .md-button.md-raised {
 .nearby .roominfo .rating .jk-rating-stars-container .button .material-icons { font-size: 14px; }
 .nearby .roominfo .distance { flex: 1 1 auto; width: auto; min-width: 0; }
 .nearby .roominfo .distance p { overflow: hidden; margin: 0; text-overflow: ellipsis; white-space: nowrap; }
-.lup-quick-vote-dialog { width: min(92vw, 390px); }
-.quick-vote-content { text-align: center; }
-.quick-vote-content p { margin: 4px 0 16px; color: var(--lup-muted); }
-.quick-vote-content .jk-rating-stars-container { display: inline-flex; }
 .nearby .roomhead .roomname {
   min-height: 40px;
   margin: 7px 0;
@@ -986,7 +982,6 @@ md-list .md-list-item-text .username,
 .profile-page .qr-cuddle-action { position: absolute; top: 6px; right: 7px; display: grid; place-items: center; width: 21px; height: 21px; margin: 0; border: 1px solid rgba(255,255,255,.20); border-radius: 50%; background-color: rgba(122,92,255,.24); box-shadow: 0 5px 11px rgba(0,0,0,.18); color: #ded8ff; font-size: 14px; cursor: pointer; }
 .profile-page .user-top-information .countitem.stat-cuddles { position: relative; }
 .profile-page .user-top-information .countitem.stat-cuddles { border-color:rgba(255,117,146,.23); background:linear-gradient(145deg,rgba(255,117,146,.16),rgba(122,92,255,.08)); }.profile-page .user-top-information .countitem.stat-cuddles:hover { border-color:rgba(255,154,177,.52); box-shadow:0 10px 20px rgba(255,82,133,.14),inset 0 1px 0 rgba(255,255,255,.18); }
-.lup-cuddles-dialog { width:min(90vw,360px); overflow:hidden; border:1px solid rgba(255,255,255,.13); border-radius:24px; background:radial-gradient(circle at 50% 0,rgba(255,105,151,.25),transparent 38%),linear-gradient(150deg,#302743,#171927); }.lup-cuddles-dialog-content { position:relative; padding:25px 22px 23px; text-align:center; }.lup-cuddles-close { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,.08); color:#eae5f5; cursor:pointer; }.lup-cuddles-heart { display:grid; place-items:center; width:54px; height:54px; margin:0 auto 10px; border-radius:18px; background:linear-gradient(145deg,#ff9ab4,#d85b91); box-shadow:0 8px 0 rgba(120,38,78,.52),0 17px 27px rgba(0,0,0,.30),inset 0 2px 1px rgba(255,255,255,.43); color:#fff; }.lup-cuddles-heart .material-icons { font-size:28px; filter:drop-shadow(0 2px 0 rgba(117,36,75,.45)); }.lup-cuddles-dialog h2 { margin:0; color:#fff; font-size:22px; }.lup-cuddles-dialog p { margin:8px auto 17px; color:#d9d0e9; font-size:13px; line-height:1.42; }.lup-cuddles-qr { display:inline-grid; place-items:center; padding:10px; border:1px solid rgba(255,255,255,.18); border-radius:18px; background:#fff; box-shadow:0 12px 26px rgba(0,0,0,.30); }.lup-cuddles-qr img { display:block; width:min(58vw,200px); height:auto; }.lup-cuddles-hint { display:flex; align-items:center; justify-content:center; gap:5px; margin-top:15px; color:#f3b4c6; font-size:11px; font-weight:700; }.lup-cuddles-hint .material-icons { font-size:16px; }
 
 /* A single calm visual language for the profile header and information cards. */
 .profile-page .avatar-bg { padding: 72px 14px 82px; background: radial-gradient(circle at 50% 5%, rgba(122,92,255,.25), transparent 53%); }
@@ -1972,7 +1967,6 @@ md-list.usernavigation .presence-actions .usericon {
   background-size:cover;
 }
 .nearby .room-user-preview .lup-avatar span { background:#31394b; }
-
 
 .nearby .room-user-preview .lup-avatar span { display:none; }
 .nearby .room-user-preview .lup-avatar { box-shadow:none; }
@@ -3242,7 +3236,6 @@ md-list.usernavigation .presence-actions .usericon {
 }
 .nearby .location-categories button.active span { color:#fff; text-shadow:0 0 8px var(--lup-circuit-glow); }
 
-
 /* Chat entry is a connected surface in the place panel: an icon seal, clear
    label and a quiet directional mark—not a generic raised button. */
 .nearby .chatbutton:not(.chatbutton--locked) {
@@ -3505,22 +3498,6 @@ md-list.usernavigation .presence-actions .usericon {
   .location-page md-list.usernavigation .presence-actions .presence-action { width:30px; height:30px; min-width:30px; border-radius:10px; }
   .location-page md-list.usernavigation .presence-actions .presence-action .material-icons { font-size:16px; }
 }
-
-/* Friend arrival: one useful live signal, styled as part of LinkUUp rather
-   than a generic browser message. */
-md-toast.lup-friend-arrival-toast {
-  min-width:280px;
-  max-width:calc(100vw - 28px);
-  margin:14px;
-  border:1px solid rgba(145,212,255,.34);
-  border-radius:15px;
-  background:linear-gradient(135deg,rgba(52,88,146,.97),rgba(54,48,108,.98));
-  box-shadow:0 15px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.18);
-  color:#f2f7ff;
-}
-md-toast.lup-friend-arrival-toast .md-toast-content { min-height:58px; padding:10px 12px 10px 15px; background:transparent; }
-md-toast.lup-friend-arrival-toast .md-toast-text { font-size:12px; font-weight:700; line-height:1.35; }
-md-toast.lup-friend-arrival-toast .md-button { min-width:0; margin:0; padding:0 10px; border-radius:10px; background:rgba(167,225,255,.13); color:#d8f3ff; font-size:11px; font-weight:850; }
 
 /* Phone login: two balanced utility links and compact entry controls. */
 @media (max-width:780px) {
@@ -4075,67 +4052,15 @@ md-toast.lup-friend-arrival-toast .md-button { min-width:0; margin:0; padding:0 
 /* Legal information should read like a calm document, never like a raw server
    page. The incoming legal HTML stays untouched; only its presentation and
    accidental development panels are contained here. */
-.lup-legal-dialog { width:min(92vw,720px); max-height:min(84vh,780px); overflow:hidden; border:1px solid rgba(180,213,247,.18); border-radius:22px; background:linear-gradient(155deg,#172239,#0e1525 76%); box-shadow:0 28px 78px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08); color:#eaf1fb; }
-.lup-legal-dialog md-toolbar,.lup-legal-dialog md-toolbar .md-toolbar-tools { min-height:71px; height:71px; padding:0 15px; background:linear-gradient(105deg,rgba(88,143,202,.19),rgba(93,77,166,.14),rgba(10,16,30,.08)); }
-.lup-legal-dialog md-toolbar { border-bottom:1px solid rgba(181,214,246,.13); }
-.lup-legal-dialog .legal-dialog-mark { display:grid; place-items:center; flex:0 0 auto; width:36px; height:36px; margin-right:10px; border:1px solid rgba(183,223,252,.25); border-radius:12px 12px 12px 4px; background:linear-gradient(145deg,rgba(96,165,222,.34),rgba(109,89,190,.24)); box-shadow:inset 0 1px 0 rgba(255,255,255,.23),0 7px 16px rgba(0,0,0,.16); color:#dcf4ff; }
-.lup-legal-dialog .legal-dialog-mark .material-icons { font-size:20px; }
-.lup-legal-dialog .legal-dialog-heading { display:flex; min-width:0; flex-direction:column; justify-content:center; }
-.lup-legal-dialog .legal-dialog-heading small { margin-bottom:3px; color:#9ec8e6; font-size:8px; font-weight:850; letter-spacing:.14em; line-height:1; }
-.lup-legal-dialog .legal-dialog-heading h2 { margin:0; overflow:hidden; color:#f3f7ff; font-size:19px; font-weight:720; letter-spacing:-.025em; line-height:1.05; text-overflow:ellipsis; white-space:nowrap; }
-.lup-legal-dialog .legal-dialog-close { display:grid; place-items:center; width:34px; min-width:34px; height:34px; min-height:34px; margin:0; border:1px solid rgba(189,220,247,.14); border-radius:11px; background:rgba(5,12,25,.28); color:#c7d9e8; }
-.lup-legal-dialog .legal-dialog-close .material-icons { font-size:18px; }
-.lup-legal-dialog md-dialog-content { max-height:calc(min(84vh,780px) - 71px); background:transparent; }
-.lup-legal-dialog .legal-dialog-document { padding:25px clamp(20px,4vw,38px) 34px; color:#c7d4e2; font-size:13px; line-height:1.65; }
-.lup-legal-dialog .legal-dialog-document > .lup-legal-return,.lup-legal-dialog .legal-dialog-document > h1 { display:none; }
-.lup-legal-dialog .legal-dialog-document h2 { position:relative; margin:27px 0 9px; padding-top:14px; border-top:1px solid rgba(192,217,242,.12); color:#eef6ff; font-size:16px; font-weight:760; letter-spacing:-.015em; line-height:1.25; }
-.lup-legal-dialog .legal-dialog-document h2:first-of-type { margin-top:4px; }
-.lup-legal-dialog .legal-dialog-document h2::before { content:''; position:absolute; top:-1px; left:0; width:42px; height:1px; background:linear-gradient(90deg,#9bd9ff,rgba(148,127,235,.45),transparent); }
-.lup-legal-dialog .legal-dialog-document p { margin:0 0 14px; }
-.lup-legal-dialog .legal-dialog-document strong { color:#edf5ff; font-weight:760; }
-.lup-legal-dialog .legal-dialog-document a { color:#a9dcfa; font-weight:700; text-decoration:none; text-underline-offset:3px; }
-.lup-legal-dialog .legal-dialog-document a:hover { color:#e3f5ff; text-decoration:underline; }
-.lup-legal-dialog .legal-dialog-document ul { margin:2px 0 17px; padding-left:19px; }
-.lup-legal-dialog .legal-dialog-document li { margin:7px 0; padding-left:2px; }
-.lup-legal-dialog .legal-dialog-document small { color:#93a7bc; font-size:10px; line-height:1.45; }
 /* These panels are emitted by the local development backend after privacy
    text. They contain configuration internals, not legal information. */
-.lup-legal-dialog .legal-dialog-document > .gdt-panel { display:none; }
-@media (max-width:520px) { .lup-legal-dialog { width:calc(100vw - 20px); max-height:88vh; border-radius:18px; }.lup-legal-dialog md-toolbar,.lup-legal-dialog md-toolbar .md-toolbar-tools { min-height:62px; height:62px; padding:0 11px; }.lup-legal-dialog .legal-dialog-mark { width:32px; height:32px; margin-right:8px; border-radius:10px 10px 10px 3px; }.lup-legal-dialog .legal-dialog-heading h2 { font-size:17px; }.lup-legal-dialog md-dialog-content { max-height:calc(88vh - 62px); }.lup-legal-dialog .legal-dialog-document { padding:20px 17px 28px; font-size:12px; line-height:1.58; }.lup-legal-dialog .legal-dialog-document h2 { margin-top:23px; font-size:15px; } }
 
 /* Legal dialog: keep the close control pinned to the dialog, not to Angular
    Material's dynamically sized toolbar row. */
-.lup-legal-dialog { position:relative; isolation:isolate; background:linear-gradient(155deg,#172239,#0e1525 76%); }
-.lup-legal-dialog md-toolbar .md-toolbar-tools { position:relative; padding-right:58px; }
-.lup-legal-dialog .legal-dialog-close {
-	position:absolute;
-	z-index:5;
-	top:50%; right:15px;
-	margin:0;
-	transform:translateY(-50%);
-}
-.lup-legal-dialog md-dialog-content { position:relative; z-index:1; background:linear-gradient(180deg,rgba(10,16,29,.42),rgba(10,16,29,.08)); }
-@media (max-width:520px) {
-	.lup-legal-dialog md-toolbar .md-toolbar-tools { padding-right:52px; }
-	.lup-legal-dialog .legal-dialog-close { right:11px; }
-}
 
 /* The legal template contains a second md-dialog-content wrapper.  Reset the
    outer Material padding so the actual document stays centered instead of
    being pushed sideways by two nested content gutters. */
-.lup-legal-dialog > form > md-dialog-content {
-	margin:0;
-	padding:0;
-	width:100%;
-	box-sizing:border-box;
-}
-.lup-legal-dialog .legal-dialog-document {
-	display:block;
-	width:100%;
-	max-width:none;
-	margin:0 auto;
-	box-sizing:border-box;
-}
 
 /* Profile facts are supporting information. Keep them compact so the person,
    rather than a wall of glowing cards, remains the focus of “Über mich”. */
@@ -4211,24 +4136,6 @@ md-toast.lup-friend-arrival-toast .md-button { min-width:0; margin:0; padding:0 
   border-bottom-color:rgba(188,211,240,.28);
   background:transparent;
 }
-.md-select-menu-container .md-select-menu,
-.md-select-menu-container md-content,
-.md-select-menu-container .md-select-menu md-content {
-  color:#edf4ff;
-  background:#121a2a;
-  border-color:rgba(187,211,243,.18);
-}
-.md-select-menu-container md-option,
-.md-select-menu-container md-option .md-text {
-  color:#e8f0fb;
-  background:transparent;
-}
-.md-select-menu-container md-option:hover,
-.md-select-menu-container md-option:focus,
-.md-select-menu-container md-option.md-selected {
-  color:#fff;
-  background:rgba(126,160,213,.18);
-}
 @media (max-width:420px) {
   .settings-page .lup-settings-list md-list-item.md-2-line,
   .settings-page .lup-settings-profile-visibility md-list-item.md-2-line { margin-left:0; padding-right:9px; padding-left:9px; }
@@ -4262,13 +4169,6 @@ md-toast.lup-friend-arrival-toast .md-button { min-width:0; margin:0; padding:0 
   background:transparent;
 }
 .settings-page .lup-settings-list .md-select-icon { color:#9fc9e8; }
-.md-select-menu-container,
-.md-select-menu-container .md-select-menu,
-.md-select-menu-container md-content,
-.md-select-menu-container .md-select-menu md-content {
-  background:#111a29;
-  box-shadow:0 14px 32px rgba(0,0,0,.36);
-}
 
 /* Public “About me” values use the profile's ambient field.  The original
    page stylesheet still styled unclassified list items as white cards; give
@@ -4734,7 +4634,6 @@ md-toast.lup-friend-arrival-toast .md-button { min-width:0; margin:0; padding:0 
   .notification-switch button { gap:5px; padding:0 5px; font-size:10px; }
   .notification-switch button .material-icons { font-size:15px; }
 }
-
 
 /* Sidebar finishing pass — final cascade. The header is LinkUUp night-blue,
    and navigation icons stay free of individual boxes. */
@@ -5457,7 +5356,6 @@ md-toast.lup-friend-arrival-toast .md-button { min-width:0; margin:0; padding:0 
   .profile-page .information-tabs md-tab-item:first-child::after { content:'Über mich'; }
   .profile-page .information-tabs md-tab-item:nth-child(2)::after { content:'Galerie'; }
 }
-
 
 /* “All locations” is an overview control, so the filled grid can speak for
    itself without squeezing a redundant label under the icon. */
@@ -6251,13 +6149,10 @@ md-toast.lup-friend-arrival-toast .md-button { min-width:0; margin:0; padding:0 
 .reviews-rate-cta { position:relative; z-index:1; grid-column:1 / -1; display:flex; align-items:center; gap:7px; width:100%; min-height:43px; margin-top:3px; padding:0 12px; border:1px solid rgba(205,190,255,.28); border-radius:13px; background:linear-gradient(105deg,rgba(155,124,241,.34),rgba(71,136,207,.18)); box-shadow:inset 0 1px 0 rgba(255,255,255,.17); color:#f8f6ff; font:780 12px/1 Ubuntu,Roboto,Arial,sans-serif; cursor:pointer; }.reviews-rate-cta .material-icons:first-child { color:#ffe09a; font-size:20px; }.reviews-rate-cta .material-icons:last-child { margin-left:auto; color:#d9d1ff; font-size:18px; }
 .reviews-scoreboard { display:flex; align-items:center; gap:13px; margin:0 14px 16px; padding:12px 15px; border:1px solid rgba(255,255,255,.10); border-radius:17px; background:rgba(255,255,255,.045); box-shadow:inset 0 1px 0 rgba(255,255,255,.07); cursor:pointer; }.reviews-score { display:flex; align-items:baseline; gap:4px; min-width:70px; padding-right:13px; border-right:1px solid rgba(255,255,255,.10); }.reviews-score strong { color:#fff5c8; font-size:27px; line-height:1; }.reviews-score span,.reviews-stars small { color:#aaa4bd; font-size:10px; font-weight:700; }.reviews-stars { display:grid; gap:4px; }.reviews-stars .jk-rating-stars-container .material-icons { color:#ffd36e; font-size:17px; }.reviews-scoreboard > .material-icons { margin-left:auto; color:#bcaeff; }
 .location-reviews-page md-list { padding:0 14px 28px; }.location-reviews-page md-subheader { margin:0 0 6px; padding:9px 1px; }.reviews-list-heading { display:flex; align-items:center; gap:7px; color:#c6bed8; font-size:10px; font-weight:850; letter-spacing:.11em; text-transform:uppercase; }.reviews-list-heading .material-icons { color:#b6a5f3; font-size:17px; }.reviews-list-heading b { display:grid; place-items:center; min-width:20px; height:20px; margin-left:auto; border-radius:999px; background:rgba(157,132,238,.18); color:#e9e2ff; font-size:10px; }
-.location-reviews-page md-list-item { min-height:70px; margin:8px 0; padding:9px 11px; border-color:rgba(208,199,239,.12); border-radius:17px; background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.022)); box-shadow:inset 0 1px 0 rgba(255,255,255,.065); }.location-reviews-page md-list-item .lup-avatar { width:36px; height:36px; margin-right:4px; }.location-reviews-page md-list-item .lup-comment-text { color:#f0edf7; font-size:13px; line-height:1.48; }.location-reviews-page md-list-item .lup-comment-date { margin-top:4px; color:#aaa4bb; font-size:10px; }.location-reviews-page md-list-item .md-secondary .material-icons { color:#f1a1b3; }
-.lup-comment-dialog { overflow:hidden; border:1px solid rgba(210,199,255,.20); border-radius:22px; background:linear-gradient(155deg,#292744,#171927); }.lup-comment-dialog md-toolbar,.lup-comment-dialog md-toolbar .md-toolbar-tools { background:transparent; border:0; }.lup-comment-dialog md-dialog-content,.lup-comment-dialog .md-dialog-content { background:transparent; }.vote-dialog-intro { display:flex; align-items:center; gap:10px; margin:0 0 15px; color:#d4cde8; font-size:12px; line-height:1.4; }.vote-dialog-intro .material-icons { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; background:rgba(163,136,244,.18); color:#d9ccff; }.vote-dialog-intro p { margin:0; }.lup-comment-dialog jk-rating-stars { display:flex; justify-content:center; margin:4px 0 18px; }.lup-comment-dialog jk-rating-stars .material-icons { color:#ffd36e; font-size:28px; }.lup-comment-dialog textarea { min-height:104px; padding:11px; box-sizing:border-box; border:1px solid rgba(213,204,243,.17); border-radius:13px; background:rgba(255,255,255,.055); color:#f7f4ff; resize:vertical; }.lup-comment-dialog md-dialog-actions { padding:10px 18px 16px; }.lup-comment-dialog .vote-save { border:1px solid rgba(214,202,255,.24); border-radius:11px; background:linear-gradient(135deg,#997eea,#668bd6); color:#fff; }
+.location-reviews-page md-list-item { min-height:70px; margin:8px 0; padding:9px 11px; border-color:rgba(208,199,239,.12); border-radius:17px; background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.022)); box-shadow:inset 0 1px 0 rgba(255,255,255,.065); }.location-reviews-page md-list-item .lup-avatar { width:36px; height:36px; margin-right:4px; }.location-reviews-page md-list-item .lup-comment-text { color:#f0edf7; font-size:13px; line-height:1.48; }.location-reviews-page md-list-item .lup-comment-date { margin-top:4px; color:#aaa4bb; font-size:10px; }.location-reviews-page md-list-item .md-secondary .material-icons { color:#f1a1b3; }.vote-dialog-intro { display:flex; align-items:center; gap:10px; margin:0 0 15px; color:#d4cde8; font-size:12px; line-height:1.4; }.vote-dialog-intro .material-icons { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; background:rgba(163,136,244,.18); color:#d9ccff; }.vote-dialog-intro p { margin:0; }
 @media (max-width:420px) { .reviews-hero { margin-right:10px; margin-left:10px; padding:15px; }.reviews-scoreboard { margin-right:10px; margin-left:10px; }.location-reviews-page md-list { padding-right:10px; padding-left:10px; } }
 
 /* Writing surfaces belong to the review atmosphere as much as the cards do. */
-.lup-comment-dialog md-input-container { margin:0; padding:0; background:transparent; }
-.lup-comment-dialog textarea,
 .location-chat-surface .chatbottom input {
   border-color:rgba(176,162,239,.28);
   background:linear-gradient(145deg,rgba(91,83,145,.28),rgba(32,37,60,.92));
@@ -6265,9 +6160,7 @@ md-toast.lup-friend-arrival-toast .md-button { min-width:0; margin:0; padding:0 
   color:#f7f4ff;
   -webkit-text-fill-color:#f7f4ff;
 }
-.lup-comment-dialog textarea::placeholder,
 .location-chat-surface .chatbottom input::placeholder { color:#b7b0cb; opacity:1; }
-.lup-comment-dialog textarea:focus,
 .location-chat-surface .chatbottom input:focus { border-color:#b9a8ff; box-shadow:0 0 0 3px rgba(162,139,247,.15),inset 0 1px 0 rgba(255,255,255,.09); }
 
 /* The vote window must always sit above the location tabs and the sidenav.
@@ -6275,42 +6168,8 @@ md-toast.lup-friend-arrival-toast .md-button { min-width:0; margin:0; padding:0 
    overlay below a few mobile layers, making a star tap appear to do nothing. */
 .md-dialog-container { z-index:10020; }
 md-backdrop.md-dialog-backdrop { z-index:10010; }
-.lup-proximity-dialog { position:relative; width:min(392px,calc(100vw - 30px)); overflow:hidden; border:1px solid rgba(174,218,255,.21); border-radius:24px; background:radial-gradient(circle at 85% 3%,rgba(90,167,243,.22),transparent 33%),linear-gradient(155deg,#17263e,#0c1424); box-shadow:0 28px 76px rgba(0,0,0,.52),0 0 42px rgba(89,165,241,.12); color:#edf7ff; }.lup-proximity-dialog::before { content:''; position:absolute; inset:-38% -20% auto; height:175px; border:1px solid rgba(155,214,255,.13); border-radius:50%; box-shadow:0 0 0 26px rgba(142,199,255,.035),0 0 0 53px rgba(142,199,255,.02); pointer-events:none; }.lup-proximity-dialog md-dialog-content,.lup-proximity-dialog .md-dialog-content { background:transparent; }.lup-proximity-dialog-content { position:relative; padding:28px 25px 13px; text-align:center; }.lup-proximity-close { position:absolute; z-index:2; top:11px; right:11px; display:grid; place-items:center; width:32px; height:32px; padding:0; border:1px solid rgba(213,236,255,.14); border-radius:11px; background:rgba(5,13,26,.34); color:#c9d9ea; cursor:pointer; }.lup-proximity-close .material-icons { font-size:18px; }.lup-proximity-signal { position:relative; display:grid; place-items:center; width:64px; height:64px; margin:0 auto 12px; border:1px solid rgba(194,230,255,.42); border-radius:50% 50% 50% 16px; background:linear-gradient(145deg,#5caeee,#526ec1); box-shadow:0 8px 0 rgba(39,70,133,.42),0 17px 30px rgba(0,0,0,.24),0 0 31px rgba(115,196,255,.31),inset 0 1px rgba(255,255,255,.40); color:#fff; }.lup-proximity-signal::before,.lup-proximity-signal::after { content:''; position:absolute; border:1px solid rgba(151,220,255,.31); border-radius:50%; pointer-events:none; }.lup-proximity-signal::before { inset:-12px; }.lup-proximity-signal::after { inset:-25px; opacity:.45; }.lup-proximity-signal .material-icons { font-size:37px; text-shadow:0 2px 7px rgba(8,24,55,.38); }.lup-proximity-eyebrow { display:block; color:#9bd8ff; font-size:9px; font-weight:850; letter-spacing:.16em; }.lup-proximity-dialog h2 { margin:6px 0 8px; color:#f3f9ff; font-size:22px; line-height:1.12; letter-spacing:-.03em; }.lup-proximity-dialog p { max-width:294px; margin:0 auto; color:#bdcee1; font-size:12px; line-height:1.5; }.lup-proximity-rule { display:flex; align-items:flex-start; gap:8px; margin:17px 0 0; padding:10px 11px; border-left:2px solid #8bd6ff; background:rgba(116,191,255,.08); color:#d9eafb; font-size:10px; line-height:1.4; text-align:left; }.lup-proximity-rule .material-icons { flex:0 0 auto; color:#a8e6ca; font-size:16px; }.lup-proximity-dialog md-dialog-actions { min-height:0; padding:11px 18px 17px; justify-content:center; }.lup-proximity-ok { width:100%; min-height:43px; border:1px solid rgba(203,235,255,.29); border-radius:13px; background:linear-gradient(135deg,#65b9ef,#6477cf); box-shadow:0 5px 0 rgba(44,67,133,.44),0 11px 18px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.36); color:#fff; font:800 12px inherit; cursor:pointer; }
-.md-dialog-container .lup-comment-dialog {
-  display:block;
-  width:calc(100vw - 32px);
-  max-width:430px;
-  max-height:calc(var(--lup-viewport-height,100dvh) - 32px);
-  margin:0 auto;
-}
-.lup-comment-dialog .md-toolbar-tools h2 { color:#f7f4ff; font-size:18px; font-weight:700; }
-.lup-comment-dialog md-dialog-actions .md-button { min-height:38px; border-radius:10px; color:#d9d3e8; }
 
 /* Removing a friend is a considered relationship action, not an alarm. */
-.lup-friend-delete-dialog { box-sizing:border-box; width:calc(100vw - 24px); max-width:390px; max-height:calc(var(--lup-viewport-height,100dvh) - 24px); margin:12px; overflow:hidden; border:1px solid rgba(180,205,244,.18); border-radius:20px; background:linear-gradient(155deg,#202a40,#121926); box-shadow:0 24px 52px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10); }
-.lup-friend-delete-dialog md-toolbar,.lup-friend-delete-dialog md-toolbar .md-toolbar-tools { min-height:57px; padding:0 13px; background:transparent; border:0; }
-.lup-friend-delete-dialog .friend-delete-mark { display:grid; place-items:center; width:30px; height:30px; margin-right:9px; border:1px solid rgba(172,208,248,.23); border-radius:10px; background:linear-gradient(145deg,rgba(104,155,215,.25),rgba(101,94,166,.18)); color:#d8ecff; box-shadow:inset 0 1px 0 rgba(255,255,255,.16); }
-.lup-friend-delete-dialog .friend-delete-mark .material-icons { font-size:18px; }
-.lup-friend-delete-dialog .md-toolbar-tools h2 { overflow:hidden; margin:0; color:#fbf9ff; font-size:16px; font-weight:760; text-overflow:ellipsis; white-space:nowrap; }
-.lup-friend-delete-dialog .md-icon-button { width:33px; height:33px; min-height:33px; margin:0; border:1px solid rgba(255,255,255,.09); border-radius:10px; background:rgba(255,255,255,.04); color:#dce9fa; }
-.lup-friend-delete-dialog md-dialog-content,.lup-friend-delete-dialog .md-dialog-content { background:transparent; }
-.lup-friend-delete-dialog .friend-delete-content { padding:3px 16px 11px; }
-.lup-friend-delete-dialog .friend-delete-person { display:flex; align-items:center; gap:11px; padding:11px; border:1px solid rgba(178,207,246,.12); border-radius:15px; background:linear-gradient(110deg,rgba(95,139,204,.10),rgba(255,255,255,.03)); box-shadow:inset 0 1px 0 rgba(255,255,255,.07); }
-.lup-friend-delete-dialog .friend-delete-person .lup-avatar { flex:0 0 auto; width:42px; height:42px; margin:0; }
-.lup-friend-delete-dialog .friend-delete-person div { display:grid; min-width:0; gap:3px; }
-.lup-friend-delete-dialog .friend-delete-person strong { overflow:hidden; color:#fff; font-size:14px; text-overflow:ellipsis; white-space:nowrap; }
-.lup-friend-delete-dialog .friend-delete-person span { color:#b9c9dc; font-size:11px; line-height:1.35; }
-.lup-friend-delete-dialog .friend-delete-content > p { margin:12px 2px 3px; color:#d6dfed; font-size:12px; line-height:1.46; }
-.lup-friend-delete-dialog md-dialog-actions { min-height:61px; padding:10px 16px 14px; border-top:1px solid rgba(184,211,247,.09); }
-.lup-friend-delete-dialog .friend-delete-actions .md-button { flex:1 1 0; min-width:0; min-height:39px; margin:0; padding:0 10px; border-radius:11px; font-size:12px; font-weight:750; letter-spacing:.01em; }
-.lup-friend-delete-dialog .friend-delete-cancel { border:1px solid rgba(181,205,239,.17); background:rgba(255,255,255,.03); color:#dbe6f4; }
-.lup-friend-delete-dialog .friend-delete-confirm { display:inline-flex; align-items:center; justify-content:center; gap:6px; margin-left:8px; border:1px solid rgba(244,174,195,.24); background:linear-gradient(135deg,rgba(175,79,112,.23),rgba(111,79,147,.18)); color:#ffe1ea; }
-.lup-friend-delete-dialog .friend-delete-confirm .material-icons { font-size:17px; }
-.lup-friend-delete-dialog .friend-delete-cancel:hover { background:rgba(255,255,255,.09); }
-.lup-friend-delete-dialog .friend-delete-confirm:hover { border-color:rgba(255,190,211,.48); background:rgba(203,96,133,.24); }
-@media (max-width:360px) { .lup-friend-delete-dialog .friend-delete-content { padding-right:13px; padding-left:13px; }.lup-friend-delete-dialog .friend-delete-actions .md-button { padding-right:7px; padding-left:7px; font-size:11px; }.lup-friend-delete-dialog .friend-delete-confirm { margin-left:6px; } }
-@media (prefers-reduced-motion:reduce) { .lup-friend-delete-dialog * { transition:none; } }
-.lup-friend-delete-dialog { border-color:rgba(167,211,255,.20); background:radial-gradient(circle at 82% 0%,rgba(86,159,232,.18),transparent 34%),linear-gradient(155deg,#192742,#0d1627); }.lup-friend-delete-dialog .friend-delete-content--calm { position:relative; padding:27px 23px 14px; text-align:center; }.lup-friend-delete-dialog .friend-delete-close { position:absolute; top:11px; right:11px; display:grid; place-items:center; width:31px; height:31px; padding:0; border:1px solid rgba(212,233,255,.13); border-radius:10px; background:rgba(8,17,31,.30); color:#c8d8ea; cursor:pointer; }.lup-friend-delete-dialog .friend-delete-close .material-icons { font-size:18px; }.lup-friend-delete-dialog .friend-delete-connection { position:relative; display:grid; place-items:center; width:72px; height:61px; margin:0 auto 10px; }.lup-friend-delete-dialog .friend-delete-connection > span { position:absolute; width:66px; height:1px; background:linear-gradient(90deg,transparent,rgba(168,215,255,.72),transparent); transform:rotate(-18deg); }.lup-friend-delete-dialog .friend-delete-connection .lup-avatar { position:relative; z-index:1; width:53px; height:53px; margin:0; border:2px solid rgba(205,235,255,.55); border-radius:50%; box-shadow:0 0 0 6px rgba(119,185,255,.08),0 10px 23px rgba(0,0,0,.23); }.lup-friend-delete-dialog .friend-delete-connection > .material-icons { position:absolute; z-index:2; right:0; bottom:0; display:grid; place-items:center; width:24px; height:24px; border:1px solid rgba(231,190,207,.33); border-radius:50%; background:#3b3049; color:#ffd6e3; font-size:13px; }.lup-friend-delete-dialog .friend-delete-eyebrow { display:block; color:#a6dafd; font-size:9px; font-weight:850; letter-spacing:.16em; }.lup-friend-delete-dialog .friend-delete-content--calm h2 { margin:6px 0 7px; color:#f4f8ff; font-size:21px; font-weight:780; letter-spacing:-.03em; }.lup-friend-delete-dialog .friend-delete-question { max-width:265px; margin:0 auto; color:#c2d1e4; font-size:12px; line-height:1.48; }.lup-friend-delete-dialog .friend-delete-note { display:flex; align-items:flex-start; gap:7px; margin:16px 0 0; padding:9px 10px; border-left:2px solid #83cefa; background:rgba(109,187,245,.07); color:#d8e7f8; font-size:10px; line-height:1.38; text-align:left; }.lup-friend-delete-dialog .friend-delete-note .material-icons { flex:0 0 auto; color:#9cdcff; font-size:16px; }.lup-friend-delete-dialog .friend-delete-actions--calm { display:grid; grid-template-columns:1fr; gap:8px; padding:10px 18px 17px; border-top:1px solid rgba(187,216,247,.09); }.lup-friend-delete-dialog .friend-delete-actions--calm .md-button { width:100%; min-height:41px; margin:0; border-radius:12px; font-size:12px; font-weight:780; letter-spacing:0; text-transform:none; }.lup-friend-delete-dialog .friend-delete-actions--calm .friend-delete-cancel { order:0; border:1px solid rgba(190,220,248,.18); background:linear-gradient(135deg,rgba(90,155,221,.28),rgba(92,108,192,.26)); color:#f2f8ff; box-shadow:inset 0 1px rgba(255,255,255,.20); }.lup-friend-delete-dialog .friend-delete-actions--calm .friend-delete-confirm { order:1; margin:0; border:0; background:transparent; box-shadow:none; color:#aebfd4; }.lup-friend-delete-dialog .friend-delete-actions--calm .friend-delete-confirm:hover { background:rgba(255,255,255,.045); color:#f3d5df; }.lup-friend-delete-dialog .friend-delete-actions--calm .friend-delete-confirm .material-icons { font-size:15px; }
 
 /* Friends is a contact space: search, recognise, then choose one calm action. */
 .friends-page > md-content { background:radial-gradient(circle at 84% 5%,rgba(128,100,230,.14),transparent 29%),radial-gradient(circle at 9% 76%,rgba(76,158,226,.10),transparent 31%),#10121d; }
@@ -7630,7 +7489,6 @@ md-backdrop.md-dialog-backdrop { z-index:10010; }
 .lup-location-cuddle-frame { position:relative; display:grid; place-items:center; width:min(67vw,222px); margin:17px auto 10px; padding:9px; border:1px solid rgba(154,211,255,.28); border-radius:22px; background:linear-gradient(135deg,rgba(93,182,239,.12),rgba(158,105,215,.08)); box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 13px 30px rgba(2,10,30,.26); }.lup-location-cuddle-frame::before { content:''; position:absolute; inset:5px; border:1px solid rgba(241,217,255,.12); border-radius:17px; pointer-events:none; }.lup-location-cuddle-frame .lup-cuddles-qr { position:relative; z-index:1; padding:8px; border:0; border-radius:14px; box-shadow:0 7px 18px rgba(0,0,0,.28); }.lup-location-cuddle-frame .lup-cuddles-qr img { width:min(59vw,190px); }.lup-location-cuddle-frame-corner { position:absolute; z-index:2; width:13px; height:13px; border-color:#b9e8ff; border-style:solid; pointer-events:none; }.corner-a { top:5px; left:5px; border-width:2px 0 0 2px; border-radius:5px 0 0; }.corner-b { top:5px; right:5px; border-width:2px 2px 0 0; border-radius:0 5px 0 0; }.corner-c { bottom:5px; left:5px; border-width:0 0 2px 2px; border-radius:0 0 0 5px; }.corner-d { right:5px; bottom:5px; border-width:0 2px 2px 0; border-radius:0 0 5px 0; }
 .lup-location-cuddle-scan { display:inline-flex; align-items:center; gap:5px; color:#bce8ff; font-size:10px; font-weight:800; letter-spacing:.055em; text-transform:uppercase; }.lup-location-cuddle-scan .material-icons { font-size:15px; color:#ffd1e3; }.lup-location-cuddle-rule { margin-top:15px; border-color:rgba(162,209,255,.16); background:rgba(96,133,207,.12); color:#d7e5f6; }.lup-location-cuddle-done { border-color:rgba(189,224,255,.25); background:linear-gradient(112deg,#477fbb,#695bb3); box-shadow:0 6px 0 rgba(28,42,99,.45),0 14px 23px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.30); }
 
-
 .nearby .location-categories { isolation:isolate; -webkit-tap-highlight-color:transparent; }
 .nearby .location-categories button { touch-action:manipulation; transform:translateZ(0); backface-visibility:hidden; will-change:transform; }
 .nearby .location-categories button:active { transform:translateZ(0) scale(.965); transition:transform 70ms linear; }
@@ -7875,21 +7733,6 @@ md-backdrop.md-dialog-backdrop { z-index:10010; }
 
 /* High Five confirmation: a real encounter gets a clear, composed scan moment
  * instead of the former generic heart dialog. */
-.lup-cuddles-dialog.highfive-qr-dialog {
-  width:min(91vw,360px);
-  overflow:hidden;
-  border:1px solid rgba(178,222,255,.20);
-  border-radius:26px;
-  background:radial-gradient(circle at 50% -7%,rgba(102,183,244,.26),transparent 39%),radial-gradient(circle at 92% 58%,rgba(167,104,202,.13),transparent 33%),linear-gradient(156deg,#172943,#111827 67%,#0d1423);
-  box-shadow:0 25px 66px rgba(0,0,0,.50),inset 0 1px 0 rgba(255,255,255,.10);
-}
-.highfive-qr-dialog-content { padding:27px 22px 23px; text-align:center; }
-.highfive-qr-dialog .lup-cuddles-close { border:1px solid rgba(194,224,255,.16); background:rgba(8,17,35,.36); color:#dceeff; }
-.highfive-qr-mark { position:relative; display:grid; place-items:center; width:58px; height:58px; margin:0 auto 10px; border:1px solid rgba(198,234,255,.43); border-radius:50%; background:radial-gradient(circle at 34% 25%,rgba(255,255,255,.40),transparent 24%),linear-gradient(145deg,#5ebce8,#656dd1 66%,#a35f9c); box-shadow:0 0 0 7px rgba(121,202,255,.06),0 13px 29px rgba(6,20,48,.40),inset 0 1px 0 rgba(255,255,255,.42); color:#f4fbff; }
-.highfive-qr-mark > .material-icons:first-child { font-size:30px; text-shadow:0 2px 5px rgba(34,45,104,.42); }.highfive-qr-mark > .material-icons:last-child { position:absolute; right:-4px; bottom:-3px; display:grid; place-items:center; width:23px; height:23px; border:1px solid rgba(233,249,255,.58); border-radius:8px; background:#172847; color:#dff5ff; box-shadow:0 5px 13px rgba(4,13,33,.40); font-size:14px; }
-.highfive-qr-eyebrow { display:block; color:#a8dcff; font-size:9px; font-weight:880; letter-spacing:.15em; }.highfive-qr-dialog h2 { margin:5px 0 7px; color:#f2f7ff; font-size:21px; line-height:1.13; }.highfive-qr-dialog p { max-width:278px; margin:0 auto; color:#c2d2e5; font-size:12px; line-height:1.45; }
-.highfive-qr-frame { position:relative; display:grid; place-items:center; width:min(67vw,218px); margin:17px auto 11px; padding:9px; background:linear-gradient(135deg,rgba(95,185,242,.11),rgba(152,103,214,.07)); }.highfive-qr-frame::before,.highfive-qr-frame::after { content:''; position:absolute; width:18px; height:18px; border-color:#b9e9ff; border-style:solid; opacity:.86; pointer-events:none; }.highfive-qr-frame::before { top:0; left:0; border-width:1px 0 0 1px; }.highfive-qr-frame::after { right:0; bottom:0; border-width:0 1px 1px 0; }.highfive-qr-frame .lup-cuddles-qr { padding:8px; border:0; border-radius:12px; box-shadow:0 9px 22px rgba(0,0,0,.28); }.highfive-qr-frame .lup-cuddles-qr img { display:block; width:min(59vw,188px); height:auto; }
-.highfive-qr-rule { display:flex; align-items:flex-start; justify-content:center; gap:6px; max-width:272px; margin:0 auto; color:#aebfd4; font-size:10px; line-height:1.35; }.highfive-qr-rule .material-icons { flex:0 0 auto; color:#9ee6c5; font-size:15px; }
 
 /* Mobile composer safety: the visible viewport shrinks when a phone keyboard
  * opens. Keep the message stream scrollable and the composer inside that
@@ -8050,7 +7893,6 @@ md-backdrop.md-dialog-backdrop { z-index:10010; }
 
 /* Own-profile High Five choice: one compact, clear fork between scanning and
    reviewing the personal encounter history. */
-.lup-cuddles-dialog:has(.highfive-choice-content) { width:min(91vw,370px); border-color:rgba(177,221,255,.24); border-radius:25px; background:radial-gradient(circle at 50% -10%,rgba(103,177,245,.29),transparent 40%),radial-gradient(circle at 90% 55%,rgba(186,104,205,.14),transparent 34%),linear-gradient(154deg,#172949,#12182a 67%,#101524); box-shadow:0 24px 62px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.10); }.highfive-choice-content { padding:27px 20px 19px; text-align:center; }.highfive-choice-mark { display:grid; place-items:center; width:58px; height:58px; margin:0 auto 9px; border:1px solid rgba(208,239,255,.42); border-radius:50%; background:radial-gradient(circle at 34% 25%,rgba(255,255,255,.38),transparent 24%),linear-gradient(145deg,#63bbe9,#686bd4 65%,#aa619d); box-shadow:0 0 0 7px rgba(118,200,255,.07),0 13px 28px rgba(8,22,54,.40),inset 0 1px 0 rgba(255,255,255,.40); color:#f2fbff; }.highfive-choice-mark .material-icons { font-size:30px; }.highfive-choice-eyebrow { display:block; color:#a9ddff; font-size:9px; font-weight:880; letter-spacing:.15em; }.highfive-choice-content h2 { margin:5px 0 6px; color:#f4f8ff; font-size:21px; line-height:1.12; }.highfive-choice-content > p { max-width:278px; margin:0 auto 16px; color:#bfcee2; font-size:12px; line-height:1.42; }.highfive-choice-actions { display:grid; gap:8px; }.highfive-choice-card { display:grid; grid-template-columns:35px minmax(0,1fr) 17px; gap:10px; align-items:center; width:100%; min-height:62px; padding:10px; border:1px solid rgba(190,219,255,.15); border-radius:16px; background:rgba(255,255,255,.048); color:#eef6ff; font:inherit; text-align:left; cursor:pointer; transition:transform 160ms ease,border-color 160ms ease,background 160ms ease,box-shadow 160ms ease; }.highfive-choice-card > .material-icons:first-child { display:grid; place-items:center; width:35px; height:35px; border:1px solid rgba(208,237,255,.26); border-radius:12px 12px 12px 5px; background:rgba(107,174,229,.17); color:#c9efff; font-size:19px; }.highfive-choice-card span { min-width:0; }.highfive-choice-card strong,.highfive-choice-card small { display:block; }.highfive-choice-card strong { color:#f1f6ff; font-size:12px; font-weight:780; }.highfive-choice-card small { margin-top:3px; color:#9fadc4; font-size:10px; line-height:1.28; }.highfive-choice-arrow { color:#91ccef; font-size:17px; }.highfive-choice-qr { border-color:rgba(143,213,255,.25); background:linear-gradient(116deg,rgba(78,159,216,.21),rgba(104,78,181,.13)); }.highfive-choice-history > .material-icons:first-child { color:#dacaff; border-color:rgba(204,185,255,.24); background:rgba(141,111,211,.16); }.highfive-choice-card:hover,.highfive-choice-card:focus-visible { border-color:rgba(191,224,255,.42); background:rgba(120,177,233,.13); box-shadow:0 10px 21px rgba(2,10,30,.18),inset 0 1px 0 rgba(255,255,255,.10); outline:0; transform:translateY(-1px); }.highfive-choice-note { display:flex; align-items:center; justify-content:center; gap:5px; margin-top:13px; color:#90a2bd; font-size:9px; line-height:1.35; }.highfive-choice-note .material-icons { color:#a7dff7; font-size:13px; }
 
 /* Registration needs real field rhythm on mobile.  Its floating Material
    labels are made explicit here so they cannot collapse into the next field. */
@@ -9395,29 +9237,6 @@ md-backdrop.md-dialog-backdrop { z-index:10010; }
 
 /* Shared dialog shell: ordinary messages use one calm LinkUUp surface.
    Feature dialogs retain their own component styles. */
-.md-dialog-container .lup-dialog-shell { width:min(392px,calc(100vw - 28px)); max-height:calc(100dvh - 28px); overflow:hidden; border:1px solid rgba(185,218,255,.20); border-radius:23px; background:radial-gradient(circle at 86% -6%,rgba(109,175,244,.20),transparent 39%),linear-gradient(154deg,#172640,#0b1322 72%); box-shadow:0 28px 76px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.11); color:#eef6ff; }
-.lup-dialog-shell md-toolbar,.lup-dialog-shell md-toolbar .md-toolbar-tools { position:relative; min-height:64px; height:64px; padding:0 16px; overflow:visible; border:0; background:linear-gradient(90deg,rgba(136,193,245,.08),transparent 64%); }
-.lup-dialog-shell .md-toolbar-tools h2 { margin:0; color:#f5f9ff; font-size:18px; font-weight:780; letter-spacing:-.025em; }
-.lup-dialog-shell .md-icon-button { position:relative; z-index:4; display:grid; flex:0 0 33px; width:33px; height:33px; min-height:33px; margin:0; padding:0; place-items:center; border:1px solid rgba(212,234,255,.15); border-radius:10px; background:rgba(7,15,28,.86); color:#d6e7f9; }
-.lup-dialog-shell .md-icon-button .material-icons { font-size:18px; }
-.lup-dialog-shell md-dialog-content,.lup-dialog-shell .md-dialog-content { background:transparent; }
-.lup-dialog-shell .md-dialog-content { padding:6px 50px 15px 17px; color:#c5d3e5; font-size:12px; line-height:1.5; }
-.lup-dialog-shell .md-dialog-content p { margin:6px 0 11px; }
-.lup-dialog-shell .md-dialog-content a { color:#a9dcfa; font-weight:720; text-decoration:none; }
-.lup-dialog-shell .md-dialog-content pre { margin:9px 0 0; padding:11px; overflow:auto; border:1px solid rgba(188,219,250,.12); border-radius:12px; background:rgba(4,11,23,.32); color:#dcecff; font:11px/1.45 monospace; white-space:pre-wrap; }
-.lup-dialog-shell md-dialog-actions { min-height:61px; padding:10px 17px 15px; border-top:1px solid rgba(190,219,248,.10); }
-.lup-dialog-shell md-dialog-actions .md-button { min-height:39px; margin:0 0 0 8px; border:1px solid rgba(190,219,248,.16); border-radius:11px; background:rgba(255,255,255,.035); color:#d9e8f7; font-size:12px; font-weight:740; text-transform:none; }
-.lup-dialog-shell md-dialog-actions .md-button:last-child { border-color:rgba(167,220,255,.30); background:linear-gradient(135deg,rgba(83,166,226,.30),rgba(93,99,194,.25)); color:#f4fbff; box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
-.lup-qr-dialog .md-dialog-content { display:grid; justify-items:center; padding-top:8px; text-align:center; }
-.lup-qr-dialog .md-dialog-content p { max-width:280px; }
-.lup-qr-dialog .qr-dialog-eyebrow { display:block; margin-top:1px; color:#9fdcff; font-size:9px; font-weight:880; letter-spacing:.16em; }
-.lup-qr-dialog .qr-dialog-place { display:block; max-width:280px; margin:4px auto 2px; overflow:hidden; color:#f4f9ff; font-size:19px; font-weight:780; letter-spacing:-.025em; text-overflow:ellipsis; white-space:nowrap; }
-.lup-qr-dialog .qrcode { display:block; width:min(218px,66vw); height:auto; margin:7px auto 4px; padding:12px; box-sizing:border-box; border:1px solid rgba(210,237,255,.28); border-radius:17px; background:#f8fbff; box-shadow:0 0 0 7px rgba(112,182,243,.07),0 14px 29px rgba(0,0,0,.20); }
-.lup-qr-dialog .qr-dialog-scan { display:inline-flex; align-items:center; gap:5px; margin:9px 0 3px; color:#aeeaff; font-size:9px; font-weight:850; letter-spacing:.11em; }.lup-qr-dialog .qr-dialog-scan .material-icons { font-size:15px; }
-.lup-qr-dialog .qr-dialog-note { display:flex; max-width:286px; align-items:flex-start; gap:6px; margin:8px auto 0; padding:8px 9px; border-left:2px solid rgba(143,216,255,.72); background:rgba(118,187,245,.07); color:#b9cce1; font-size:10px; line-height:1.35; text-align:left; }.lup-qr-dialog .qr-dialog-note .material-icons { flex:0 0 auto; color:#a9e1ff; font-size:15px; }
-.lup-help-dialog .md-dialog-content { padding-top:10px; }
-.lup-help-dialog .md-dialog-content > *:first-child { margin-top:0; }
-@media (max-width:360px) { .md-dialog-container .lup-dialog-shell { width:calc(100vw - 20px); border-radius:18px; }.lup-dialog-shell md-toolbar,.lup-dialog-shell md-toolbar .md-toolbar-tools { min-height:59px; height:59px; padding:0 13px; }.lup-dialog-shell .md-toolbar-tools h2 { font-size:16px; }.lup-dialog-shell .md-dialog-content { padding-right:43px; padding-left:13px; }.lup-dialog-shell md-dialog-actions { padding-right:13px; padding-left:13px; }.lup-qr-dialog .qrcode { width:min(204px,68vw); } }
 
 /* Shared route field -------------------------------------------------------
    Location is the visual reference: every signed-in destination now shares

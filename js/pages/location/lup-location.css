@@ -369,7 +369,6 @@ ul.chat-msgs li.lup-msg {
     height: 46px;
 }
 
-
 .singlelocation .roomcomments lup-comment lup-comment-text {
     color: #999999;
     font-size: 1rem;
@@ -548,10 +547,6 @@ md-input-container:not(.md-input-invalid).md-input-resized .md-input{
 }
 .lup-own-msg .lup-message-state{
 	display:block;
-}
-
-.lup-comment-dialog .jk-rating-stars-container a:first-child{
-	display: none;
 }
 
 .chat-join-button .lup-button-disabled {

@@ -1,1 +1,8 @@
-#lup-gastro-sheet{position:fixed;inset:0;margin:auto;padding:0;border:1px solid #ffffff25;background:#111a2d;width:850px;max-width:calc(100vw - 20px);height:90dvh;max-height:90dvh;border-radius:22px;overflow:hidden;color:#f1f5fc}#lup-gastro-sheet::backdrop{background:#050d1cb8;backdrop-filter:blur(4px)}#lup-gastro-sheet iframe{width:100%;height:100%;border:0;display:block}#lup-gastro-sheet .lup-gastro-close{position:absolute;top:9px;right:12px;z-index:3;width:36px;height:36px;border:0;border-radius:50%;background:#26354d;color:white;font-size:26px;cursor:pointer}
+#lup-gastro-sheet {position:fixed;inset:0;box-sizing:border-box;width:850px;max-width:calc(100vw - 20px);height:90dvh;max-height:90dvh;margin:auto;padding:0;border:0;border-radius:28px;overflow:hidden;background:var(--lup-fenster);box-shadow:var(--lup-glas-kante),0 30px 80px #02081c99;color:#eef4ff;}
+#lup-gastro-sheet[open] {animation:lup-window-in .46s var(--lup-feder) both,lup-fade-in .16s ease-out both;}
+#lup-gastro-sheet::backdrop {background:#050a1ba3;animation:lup-fade-in .26s ease-out both;}
+#lup-gastro-sheet iframe {display:block;width:100%;height:100%;border:0;}
+#lup-gastro-sheet .place-dialog-close {position:absolute;top:10px;right:12px;z-index:3;background:#33446f;}
+/* A window inside the card brings its own close button. */
+#lup-gastro-sheet.has-dialog > .place-dialog-close {display:none;}
+@media (prefers-reduced-motion:reduce) {#lup-gastro-sheet[open] {animation:lup-fade-in .12s linear both;}}

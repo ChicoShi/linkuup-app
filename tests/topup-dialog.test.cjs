@@ -17,6 +17,6 @@ test('leaving the page with the back button also closes the dialog, once',async(
  const x=open({});x.leave();assert.deepEqual(x.closed,['cancel']);await x.shown;assert.equal(x.stopped(),1);
 });
 test('the button is disabled in the dialog and the reason is written next to it',()=>{
- const html=read('js/dialogs/lup-topup-dialog.html');assert.match(html,/class="topup-next" ng-disabled="!topup\.canPay"/);assert.match(html,/topup\.canPay \? 'TOPUP_NOTE' : 'TOPUP_WAIT'/);
+ const html=read('js/dialogs/lup-topup-dialog.html');assert.match(html,/class="place-dialog-primary" ng-disabled="!topup\.canPay"/);assert.match(html,/topup\.canPay \? 'TOPUP_NOTE' : 'TOPUP_WAIT'/);
  for(const l of ['de','en'])assert.ok(JSON.parse(read('locale/locale-'+l+'.json')).TOPUP_WAIT);
 });

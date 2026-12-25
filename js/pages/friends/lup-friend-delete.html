@@ -1,1 +1,7 @@
-<md-dialog class="place-dialog" aria-label="{{'FRIEND_DELETE_TITLE'|translate}}"><form ng-cloak><header class="place-dialog-header"><span class="place-dialog-symbol" aria-hidden="true"><i class="material-icons">link_off</i></span><div><h2>{{'FRIEND_DELETE_TITLE'|translate}}</h2></div><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header><md-dialog-content><div class="place-dialog-body"><p class="place-dialog-copy">{{'FRIEND_DELETE_COPY'|translate:{friend:data.friend.displayName()} }}</p></div></md-dialog-content><footer class="place-dialog-actions place-confirm-actions"><button type="button" ng-click="cancel()">{{'FRIEND_DELETE_KEEP'|translate}}</button><button class="place-dialog-danger" type="button" ng-click="ok()">{{'FRIEND_DELETE_CONFIRM'|translate}}</button></footer></form></md-dialog>
+<md-dialog class="place-dialog" aria-label="{{'FRIEND_DELETE_TITLE'|translate}}">
+  <header class="place-dialog-header"><h2>{{'FRIEND_DELETE_TITLE'|translate}}</h2><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
+  <md-dialog-content><div class="place-dialog-body">
+    <p translate="FRIEND_DELETE_COPY" translate-values="{friend:data.friend.displayName()}"></p>
+  </div></md-dialog-content>
+  <footer class="place-dialog-actions"><button type="button" ng-click="cancel()">{{'FRIEND_DELETE_KEEP'|translate}}</button><button type="button" class="place-dialog-danger" ng-click="ok()">{{'FRIEND_DELETE_CONFIRM'|translate}}</button></footer>
+</md-dialog>

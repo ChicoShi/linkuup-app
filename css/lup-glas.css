@@ -17,6 +17,8 @@ md-sidenav.navigator-sidebar .sidebar-user-card span {font-size:13px;color:#a9c0
 md-sidenav.navigator-sidebar .md-subheader {font-size:12px;letter-spacing:.05em;color:#93abc9;}
 md-sidenav.navigator-sidebar md-list-item p {font-size:15px;color:#e4eefb;}
 md-sidenav.navigator-sidebar md-list-item p small {font-size:12px;color:#9fb6d2;}
+md-sidenav.navigator-sidebar .nav-count {flex:none;box-sizing:border-box;min-width:28px;height:28px;margin-left:12px;padding:0 9px;border-radius:14px;background:#dcebff1f;color:#dbe7f7;font:500 13px/28px Ubuntu,Roboto,sans-serif;text-align:center;font-variant-numeric:tabular-nums;}
+md-sidenav.navigator-sidebar .nav-count.is-new {background:var(--lup-akzent);color:var(--lup-akzent-tinte);}
 md-sidenav.md-sidenav-left.navigator-sidebar md-list-item .nav-icon {color:#a9c6e6;}
 md-sidenav.md-sidenav-left.navigator-sidebar md-list-item:is(:hover,:focus-within) {background:#dcebff1a;}
 md-sidenav.md-sidenav-left.navigator-sidebar .nav-credits .nav-icon {color:var(--lup-akzent);}
@@ -52,9 +54,6 @@ md-sidenav.md-sidenav-left.navigator-sidebar .nav-credits .nav-icon {color:var(-
 .lup-place a.place-primary.is-here .place-primary-icon {background:#1c12241c;border-color:transparent;}
 
 /* No menu yet: say what happens next */
-.lup-no-menu-dialog .no-menu-steps {display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none;text-align:left;}
-.lup-no-menu-dialog .no-menu-steps li {display:flex;align-items:center;gap:13px;min-height:46px;padding:0 15px;border-radius:16px;background:var(--lup-glas);box-shadow:var(--lup-glas-kante);font-size:14px;color:#e4eefb;}
-.lup-no-menu-dialog .no-menu-steps i {font-size:20px;color:var(--lup-akzent);}
 
 /* Gallery */
 .profile-page .profile-gallery .gallery-grid {grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;gap:7px;padding:4px 14px 28px;}
@@ -70,6 +69,8 @@ md-sidenav.md-sidenav-left.navigator-sidebar .nav-credits .nav-icon {color:var(-
 @media (min-width:760px) {.profile-page .profile-gallery .gallery-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}}
 .gallery-viewer {width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#070c1cf5;color:#eef4ff;font-family:Ubuntu,Roboto,sans-serif;}
 .gallery-viewer::backdrop {background:#070c1ccc;}
+.gallery-viewer[open] {animation:lup-fade-in .2s ease-out both;}.gallery-viewer[open] .gallery-track {animation:lup-window-in .46s var(--lup-feder) both;}
+@media (prefers-reduced-motion:reduce) {.gallery-viewer[open] .gallery-track {animation:none;}}
 .gallery-viewer .gallery-track {display:flex;width:100%;height:100%;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:0;}
 .gallery-viewer figure {position:relative;display:grid;place-items:center;flex:0 0 100%;box-sizing:border-box;height:100%;margin:0;padding:76px 14px 92px;scroll-snap-align:center;scroll-snap-stop:always;}
 .gallery-viewer img {display:block;max-width:100%;max-height:100%;min-height:0;border-radius:20px;object-fit:contain;}
@@ -82,30 +83,8 @@ md-sidenav.md-sidenav-left.navigator-sidebar .nav-credits .nav-icon {color:var(-
 .gallery-viewer button:focus-visible {outline:2px solid #9bcfff;outline-offset:2px;}
 
 /* Top up credits */
-md-dialog.lup-topup-dialog {width:min(420px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);border-radius:28px;background:linear-gradient(168deg,#2a3c6cf2,#131d3af5 60%,#0f1733fa);box-shadow:var(--lup-glas-kante),0 30px 80px #02081c99;color:#eef4ff;font-family:Ubuntu,Roboto,sans-serif;}
-.lup-topup-dialog header {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 16px 6px 24px;}
-.lup-topup-dialog h2 {margin:0;font-size:22px;font-weight:500;line-height:1.25;letter-spacing:-.015em;color:#f4f8ff;}.lup-topup-dialog header p {margin:6px 0 0;font-size:14px;color:#b3c6e0;}.lup-topup-dialog header b {font-weight:500;color:#eef4ff;}
-.lup-topup-dialog .topup-close {display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#dcebff1a;color:#eef4ff;cursor:pointer;}
-.lup-topup-dialog md-dialog-content {padding:12px 24px 0;background:none;}
-.lup-topup-dialog .topup-amounts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
-.lup-topup-dialog .topup-amounts button {display:grid;gap:4px;padding:14px 16px;border:0;border-radius:20px;text-align:left;background:var(--lup-glas);box-shadow:var(--lup-glas-kante);color:#eef4ff;font-family:inherit;cursor:pointer;transition:background-color .18s ease;}
-.lup-topup-dialog .topup-amounts strong {font-size:21px;font-weight:500;letter-spacing:-.01em;}.lup-topup-dialog .topup-amounts span {font-size:13px;color:#b3c6e0;}
-.lup-topup-dialog .topup-amounts [aria-pressed=true] {background:var(--lup-akzent);color:var(--lup-akzent-tinte);}.lup-topup-dialog .topup-amounts [aria-pressed=true] span {color:inherit;}
-.lup-topup-dialog h3 {margin:20px 0 4px;font-size:14px;font-weight:400;color:#93abc9;}
-.lup-topup-dialog .topup-methods {margin:0;padding:0;list-style:none;}.lup-topup-dialog .topup-methods li {display:flex;align-items:center;gap:14px;min-height:46px;font-size:15px;color:#b9cae2;}.lup-topup-dialog .topup-methods li + li {box-shadow:0 -.5px 0 #ffffff24;}.lup-topup-dialog .topup-methods li.is-ready {color:#eef4ff;}
-.lup-topup-dialog .topup-methods i {font-size:21px;color:#a9c6e6;}.lup-topup-dialog .topup-methods em {margin-left:auto;flex:none;white-space:nowrap;font-style:normal;font-size:13px;color:#93abc9;}.lup-topup-dialog .is-ready em {color:#9eeacb;}
-.lup-topup-dialog .topup-note {margin:12px 0 0;font-size:13px;line-height:1.5;color:#a9c0dd;}
-.lup-topup-dialog md-dialog-actions {padding:16px 24px 22px;}
-.lup-topup-dialog .topup-next {display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;border:0;border-radius:26px;background:linear-gradient(100deg,#a9dcff,#c3b8ff);color:#10203a;font:500 16px/1 Ubuntu,Roboto,sans-serif;cursor:pointer;}.lup-topup-dialog .topup-next i {font-size:20px;color:inherit;}
-.lup-topup-dialog .topup-next:disabled {background:#dcebff14;box-shadow:inset 0 0 0 1px #ffffff24;color:#c9d6f2;cursor:not-allowed;}
-.lup-topup-dialog button:focus-visible {outline:2px solid #9bcfff;outline-offset:2px;}
 @media (prefers-reduced-motion:reduce) {.profile-page .profile-gallery .gallery-tile img,.lup-place .place-people-list .place-person-actions button {transition:none;}.profile-page .profile-gallery .gallery-tile:hover img {transform:none;}}
 /* Five amounts: three on top, two below. */
-.lup-topup-dialog .topup-amounts {grid-template-columns:repeat(6,minmax(0,1fr));}
-.lup-topup-dialog .topup-amounts button {grid-column:span 2;}
-.lup-topup-dialog .topup-amounts button:nth-child(n+4) {grid-column:span 3;}
-.lup-topup-dialog .topup-amounts button {padding:13px 12px;}
-.lup-topup-dialog .topup-amounts span {font-size:12px;white-space:nowrap;}
 
 /* Nearby: one highlighted step across the card, two equal glass buttons below it. */
 .navigator-view.nearby .nav-actions {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
