@@ -116,8 +116,7 @@ service('TypeSrvc', function($q, RequestSrvc, ErrorSrvc) {
 			}
 		}
 		if (value === undefined) {
-			console.error(field);
-			alert('OUCH');
+			console.error('TypeSrvc.parseBinaryTypeHierarchy() does not know this type.', field);
 		}
 		return value;
 	};

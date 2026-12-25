@@ -4,6 +4,8 @@ angular.module('LUP').service('ShoutSrvc', function($mdDialog, $q, $timeout, $tr
 		ChatSrvc, ConfigSrvc, ErrorSrvc, PositionSrvc, RoomSrvc) {
 	var ShoutSrvc = this;
 	var mapsLoader = null;
+	/** Slider steps in kilometres. The number field takes every value in between. */
+	var RADII = [.1, .25, .5, 1, 2, 3, 5, 7.5, 10, 15, 20, 30, 50, 75, 100];
 
 	function loadMaps() {
 		if (window.google && window.google.maps) { return $q.when(); }
@@ -43,16 +45,27 @@ angular.module('LUP').service('ShoutSrvc', function($mdDialog, $q, $timeout, $tr
 		});
 	};
 
+	/** The same short report after every shout. */
+	ShoutSrvc.showSent = function(result) {
+		return ErrorSrvc.showMessage($translate.instant('MSG_SHOUT_SENT', {
+			radius: Number(result.radius).toLocaleString($translate.use() || 'de'), locations: result.locations, recipients: result.recipients
+		}), $translate.instant('PLACE_SHOUT'));
+	};
+
 	ShoutDialogController.$inject = ['$scope', '$mdDialog', 'initialMessage'];
 	function ShoutDialogController($scope, $mdDialog, initialMessage) {
 		var map, centerMarker, radiusCircle, pointers = [];
 		$scope.data = {
 			message: initialMessage,
 			radius: 1,
+			step: RADII.indexOf(1),
+			steps: RADII.length - 1,
+			sending: false,
 			creditsPerKM: ConfigSrvc.shoutCreditsKM(),
 			cost: 0,
 			mapStatus: $translate.instant('SHOUT_MAP_LOADING'),
 			mapReady: false,
+			mapMissing: false,
 		};
 		$scope.cancel = function() { $mdDialog.cancel(); };
 		$scope.cost = function() {
@@ -60,18 +73,33 @@ angular.module('LUP').service('ShoutSrvc', function($mdDialog, $q, $timeout, $tr
 		};
 		$scope.updateRadius = function() {
 			$scope.data.radius = Math.max(0.001, Math.round((Number($scope.data.radius) || 0.001) * 1000) / 1000);
-			$scope.data.cost = $scope.cost();
+			radiusChanged();
 			if (radiusCircle) { radiusCircle.setRadius($scope.data.radius * 1000); }
 		};
+		$scope.useStep = function() {
+			$scope.data.radius = RADII[$scope.data.step] || 1;
+			$scope.updateRadius();
+		};
+		function radiusChanged() {
+			$scope.data.cost = $scope.cost();
+			$scope.data.step = RADII.reduce(function(best, km, index) {
+				return Math.abs(km - $scope.data.radius) < Math.abs(RADII[best] - $scope.data.radius) ? index : best;
+			}, 0);
+		}
 		$scope.send = function() {
 			var text = String($scope.data.message || '').trim();
-			if (!text) { return; }
+			// Every shout costs credits. A double tap must not send it twice.
+			if (!text || $scope.data.sending) { return; }
+			$scope.data.sending = true;
 			$scope.updateRadius();
 			var center = radiusCircle && radiusCircle.getCenter();
 			var position = center ? {lat:center.lat(), lng:center.lng()} : PositionSrvc.CURRENT;
 			return ChatSrvc.sendShout($scope.data.radius, text, position).then(function(result) {
 				$mdDialog.hide(result);
-			}, ErrorSrvc.websocketError);
+			}, function(error) {
+				$scope.data.sending = false;
+				return ErrorSrvc.websocketError(error);
+			});
 		};
 
 		function setCenter(latLng) {
@@ -98,18 +126,18 @@ angular.module('LUP').service('ShoutSrvc', function($mdDialog, $q, $timeout, $tr
 			});
 			centerMarker = new google.maps.Marker({
 				map: map, position: origin, draggable: true, clickable: false, zIndex: 3,
-				icon: {path: google.maps.SymbolPath.CIRCLE, scale: 7, fillColor:'#fff4f4', fillOpacity:1, strokeColor:'#9e2339', strokeWeight:2},
+				icon: {path: google.maps.SymbolPath.CIRCLE, scale: 7, fillColor:'#ffffff', fillOpacity:1, strokeColor:'#f48067', strokeWeight:3},
 			});
 			radiusCircle = new google.maps.Circle({
 				map: map, center: origin, radius: $scope.data.radius * 1000,
-				strokeColor:'#d43b51', strokeOpacity:.95, strokeWeight:2,
-				fillColor:'#5e0717', fillOpacity:.43, editable: true, clickable: false, zIndex: 2,
+				strokeColor:'#f48067', strokeOpacity:.95, strokeWeight:2,
+				fillColor:'#f48067', fillOpacity:.24, editable: true, clickable: false, zIndex: 2,
 			});
 			map.addListener('click', function(event) { setCenter(event.latLng); $scope.$applyAsync(); });
 			centerMarker.addListener('dragend', function(event) { setCenter(event.latLng); $scope.$applyAsync(); });
 			radiusCircle.addListener('radius_changed', function() {
 				$scope.data.radius = Math.max(0.001, Math.round(radiusCircle.getRadius()) / 1000);
-				$scope.data.cost = $scope.cost();
+				radiusChanged();
 				$scope.$applyAsync();
 			});
 			RoomSrvc.withRooms().then(addPointers);
@@ -120,6 +148,7 @@ angular.module('LUP').service('ShoutSrvc', function($mdDialog, $q, $timeout, $tr
 
 		$scope.updateRadius();
 		loadMaps().then(function() { $timeout(initMap); }, function() {
+			$scope.data.mapMissing = true;
 			$scope.data.mapStatus = $translate.instant('SHOUT_MAP_UNAVAILABLE');
 		});
 		$scope.$on('$destroy', function() { pointers.forEach(function(pointer) { pointer.setMap(null); }); });

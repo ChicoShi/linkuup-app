@@ -220,7 +220,7 @@ angular.module('LUP').config(function($routeProvider) {
 	
 	$scope.clickAvatarError = function() {
 		if ($scope.data.user && $scope.data.user.isSelf() && $scope.data.ownUser && $scope.data.ownUser.isGuest()) {
-			ErrorSrvc.showError($translate.instant('err_no_guest_avatar'), 'Avatar');
+			ErrorSrvc.showMessage($translate.instant('err_no_guest_avatar'), $translate.instant('TITLE_PROFILE'));
 		}
 	};
 	

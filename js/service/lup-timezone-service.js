@@ -31,7 +31,9 @@ service('TimezoneSrvc', function($q, RequestSrvc, ErrorSrvc) {
 			user.JSON.user_timezone = response.data.tz_id;
 			return user;
 		}, function(e) {
-			alert(e);
+			// The request layer has already told the user. Time zones can be chosen in the settings.
+			console.warn('TimezoneSrvc.withTimezoneFor()', e);
+			return user;
 		});
 	};
 

@@ -47,7 +47,7 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.recoverySuccess = function(data) {
 		console.log('RecoveryCtrl.recoverySuccess()', data);
-		ErrorSrvc.showMessage("Wir haben eine E-Mail mit weiteren Anweisungen versendet.", 'Recovery');
+		ErrorSrvc.showMessage(t('MSG_RECOVERY_SENT'), t('TITLE_RECOVERY'));
 	};
 
 	$scope.recoveryFailure = function(response) {

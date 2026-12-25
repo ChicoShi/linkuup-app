@@ -218,7 +218,9 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 //			}
 		}
 		else {
-			ErrorSrvc.showError(sprintf('Code: %04X<br/>%s', error, gwsMessage.readString()), 'Protocol error');
+			var errorText = gwsMessage.readString();
+			console.warn(sprintf('WebsocketSrvc.onBinaryMessage() error code %04X', error), errorText);
+			ErrorSrvc.showError(errorText, 'Protocol error');
 		}
 	};
 	

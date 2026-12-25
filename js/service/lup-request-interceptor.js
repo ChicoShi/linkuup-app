@@ -29,13 +29,13 @@ factory('RequestInterceptor', function($q, $injector) {
 			let code = rejection && rejection.status;
 			let msg = errorText(rejection);
 			if (!msg && (code == 404)) {
-				ErrorSrvc.show404Error('HTTP 404');
+				ErrorSrvc.show404Error(t('ERR_HTTP', {code: 404}));
 			}
 			else if (msg) {
 				ErrorSrvc.showServerError(msg);
 			}
 			else if (code > 0) {
-				ErrorSrvc.showServerError('HTTP ' + code);
+				ErrorSrvc.showServerError(t('ERR_HTTP', {code: code}));
 			}
 			else {
 				ErrorSrvc.showNetworkError(t('err_no_connection'));
