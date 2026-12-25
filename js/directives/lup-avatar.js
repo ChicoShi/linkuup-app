@@ -102,7 +102,7 @@ angular.module('LUP').directive('lupPresence', function(RoomSrvc, $timeout) {
 				});
 				// Eight separate faces, then gradual compression to 45% at twenty.
 				var compression = Math.max(0, Math.min(1, (scope.faces.length - 8) / 12));
-				scope.stackStyle = {'--presence-overlap': String(compression * .45),
+				scope.stackStyle = {'--presence-count': scope.faces.length, '--presence-overlap': String(compression * .45),
 						'--presence-gap': (2 * (1 - compression)) + 'px'};
 				if (scope.$$postDigest) scope.$$postDigest(queueLayout);
 				if (initialized && scope.count !== previous && !reduced.matches) {

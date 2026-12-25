@@ -27,7 +27,7 @@
       </div>
       <div class="place-arrival" ng-if="inChatRange()" role="status"><span class="place-arrival-mark"><i class="material-icons" aria-hidden="true">check</i></span><span><strong>{{(isRegionalRoom(data.room) ? 'PLACE_HERE_REGION' : 'PLACE_HERE')|translate}}</strong><small>{{'PLACE_HERE_COPY'|translate}}</small></span></div>
       <div class="place-hero-bottom">
-        <button type="button" class="place-presence" ng-click="openVisitorsTab()"><span class="place-status-dot" ng-class="{'is-quiet': !visitorCount()}" aria-hidden="true"></span><lup-presence ng-room="data.room"></lup-presence><i class="material-icons" aria-hidden="true">chevron_right</i></button>
+        <button type="button" class="place-presence" ng-click="openVisitorsTab()"><lup-presence ng-room="data.room"></lup-presence><i class="material-icons" aria-hidden="true">chevron_right</i></button>
         <span class="place-distance" ng-if="!isRegionalRoom(data.room) && data.room.distance() !== null"><i class="material-icons" aria-hidden="true">near_me</i>{{data.room.displayDistance()}}</span>
       </div>
     </section>

@@ -40,7 +40,6 @@
 .lup-settings-list md-list-item.md-2-line:hover {
 	border-color: rgba(122,92,255,.45);
 	background: rgba(122,92,255,.10);
-	transform: translateY(-1px);
 }
 
 .lup-settings-list .md-list-item-text h3 {
@@ -122,7 +121,6 @@
 .lup-setting-emoji-picker button:focus-visible {
 	border-color: rgba(95, 196, 255, .5);
 	background: rgba(76, 174, 255, .13);
-	transform: translateY(-1px) scale(1.07);
 	outline: none;
 }
 

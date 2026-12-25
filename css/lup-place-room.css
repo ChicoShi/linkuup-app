@@ -67,11 +67,16 @@
 .lup-place .place-hero h1 {margin:0 0 9px;max-width:100%;color:var(--place-ink);font-family:Ubuntu,Roboto,Arial,sans-serif;font-size:clamp(26px,7.2vw,38px);font-weight:500;line-height:1.1;letter-spacing:-.04em;overflow-wrap:anywhere;}
 .lup-place .place-address {display:flex;align-items:flex-start;gap:5px;margin:0;color:#b7b4ca;font-size:12px;line-height:1.55;}
 .lup-place .place-address i {font-size:15px;margin-top:2px;flex-shrink:0;color:var(--place-category);}
-.lup-place .place-hero-bottom {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:45px;padding:8px 12px;border-top:1px solid #ffffff0d;gap:12px;background:#12152638;}
-.lup-place .place-presence {display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%;min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--place-muted);font-size:12px;}
+.lup-place .place-hero-bottom {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:4px 14px 4px 20px;border-top:1px solid #ffffff0d;background:#12152638;}
+.lup-place .place-presence {display:flex;flex:0 1 auto;align-items:center;gap:4px;min-width:0;min-height:48px;padding:0;border:0;background:transparent;color:var(--place-ink);font-size:14px;cursor:pointer;}
+/* The faces next to the number. The strip gets the width its faces need, so they keep their full size. */
+.lup-place .place-presence lup-presence {flex:0 1 auto;width:auto;}
+.lup-place .place-presence .lup-presence {flex-direction:row;gap:11px;}
+.lup-place .place-presence .lup-presence-avatars {flex:0 1 auto;width:calc(var(--presence-count,1)*28px);max-width:min(44vw,240px);}
+.lup-place .place-presence .lup-presence-summary {flex:none;font-size:14px;}
 .lup-place .place-presence strong {font-weight:500;color:var(--place-ink);}
 .lup-place .place-presence i {font-size:16px;color:var(--place-muted);}
-.lup-place .place-distance {display:flex;align-items:center;gap:5px;color:var(--place-muted);font-size:11px;padding-right:8px;}
+.lup-place .place-distance {display:flex;flex:none;align-items:center;gap:5px;color:var(--place-muted);font-size:13px;}
 .lup-place .place-distance i {font-size:14px;color:var(--place-category);}
 .lup-place .place-primary {display:grid;grid-template-columns:38px minmax(0,1fr) 20px;align-items:center;gap:12px;width:100%;min-height:76px;margin:14px 0 18px;padding:14px 16px;border:1px solid #c2e1ff22;border-radius:19px;background:#9bcfff;color:#162b42;text-align:left;transition:transform 180ms ease;}
 .lup-place .place-primary:hover {background:#c2b4ff;}
@@ -235,56 +240,13 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
 .lup-place .lup-avatar > .img,.lup-place .lup-avatar > span {position:absolute;inset:0;width:100%;height:100%;margin:0;background-size:cover;background-position:center;}
 /* Location dialogs are deliberately scoped; account and other global dialogs
    retain their behavior. The body scrolls while close and action stay reachable. */
-md-dialog.place-dialog {width:min(480px,calc(100vw - 32px));min-width:0;max-width:480px;max-height:calc(var(--lup-viewport-height,100dvh) - 40px);border:1px solid #ffffff1c;border-radius:26px;background:#162238;color:#f1f5fc;box-shadow:0 24px 80px #05081780;overflow:hidden;font-family:Roboto,Arial,sans-serif;}
-md-dialog.place-dialog > form {display:flex;flex-direction:column;min-height:0;max-height:inherit;overflow:hidden;}
-.place-dialog .place-dialog-header {display:flex;align-items:center;gap:12px;flex:0 0 auto;padding:20px 16px 20px 22px;border-bottom:1px solid #ffffff14;}
-.place-dialog .place-dialog-symbol {display:grid;place-items:center;flex:0 0 40px;height:42px;background:#9bcfff12;border:1px solid #9bcfff22;border-radius:14px;color:#9bcfff;}
-.place-dialog .place-dialog-symbol i {font-size:21px;}
-.place-dialog .place-dialog-header > div {min-width:0;flex:1;}
-.place-dialog .place-dialog-header > div > span {display:block;margin:0 0 5px;font-size:10px;color:#a5b6ce;}
-.place-dialog .place-dialog-header h2 {margin:0;font:500 19px/1.25 Ubuntu,Roboto,Arial,sans-serif;letter-spacing:-.03em;color:#f1f5fc;overflow-wrap:anywhere;}
-.place-dialog .place-dialog-close {display:grid;place-items:center;flex:0 0 44px;min-width:44px;min-height:44px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:14px;background:#ffffff05;color:#c9d6e8;cursor:pointer;}
-.place-dialog md-dialog-content {display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9bcfff40 transparent;background:transparent;color:inherit;}
-.place-dialog .place-dialog-body {padding:22px;}
-.place-dialog .place-dialog-room {margin:0 0 10px;font-size:16px;font-weight:500;color:#f1f5fc;line-height:1.4;overflow-wrap:anywhere;}
-.place-dialog .place-dialog-copy {margin:0 0 16px;color:#b0bed0;font-size:13px;line-height:1.7;}
-.place-dialog .place-dialog-hint {margin:14px 0;padding:13px;border:1px solid #9bcfff16;border-radius:13px;background:#9bcfff08;color:#bbb3ce;font-size:11px;line-height:1.6;}
-.place-dialog .place-dialog-actions {display:flex;flex:0 0 auto;justify-content:flex-end;align-items:center;gap:8px;padding:16px 22px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid #ffffff14;background:#162238;}
-.place-dialog .place-dialog-actions button {display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:46px;margin:0;padding:10px 14px;border:1px solid #ffffff12;border-radius:13px;background:transparent;color:#bdcada;font:500 12px/1.3 Roboto,Arial,sans-serif;cursor:pointer;}
-.place-dialog .place-dialog-actions button i {font-size:18px;}
-.place-dialog .place-dialog-actions .place-dialog-primary {background:#9bcfff;border-color:#9bcfff;color:#122641;}
-.place-dialog button:focus-visible,.place-dialog input:focus-visible,.place-dialog textarea:focus-visible,.place-dialog a:focus-visible {outline:2px solid #9bcfff;outline-offset:3px;}
-.place-dialog .place-rating-control {padding:16px;margin:24px 0;background:#111a2d;border:1px solid #ffffff16;border-radius:17px;}
-.place-dialog .place-rating-control > div:first-child {display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
-.place-dialog .place-rating-control label {color:#d0deee;font-size:12px;}
-.place-dialog .place-rating-control output {color:#e4bb8c;font:500 26px Ubuntu,Roboto,Arial,sans-serif;}
-.place-dialog .place-rating-control output small {color:#aba2bd;font:400 12px Roboto,Arial,sans-serif;}
-.place-dialog .place-rating-control input {display:block;width:100%;height:44px;margin:6px 0 0;accent-color:#9bcfff;cursor:pointer;}
-.place-dialog .place-rating-scale {display:flex;justify-content:space-between;color:#9cabbe;font-size:10px;}
-.place-dialog .place-field-label {display:block;margin:0 0 10px;color:#d0deee;font-size:12px;}
-.place-dialog textarea.place-comment-field {display:block;box-sizing:border-box;width:100%;max-width:100%;min-height:116px;padding:13px;margin:0;border:1px solid #ffffff20;border-radius:15px;background:#111a2d;color:#f1f5fc;font:400 16px/1.6 Roboto,Arial,sans-serif;resize:vertical;}
-.place-dialog .place-comment-field::placeholder {color:#94a9bf;font-size:13px;}
-.place-dialog .place-hours {margin:20px 0 4px;padding:18px;background:#111a2d;border:1px solid #ffffff16;border-radius:16px;font:400 14px/1.9 Roboto,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:#e0daeb;}
-.place-dialog .place-contact-call {display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid #9bcfff2c;border-radius:14px;color:#b5dfff;text-decoration:none;overflow-wrap:anywhere;}
-.place-dialog .place-qr-code {display:block;width:200px;max-width:calc(100% - 32px);padding:16px;margin:24px auto 16px;background:#fff;border-radius:20px;}
-.place-dialog .place-qr-code img.qrcode {display:block;width:100%;height:auto;max-width:100%;margin:0;border:0;border-radius:0;}
-.place-dialog .place-qr-caption {display:flex;justify-content:center;align-items:center;gap:8px;color:#b9d2e9;font-size:12px;}
-.place-dialog .place-qr-caption i {font-size:20px;}
 @media(max-width:360px) {
  .lup-place .place-voices-intro h1 {font-size:27px;}
  .lup-place .place-review {padding:14px;}
- md-dialog.place-dialog {width:calc(100vw - 20px);max-height:calc(var(--lup-viewport-height,100dvh) - 20px);border-radius:22px;}
- .place-dialog .place-dialog-header {padding:14px 12px;gap:9px;}
- .place-dialog .place-dialog-header h2 {font-size:17px;}
- .place-dialog .place-dialog-body {padding:18px;}
- .place-dialog .place-dialog-actions {padding:12px;}
- .place-dialog .place-dialog-actions button {padding:10px 12px;font-size:11px;}
 }
 .lup-place .place-source {margin:22px 0 0;text-align:center;line-height:1.5;}
 .lup-place .place-source a {color:#9790ac;font-size:10px;text-decoration:none;}
 .lup-place .place-source a:hover {text-decoration:underline;}
-.place-dialog .place-hours-label {margin:20px 0 -12px;font-size:11px;color:#9cacbe;}
-.place-dialog .place-hours-google {margin-top:22px;color:#b5dfff;font-size:12px;}
 /* Arrival is driven by the existing geofence, never by a decorative timer. */
 .lup-place.location-category-food {--place-category:#e7ad91;}
 .lup-place .place-hero.is-here {border-color:#9edeca55;box-shadow:inset 0 1px 0 #9edeca15;}
@@ -299,12 +261,6 @@ md-dialog.place-dialog > form {display:flex;flex-direction:column;min-height:0;m
 @keyframes place-arrival-halo {0%,100% {opacity:.4;transform:scale(.94);}50% {opacity:.8;transform:scale(1.06);}}
 @media(prefers-reduced-motion:reduce) {.lup-place .place-art-arrival,.lup-place .is-here .place-art-signal {animation:none;}}
 /* Material assigns content order:1. Explicit orders keep actions below it. */
-md-dialog.place-dialog {transform:none;transition:opacity 140ms ease;}
-.place-dialog .place-dialog-header {order:0;}
-.place-dialog md-dialog-content {order:1;}
-.place-dialog .place-dialog-actions {order:2;}
-body:has(md-dialog.place-dialog) .md-dialog-backdrop {background:#070919;opacity:.7;}
-@media(prefers-reduced-motion:reduce) {md-dialog.place-dialog {transition:none;}}
 
 .lup-place .place-arrival.ng-leave {display:none;}
 /* People, inbox and settings share the room's palette and control sizes. */
@@ -370,9 +326,6 @@ body:has(md-dialog.place-dialog) .md-dialog-backdrop {background:#070919;opacity
 .lup-place .place-event-accept {display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:1px solid #9edeca30;border-radius:13px;background:#9edeca10;color:#a8e5cf;cursor:pointer;}
 .lup-place .place-query-body {display:flex;flex:1 1 0;min-height:0;overflow:hidden;}
 .location-page.lup-place .place-private-chat {width:100%;}
-.place-dialog .place-confirm-actions {flex-wrap:wrap;}
-.place-dialog .place-confirm-actions button {flex:1 1 140px;}
-.place-dialog .place-confirm-actions .place-dialog-danger {color:#f3b2c4;background:#dd648d10;border-color:#dd648d30;}
 @media(max-width:360px) {
  .lup-place .place-friend {flex-wrap:wrap;padding:12px;}
  .lup-place .place-friend-actions {margin-left:auto;}
@@ -438,28 +391,8 @@ body:has(md-dialog.place-dialog) .md-dialog-backdrop {background:#070919;opacity
 .place-settings .place-settings-legal > span {color:var(--place-muted);font-size:10px;letter-spacing:.02em;}
 .place-settings .place-settings-legal > div {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;}
 .place-settings .place-settings-legal button {min-height:44px;padding:8px 0;border:0;background:transparent;color:#bad4eb;font:400 12px Roboto,Arial,sans-serif;cursor:pointer;}
-.place-settings-select md-select-menu,.place-settings-select md-content {background:#19273d;color:#f1f5fc;border-radius:14px;}
-.place-settings-select md-select-menu {border:1px solid #ffffff20;box-shadow:0 16px 48px #08091988;}
-.place-settings-select md-option {min-height:48px;font:400 15px Roboto,Arial,sans-serif;}
-.place-settings-select md-option[selected] {color:#bedfff;background:#9bcfff14;}
-.place-settings-select .country-flag,.place-settings .country-flag {display:inline-block;width:20px;height:15px;margin-right:7px;background-size:cover;background-position:center;vertical-align:middle;}
+.place-settings .country-flag {display:inline-block;width:20px;height:15px;margin-right:7px;background-size:cover;background-position:center;vertical-align:middle;}
 /* Legal reading sheet: calm hierarchy, persistent close, no consent implied. */
-md-dialog.place-dialog.place-legal-dialog {width:min(720px,calc(100vw - 32px));max-width:720px;}
-.place-legal-dialog .place-legal-document {max-width:640px;margin:0 auto;padding:24px 26px 30px;font:400 14px/1.85 Roboto,Arial,sans-serif;color:#bdcde0;overflow-wrap:anywhere;}
-.place-legal-document h1 {margin:0 0 20px;font:500 27px/1.25 Ubuntu,Roboto,Arial,sans-serif;letter-spacing:-.04em;color:#f1f5fc;}
-.place-legal-document h2 {margin:30px 0 12px;font:500 18px/1.4 Ubuntu,Roboto,Arial,sans-serif;letter-spacing:-.015em;color:#e5f1ff;}
-.place-legal-document h3 {margin:22px 0 10px;font-size:15px;line-height:1.5;color:#e5f1ff;}
-.place-legal-document p {margin:12px 0;}
-.place-legal-document strong {font-weight:500;color:#dce9f8;}
-.place-legal-document ul,.place-legal-document ol {padding-left:20px;}
-.place-legal-document li {margin:10px 0;padding-left:3px;}
-.place-legal-document li::marker {color:#9bcfff;}
-.place-legal-document a {color:#b5dfff;text-underline-offset:3px;text-decoration-thickness:1px;}
-.place-legal-document small {font-size:11px;line-height:1.65;color:#a1b2c9;}
-.place-legal-document .lup-legal-return {display:none;}
-.place-legal-document table {max-width:100%;border-collapse:collapse;font-size:12px;}
-.place-legal-document td,.place-legal-document th {padding:10px;border:1px solid #ffffff1c;vertical-align:top;}
-.place-legal-document pre {white-space:pre-wrap;font:inherit;}
 /* A slow, low-contrast route gives the two room views a shared atmosphere.
    It never captures taps or moves any text; hidden Material panels do not animate. */
 .lup-place .place-chat,.lup-place .place-people {position:relative;}
@@ -469,7 +402,6 @@ md-dialog.place-dialog.place-legal-dialog {width:min(720px,calc(100vw - 32px));m
  .place-settings .lup-settings-list {padding:18px 14px 28px;}
  .place-settings .lup-setting-card {padding:14px;}
  .place-settings .place-settings-nav button {font-size:10px;}
- .place-legal-dialog .place-legal-document {padding:20px;font-size:13px;}
 }
 
 /* Preserve upstream Shout with the same touch target and palette as the composer. */
@@ -478,22 +410,11 @@ md-dialog.place-dialog.place-legal-dialog {width:min(720px,calc(100vw - 32px));m
 .lup-place .place-shout-label {display:inline-block;margin:0 0 5px;padding:3px 7px;border:1px solid #9bcfff35;border-radius:6px;color:#b8ddff;font-size:10px;letter-spacing:.04em;}
 
 .lup-place a.place-primary {box-sizing:border-box;text-decoration:none;}
-.lup-place .place-presence > .place-status-dot {flex-shrink:0;}
 
 .place-event-decline {grid-area:auto;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#ddf3ff06;color:#b8cad9;cursor:pointer;}
 .place-event-decline:disabled,.place-event-accept:disabled {opacity:.35;cursor:default;}
-md-dialog.place-dialog {background:linear-gradient(145deg,#18364cf5,#13263aef);border-color:#d5efff26;box-shadow:inset 0 1px 0 #f0fbff18,0 22px 64px #020b1e70;}
-md-dialog.place-dialog .md-toolbar-tools,md-dialog.place-dialog md-toolbar {background:transparent;color:#eaf6ff;box-shadow:none;}
-md-dialog.place-dialog .lup-profile-friends-actions {padding:4px 18px 18px;overflow-y:auto;min-height:0;}
-md-dialog.place-dialog .lup-profile-friends-actions .md-button {box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:48px;margin:3px 0;padding:8px 12px;border:0;border-radius:12px;background:#b3e7ff05;color:#d8effb;font-weight:500;text-transform:none;text-align:left;}
-md-dialog.place-dialog .lup-profile-friends-actions .material-icons {flex:none;color:#a3dbee;font-size:20px;}
 
 /* Material's built-in success/error alerts share the app's dialog material. */
-md-dialog.md-default-theme:not(.place-dialog) {max-width:min(480px,calc(100vw - 32px));border:1px solid #d5efff26;border-radius:24px;background:linear-gradient(145deg,#18364cf5,#13263aef);color:#edf7ff;box-shadow:inset 0 1px 0 #ffffff18,0 22px 64px #020b1e70;}
-md-dialog.md-default-theme:not(.place-dialog) .md-dialog-content {padding:26px;color:inherit;font-size:14px;line-height:1.6;}
-md-dialog.md-default-theme:not(.place-dialog) .md-title {font-size:20px;font-weight:500;letter-spacing:-.025em;}
-md-dialog.md-default-theme:not(.place-dialog) .md-dialog-actions {padding:6px 16px 16px;}
-md-dialog.md-default-theme:not(.place-dialog) .md-button {border:0;border-radius:12px;background:#c4ecff0b;color:#cdeeff;text-transform:none;}
 
 /* Writing on a phone is a focused mode: keep the real navigation available
  * (room controls, Location / Chat / Online and avatar), but let the
