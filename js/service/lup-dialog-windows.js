@@ -5,9 +5,10 @@
  * - A double tap opens it once, also when its template is still on the way.
  * - After closing, the focus goes back to that button.
  * - The browser's back button closes a window instead of leaving it on top of the next page.
+ *   That includes windows that are still opening or still waiting for their turn.
  */
-angular.module('LUP').run(function($q, $mdDialog) {
-	var page = window.document, style = page.documentElement.style, show = $mdDialog.show, loading = null;
+angular.module('LUP').run(function($q, $mdDialog, $injector) {
+	var page = window.document, style = page.documentElement.style, show = $mdDialog.show, loading = null, steps = 0;
 
 	page.addEventListener('click', function(event) {
 		var x = event.clientX, y = event.clientY;
@@ -22,9 +23,17 @@ angular.module('LUP').run(function($q, $mdDialog) {
 	}, true);
 
 	$mdDialog.show = function(options) {
-		var template = options && options.templateUrl, opener = page.activeElement, closed;
+		var template = options && options.templateUrl, opener = page.activeElement, started = steps, closed, complete;
 		if (template && template === loading && !page.querySelector('.md-dialog-container')) { return $q.reject(); }
 		loading = template;
+		if (template) {
+			complete = options.onComplete;
+			options.onComplete = function(scope, element, config) {
+				if (complete) { complete(scope, element, config); }
+				// The library can close a window only after it has opened. Meanwhile the person went back.
+				if (started !== steps) { window.setTimeout(function() { $mdDialog.cancel(); }); }
+			};
+		}
 		closed = show.call($mdDialog, options);
 		function restoreFocus() {
 			loading = null;
@@ -38,6 +47,8 @@ angular.module('LUP').run(function($q, $mdDialog) {
 
 	// Only a step in the history closes windows. A message shown while the app itself changes the page stays readable.
 	window.addEventListener('popstate', function() {
+		steps++;
+		$injector.get('DialogSrvc').dropWaiting();
 		page.querySelectorAll('.md-dialog-container').forEach(function() { $mdDialog.cancel(); });
 		page.querySelectorAll('dialog[open]').forEach(function(dialog) { dialog.close(); });
 	});

@@ -45,6 +45,17 @@ service('DialogSrvc', function($q, $mdDialog, $mdSidenav, RequestSrvc) {
 		showNextDialog();
 		return q.promise;
 	};
+	// After a step back in the browser: what still waits belongs to the page people have just left.
+	// Messages have no template of their own. They matter on every page and stay.
+	DialogSrvc.dropWaiting = function() {
+		var dropped = [];
+		DialogSrvc.lastDialog = DialogSrvc.lastDialog.filter(function(entry, index) {
+			var stays = (dialogActive && index === 0) || !entry.config.templateUrl;
+			if (!stays) { dropped.push(entry); }
+			return stays;
+		});
+		dropped.forEach(function(entry) { entry.q.reject(); });
+	};
 	
 	/////////////////
 	// --- API --- //

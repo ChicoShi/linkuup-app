@@ -5,7 +5,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
 
 /* The shared window behaviour with a small page around it. */
 function page(){
- const on={},open=[],shown=[],cancelled=[];let containers=0,run;
+ const on={},open=[],shown=[],cancelled=[],waiting=[];let containers=0,run;
  const button={isConnected:true,focused:0,matches:s=>/button/.test(s),focus(){this.focused++;document.activeElement=this;}};
  const field={isConnected:true,focused:0,matches:()=>false,focus(){this.focused++;}};
  const body={},dialogs=[{closed:0,close(){this.closed++;}}],style={};
@@ -13,10 +13,10 @@ function page(){
   addEventListener:(n,f)=>{on[n]=f;},querySelector:()=>containers?{}:null,
   querySelectorAll:s=>s==='dialog[open]'?dialogs:Array.from({length:containers},()=>({}))};
  const $mdDialog={show(o){shown.push(o);return new Promise((res,rej)=>open.push({res,rej}));},cancel(){cancelled.push(1);}};
- vm.runInNewContext(read('js/service/lup-dialog-windows.js'),{window:{document,addEventListener:(n,f)=>{on[n]=f;}},Math,
+ vm.runInNewContext(read('js/service/lup-dialog-windows.js'),{window:{document,addEventListener:(n,f)=>{on[n]=f;},setTimeout:f=>setImmediate(f)},Math,
   angular:{module:()=>({run:f=>{run=f;}})}});
- run({reject:()=>Promise.reject()},$mdDialog);
- return {on,open,shown,cancelled,button,field,body,document,dialogs,style,$mdDialog,visible:n=>{containers=n;}};
+ run({reject:()=>Promise.reject()},$mdDialog,{get:n=>({dropWaiting(){waiting.push(n);}})});
+ return {on,open,shown,cancelled,waiting,button,field,body,document,dialogs,style,$mdDialog,visible:n=>{containers=n;}};
 }
 test('a double tap while the template is loading opens one window',{timeout:3000},async()=>{
  const p=page(),first=p.$mdDialog.show({templateUrl:'a.html'});
@@ -39,7 +39,13 @@ test('after closing, the focus returns to the button but never into a text field
  p=page();const c=p.$mdDialog.show({templateUrl:'a.html'});p.document.activeElement=p.field;p.open[0].res();await c;await tick();assert.equal(p.button.focused,0);
 });
 test('the back button closes every window, also the plain ones',()=>{
- const p=page();p.visible(2);p.on.popstate();assert.equal(p.cancelled.length,2);assert.equal(p.dialogs[0].closed,1);
+ const p=page();p.visible(2);p.on.popstate();assert.equal(p.cancelled.length,2);assert.equal(p.dialogs[0].closed,1);assert.deepEqual(p.waiting,['DialogSrvc']);
+});
+test('a window that finishes opening after a step back closes itself',async()=>{
+ const p=page();let own=0;p.$mdDialog.show({templateUrl:'a.html',onComplete(){own++;}});p.on.popstate();assert.equal(p.cancelled.length,0);
+ p.shown[0].onComplete();await tick();assert.equal(own,1);assert.equal(p.cancelled.length,1);
+ // Without a step back it stays, and so does the next one on the new page.
+ p.$mdDialog.show({templateUrl:'b.html'});p.shown[1].onComplete();await tick();assert.equal(p.cancelled.length,1);
 });
 test('a window grows from the tapped point, with the keyboard from the middle of the button',()=>{
  const p=page();p.on.click({detail:1,clientX:40.4,clientY:300.6,target:{}});assert.equal(p.style['--lup-tap-x'],'40px');assert.equal(p.style['--lup-tap-y'],'301px');
@@ -62,6 +68,15 @@ test('the same question waits only once, another one waits its turn',{timeout:30
  open[0].b();await tick();assert.equal(shown.length,2);assert.equal(shown[1].content.friend,other);
  open[1].b();await tick();assert.equal(srvc.lastDialog.length,0);
  srvc.confirm('delete.html',{friend}).catch(()=>{});assert.equal(shown.length,3);
+});
+test('after a step back, windows of the old page no longer wait, messages still do',{timeout:3000},async()=>{
+ const {srvc,open,shown}=queue(),first=srvc.confirm('a.html',{a:1}),second=srvc.confirm('b.html',{b:1}),message={text:'Offline'};
+ first.catch(()=>{});srvc.show(message);srvc.dropWaiting();await assert.rejects(second);
+ // The open one is closed by the browser step itself. Then comes the message, never the old window.
+ assert.equal(srvc.lastDialog.length,2);open[0].b();await tick();assert.equal(shown.length,2);assert.equal(shown[1],message);
+ open[1].a();await tick();srvc.confirm('b.html',{b:1}).catch(()=>{});assert.equal(shown.length,3);
+ // With nothing open, nothing breaks.
+ const empty=queue();empty.srvc.dropWaiting();assert.equal(empty.srvc.lastDialog.length,0);
 });
 test('a tap next to the window means no',async()=>{
  const {srvc,open,shown}=queue(),answer=srvc.confirm('delete.html',{});assert.equal(shown[0].clickOutsideToClose,true);open[0].b();await assert.rejects(answer);
