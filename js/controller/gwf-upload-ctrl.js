@@ -157,10 +157,10 @@ controller('GDOUploadCtrl', function($scope, $http, ErrorSrvc) {
 		var maxSize = $scope.config.maxSize || $scope.config.maxsize;
 		var mimeTypes = $scope.config.mimes;
 		if ($file.size > maxSize) {
-			$scope.denyFile($file, 'Max size exceeded.');
+			$scope.denyFile($file, window.t('ERR_UPLOAD_SIZE'));
 		}
 		else if ((mimeTypes.indexOf($file.type) < 0) && (mimeTypes.length > 0)) {
-			$scope.denyFile($file, 'Invalid mime type: '+$file.type);
+			$scope.denyFile($file, window.t('ERR_UPLOAD_TYPE'));
 		}
 		else {
 			return true;
@@ -171,7 +171,7 @@ controller('GDOUploadCtrl', function($scope, $http, ErrorSrvc) {
 		console.log('UploadCtrl.denyFile()', $file, error);
 		$file.cancel();
 		if (error) {
-			ErrorSrvc.showError(error, 'Upload');
+			ErrorSrvc.showError(error);
 		}
 	};
 	

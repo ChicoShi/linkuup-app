@@ -118,7 +118,6 @@ md-sidenav.navigator-sidebar md-list-item:hover,md-sidenav.navigator-sidebar md-
 .notification .notification-switch button {border-radius:14px;min-height:46px;}
 .notification .notification-switch button.active {background:var(--lup-ui-surface);border-color:var(--lup-app-line);color:var(--lup-ui-accent);}
 @media(hover:hover) {
- .navigator-view :is(.nav-open,.nav-qr,.nav-actions a):hover {transform:translateY(-2px);}
 }
 .navigator-view :is(.nav-open,.nav-qr,.nav-actions a,.nav-categories button):active {transform:scale(.97);}
 @media(prefers-reduced-motion:reduce) {

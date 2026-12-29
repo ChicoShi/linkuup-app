@@ -306,7 +306,7 @@ angular.module('LUP').config(function($routeProvider) {
 				$scope.data.timezones = TimezoneSrvc.options();
 			})['catch'](function(error) {
 				$scope.data.settingsFailed = true;
-				return ErrorSrvc.showError(error, 'Settings');
+				return ErrorSrvc.showError(error);
 			})['finally'](function() {
 				$scope.settingsLoading = false;
 			})['catch']($scope.catchUnknown);
@@ -354,7 +354,7 @@ angular.module('LUP').config(function($routeProvider) {
 			// Do not overwrite text that was entered after this request started.
 			if (setting.value === savedValue) { setting.value = setting.initialValue; }
 			if (setting.acl === savedACL) { setting.acl = setting.initialACL; }
-			ErrorSrvc.showError(gwsMessage, 'Settings');
+			ErrorSrvc.showError(gwsMessage);
 		})['finally'](function() {
 			setting.saving = false;
 			if (setting.pendingSave) {

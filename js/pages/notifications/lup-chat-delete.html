@@ -1,1 +1,7 @@
-<md-dialog class="place-dialog" aria-label="{{'DLGT_DELETE_CHAT'|translate}}"><form ng-cloak><header class="place-dialog-header"><span class="place-dialog-symbol" aria-hidden="true"><i class="material-icons">link_off</i></span><div><h2>{{'DLGT_DELETE_CHAT'|translate}}</h2></div><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header><md-dialog-content><div class="place-dialog-body"><p class="place-dialog-copy" translate="DLGP_DELETE_CHAT" translate-value-user="{{data.chat.user().displayName()}}"></p></div></md-dialog-content><footer class="place-dialog-actions place-confirm-actions"><button type="button" ng-click="cancel()">{{'BTN_CANCEL'|translate}}</button><button class="place-dialog-danger" type="button" ng-click="ok()">{{'BTN_DELETE'|translate}}</button></footer></form></md-dialog>
+<md-dialog class="place-dialog" aria-label="{{'DLGT_DELETE_CHAT'|translate}}">
+  <header class="place-dialog-header"><h2>{{'DLGT_DELETE_CHAT'|translate}}</h2><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
+  <md-dialog-content><div class="place-dialog-body">
+    <p translate="DLGP_DELETE_CHAT" translate-value-user="{{data.chat.user().displayName()}}"></p>
+  </div></md-dialog-content>
+  <footer class="place-dialog-actions"><button type="button" ng-click="cancel()">{{'BTN_CANCEL'|translate}}</button><button type="button" class="place-dialog-danger" ng-click="ok()">{{'BTN_DELETE'|translate}}</button></footer>
+</md-dialog>

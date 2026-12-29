@@ -254,8 +254,7 @@
 
 /* Country and language choices keep their real flag sprite, but no longer
  * make the select row look like a large legacy widget. */
-.settings-page .lup-setting-value .country-flag,
-.md-select-menu-container .country-option .country-flag {
+.settings-page .lup-setting-value .country-flag {
   border:1px solid rgba(193,230,248,.28);
   border-radius:3px;
   box-shadow:0 1px 4px rgba(0,0,0,.24);
@@ -265,25 +264,6 @@
   transform-origin:left center;
   margin-right:-10px;
 }
-.md-select-menu-container .country-option {
-  min-height:42px;
-  padding-right:15px;
-  padding-left:13px;
-  color:#e6f2fb;
-  font-size:12px;
-}
-.md-select-menu-container .country-option .country-flag {
-  transform:scale(.72);
-  transform-origin:left center;
-  margin-right:-7px;
-}
-.md-select-menu-container .country-option:hover,
-.md-select-menu-container .country-option:focus,
-.md-select-menu-container .country-option.md-selected {
-  background:linear-gradient(90deg,rgba(91,189,230,.18),rgba(103,80,183,.08));
-}
-.md-select-menu-container .country-option.md-selected .country-flag { border-color:rgba(142,224,247,.60); }
-
 @media (max-width:520px) {
   .settings-page .lup-settings-list { padding:17px 12px 34px; }
   .settings-page .settings-hero h1 { font-size:24px; }

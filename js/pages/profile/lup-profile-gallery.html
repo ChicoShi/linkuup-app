@@ -13,15 +13,23 @@
          flow-files-submitted="onFlowSubmitted($flow);">
       <button type="button" class="gallery-add-tile" flow-btn
         aria-label="{{'GALLERY_ADD_PHOTO'|translate}}">
-        <i class="material-icons">add_photo_alternate</i>
+        <i class="material-icons" aria-hidden="true">add_photo_alternate</i><span>{{'GALLERY_ADD_PHOTO'|translate}}</span>
       </button>
     </div>
     <button type="button" class="gallery-tile" ng-repeat="image in data.galleryImages track by image.id()"
-      ng-click="data.user.isSelf() && deleteGalleryImage(image)" aria-label="{{'GALLERY_OPEN_PHOTO'|translate}}">
+      ng-click="openGalleryViewer($index)" aria-label="{{'GALLERY_OPEN_PHOTO'|translate}}">
       <img alt="{{::image.description()}}" ng-src="{{::image.thumbURL()}}" loading="lazy" decoding="async" />
     </button>
   </div>
   <div class="gallery-empty" ng-if="data.galleryReady && !data.galleryLoading && !data.galleryImages.length">
     <i class="material-icons">photo_library</i><span>{{'GALLERY_EMPTY'|translate}}</span>
   </div>
+  <dialog class="gallery-viewer" id="lup-gallery-viewer" aria-label="{{'TAB_GALLERY'|translate}}" ng-if="data.galleryImages.length">
+    <div class="gallery-track" tabindex="0"><figure ng-repeat="image in data.galleryImages track by image.id()" ng-click="$event.target===$event.currentTarget && closeGalleryViewer()"><img alt="{{::image.description()}}" ng-src="{{::image.imageURL()}}" loading="lazy" decoding="async" /><figcaption ng-if="image.description()">{{::image.description()}}</figcaption></figure></div>
+    <span class="gallery-count" role="status">{{data.galleryIndex + 1}} / {{data.galleryImages.length}}</span>
+    <button type="button" class="gallery-round is-close" ng-click="closeGalleryViewer()" aria-label="{{'GALLERY_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button>
+    <button type="button" class="gallery-round is-prev" ng-disabled="data.galleryIndex<1" ng-click="stepGallery(-1)" aria-label="{{'GALLERY_PREV'|translate}}"><i class="material-icons" aria-hidden="true">chevron_left</i></button>
+    <button type="button" class="gallery-round is-next" ng-disabled="data.galleryIndex>data.galleryImages.length-2" ng-click="stepGallery(1)" aria-label="{{'GALLERY_NEXT'|translate}}"><i class="material-icons" aria-hidden="true">chevron_right</i></button>
+    <button type="button" class="gallery-remove" ng-if="data.user.isSelf()" ng-click="deleteShownGalleryImage()"><i class="material-icons" aria-hidden="true">delete_outline</i>{{'GALLERY_DELETE'|translate}}</button>
+  </dialog>
 </section>

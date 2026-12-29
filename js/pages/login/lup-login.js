@@ -118,7 +118,7 @@ angular.module('LUP').config(function($routeProvider) {
 		if (response === undefined || response === null || response === 'err_websocket_connection' ||
 			(response && typeof response === 'object' &&
 				(typeof Event === 'undefined' || response instanceof Event || response.type === 'error'))) {
-			ErrorSrvc.showError(t('err_websocket_connection'));
+			ErrorSrvc.showError(t('err_websocket_connection'), t('ERR_TITLE_CONNECTION'));
 		} else {
 			ErrorSrvc.populateScope($scope, response);
 		}
@@ -155,7 +155,7 @@ angular.module('LUP').config(function($routeProvider) {
 	//////////////////////////
 	$scope.initGoogleAuth = function() {
 		var result = AuthSrvc.google(ConfigSrvc.CACHE);
-		if (result) result.catch(function(message) { ErrorSrvc.showMessage(message, 'Google-Anmeldung'); });
+		if (result) result.catch(function(message) { ErrorSrvc.showMessage(message, t('GOOGLE_SIGNIN_TITLE')); });
 	};
 
 	//////////////////

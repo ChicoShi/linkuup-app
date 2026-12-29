@@ -75,7 +75,6 @@
  transition:transform 180ms ease;
 }
 @media(hover:hover) {
- .lup-place .place-thread:hover,.lup-place .place-friend:hover,.lup-place .place-person:hover {transform:translateY(-2px);}
 }
 @keyframes place-neighborhood-walk {
  0% {transform:translate3d(430px,72px,0);opacity:0;}
@@ -167,7 +166,7 @@
 @media(hover:hover) {
  .lup-place .place-person:not(.is-interactive):hover {transform:none;}
  .lup-place .journey-featured:not(:disabled):hover .journey-island-pin {transform:translateY(-4px) rotate(-5deg);}
- .lup-place .journey-stop:not(:disabled):hover {transform:translateX(3px);border-color:#b4dfff50;}
+ .lup-place .journey-stop:not(:disabled):hover {border-color:#b4dfff50;}
 }
 @media(min-width:960px) {
  .lup-place .journey-heading h1 {max-width:none;font-size:40px;}

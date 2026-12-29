@@ -35,7 +35,7 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.initGoogleAuth = function() {
 		var result = AuthSrvc.google(ConfigSrvc.CACHE);
-		if (result) result.catch(function(message) { ErrorSrvc.showMessage(message, 'Google-Anmeldung'); });
+		if (result) result.catch(function(message) { ErrorSrvc.showMessage(message, $translate.instant('GOOGLE_SIGNIN_TITLE')); });
 	};
 	$scope.register = function() {
 		if ($scope.data.registerPending) return;
@@ -65,7 +65,7 @@ angular.module('LUP').config(function($routeProvider) {
 			$scope.data.password_retype  = '';
 			$scope.data.email  = '';
 			ErrorSrvc.showMessage(
-					"Registrierung übermittelt. Falls eine Freigabe erforderlich ist, folge der Bestätigungsnachricht. Danach kannst du dich anmelden.",
+					$translate.instant('MSG_SIGNUP_SENT'),
 					$translate.instant("TITLE_SIGNUP"));
 		}
 	};

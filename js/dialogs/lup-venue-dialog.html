@@ -1,0 +1,6 @@
+<md-dialog class="place-dialog" aria-label="{{'GASTRO_CHOOSE_LOCATION'|translate}}">
+  <header class="place-dialog-header"><h2>{{'GASTRO_CHOOSE_LOCATION'|translate}}</h2><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
+  <md-dialog-content><div class="place-dialog-body">
+    <div class="place-dialog-list"><button type="button" ng-repeat="venue in venues" ng-click="choose(venue.id)"><span>{{venue.name}}</span><i class="material-icons" aria-hidden="true">chevron_right</i></button></div>
+  </div></md-dialog-content>
+</md-dialog>

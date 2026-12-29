@@ -220,7 +220,7 @@ angular.module('LUP').config(function($routeProvider) {
 	
 	$scope.clickAvatarError = function() {
 		if ($scope.data.user && $scope.data.user.isSelf() && $scope.data.ownUser && $scope.data.ownUser.isGuest()) {
-			ErrorSrvc.showError($translate.instant('err_no_guest_avatar'), 'Avatar');
+			ErrorSrvc.showMessage($translate.instant('err_no_guest_avatar'), $translate.instant('TITLE_PROFILE'));
 		}
 	};
 	
@@ -824,6 +824,46 @@ angular.module('LUP').config(function($routeProvider) {
 		}
 		// Apply new DOM to angular
 		setTimeout($scope.$apply.bind($scope), 1);
+	};
+
+	/** Photo viewer: native scroll snapping gives swiping, the arrows only scroll the same track. */
+	$scope.data.galleryIndex = 0;
+	function galleryViewer() { return document.getElementById('lup-gallery-viewer'); }
+	$scope.openGalleryViewer = function(index) {
+		var viewer = galleryViewer(), track = viewer && viewer.querySelector('.gallery-track');
+		if (!track || !viewer.showModal) { return; }
+		$scope.data.galleryIndex = index;
+		if (!viewer.open) { viewer.showModal(); }
+		track.scrollLeft = index * track.clientWidth;
+		track.focus();
+		if (track.lupViewer) { return; }
+		track.lupViewer = true;
+		var width = track.clientWidth;
+		track.addEventListener('scroll', function() {
+			// Turning the phone changes the width first. The old offset would then point at another photo.
+			if (track.clientWidth !== width) { return; }
+			var shown = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+			if (shown !== $scope.data.galleryIndex) { $scope.$evalAsync(function() { $scope.data.galleryIndex = shown; }); }
+		}, {passive: true});
+		new ResizeObserver(function() {
+			if (!track.clientWidth || track.clientWidth === width) { return; }
+			width = track.clientWidth;
+			track.scrollLeft = $scope.data.galleryIndex * width;
+		}).observe(track);
+		track.addEventListener('keydown', function(event) {
+			var step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+			if (step) { event.preventDefault(); $scope.stepGallery(step); }
+		});
+	};
+	$scope.stepGallery = function(step) {
+		var viewer = galleryViewer(), track = viewer && viewer.querySelector('.gallery-track');
+		if (track) { track.scrollBy({left: step * track.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+	};
+	$scope.closeGalleryViewer = function() { var viewer = galleryViewer(); if (viewer && viewer.open) { viewer.close(); } };
+	$scope.deleteShownGalleryImage = function() {
+		var image = $scope.data.galleryImages[$scope.data.galleryIndex];
+		$scope.closeGalleryViewer();
+		return image && $scope.deleteGalleryImage(image);
 	};
 
 	/**

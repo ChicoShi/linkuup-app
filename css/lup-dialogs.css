@@ -1,0 +1,165 @@
+/* One design for every window of the app. Loaded last.
+   md-dialog.place-dialog > .place-dialog-header, md-dialog-content > .place-dialog-body, .place-dialog-actions
+   The blue-violet button is the one main step. Grenadine pink marks people and chosen values. Deleting is a calm red.
+   js/service/lup-dialog-windows.js writes the tapped spot to --lup-tap-x and --lup-tap-y: a window grows out of its button. */
+:root {--lup-fenster:radial-gradient(120% 62% at 10% 0,#7d9bea38,#7d9bea00 70%),linear-gradient(168deg,#293a69,#141f3f 58%,#0f1733);--lup-knopf:linear-gradient(100deg,#a9dcff,#c3b8ff);--lup-knopf-tinte:#10203a;--lup-rot:#ffc4ce;--lup-feder:cubic-bezier(.22,1.18,.36,1);}
+@supports (animation-timing-function:linear(0,1)) {:root {--lup-feder:linear(0,.047,.157,.295,.436,.567,.682,.776,.85,.907,.948,.976,.995,1.006,1.012,1.015,1.014,1.012,1.008,1.004,1);}}
+
+/* Window */
+body .md-dialog-container > md-dialog {box-sizing:border-box;display:flex;flex-direction:column;width:min(420px,calc(100vw - 24px));min-width:0;max-width:none;max-height:calc(var(--lup-viewport-height,100dvh) - 24px);border:0;border-radius:28px;outline:0;overflow:hidden;background:var(--lup-fenster);box-shadow:var(--lup-glas-kante),0 30px 80px #02081c99;color:#eef4ff;font-family:Ubuntu,Roboto,sans-serif;}
+.place-dialog > form {display:flex;flex-direction:column;min-height:0;max-height:inherit;margin:0;}
+.place-dialog-header {order:0;display:flex;flex:none;align-items:flex-start;gap:12px;padding:20px 16px 0 24px;}
+.place-dialog-header > :first-child {flex:1;min-width:0;}
+.place-dialog-header h2,.place-dialog.is-moment h2,.place-dialog .md-title {margin:0;padding:8px 0;font:500 22px/1.28 Ubuntu,Roboto,sans-serif;letter-spacing:-.015em;color:#f4f8ff;overflow-wrap:anywhere;}
+.place-dialog-header > div > h2 {padding-bottom:0;}
+.place-dialog-header p {margin:4px 0 0;font-size:14px;color:#b3c6e0;}.place-dialog-header b {font-weight:500;color:#eef4ff;}
+.place-dialog-close {display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#dcebff1a;color:#eef4ff;cursor:pointer;}
+.place-dialog-close i {font-size:22px;}
+body .md-dialog-container .place-dialog md-dialog-content {order:1;flex:1 1 auto;min-height:0;padding:0;overflow:hidden auto;overscroll-behavior:contain;background:none;color:inherit;scrollbar-width:thin;scrollbar-color:#9bcfff40 transparent;-webkit-mask-image:linear-gradient(#0000,#000 12px,#000 calc(100% - 14px),#0000);mask-image:linear-gradient(#0000,#000 12px,#000 calc(100% - 14px),#0000);}
+.place-dialog-body {padding:10px 24px 20px;font-size:15px;line-height:1.6;color:#c9d8ec;overflow-wrap:anywhere;}
+.place-dialog-body > :first-child {margin-top:0;}.place-dialog-body > :last-child {margin-bottom:0;}
+.place-dialog-body p {margin:0 0 14px;}
+.place-dialog-body .place-dialog-copy {display:block;margin:0 0 12px;}
+.place-dialog-body .place-dialog-note {margin:14px 0 0;font-size:13px;line-height:1.55;color:#a3b9d6;}
+
+/* Buttons */
+.place-dialog-actions {order:2;display:flex;flex:none;flex-wrap:wrap-reverse;gap:10px;padding:2px 24px 24px;}
+.place-dialog-actions > :is(button,a) {display:flex;flex:1 1 0;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;min-width:fit-content;min-height:50px;margin:0;padding:9px 16px;border:0;border-radius:25px;background:#dcebff1f;box-shadow:var(--lup-glas-kante);color:#eef4ff;font:500 15.5px/1.25 Ubuntu,Roboto,sans-serif;text-align:center;text-decoration:none;cursor:pointer;}
+.place-dialog-actions i {flex:none;font-size:20px;color:inherit;}
+.place-dialog-actions small {font-size:13px;font-weight:400;color:#33476e;white-space:nowrap;}
+.place-dialog-actions .place-dialog-primary {background:var(--lup-knopf);box-shadow:inset 0 1px 1px #ffffffa6,0 10px 24px #04102440;color:var(--lup-knopf-tinte);}
+.place-dialog-actions .place-dialog-primary:disabled {background:#dcebff14;box-shadow:inset 0 0 0 1px #ffffff24;color:#c9d6f2;cursor:not-allowed;}
+.place-dialog-actions .place-dialog-primary:disabled small {color:inherit;}
+.place-dialog-actions .place-dialog-danger {background:#ff8fa32e;color:var(--lup-rot);}
+.place-dialog-actions.is-stacked {flex-direction:column;}.place-dialog-actions.is-stacked > * {flex:none;width:100%;}
+.place-dialog :is(button,a) {transition:transform .18s ease,filter .18s ease;}
+.place-dialog :is(button,a,input,textarea):focus-visible {outline:2px solid #9bcfff;outline-offset:2px;}
+.place-dialog :is(button,a.place-dialog-primary,.place-dialog-actions a):not(:disabled):active {transform:scale(.965);}
+@media (hover:hover) {.place-dialog :is(button,.place-dialog-actions a):not(:disabled):hover {filter:brightness(1.09);}}
+
+/* Choices */
+.place-dialog-list {display:grid;gap:9px;}
+.place-dialog-list button {display:flex;align-items:center;gap:14px;width:100%;min-height:58px;margin:0;padding:10px 14px 10px 18px;border:0;border-radius:22px;background:var(--lup-glas);box-shadow:var(--lup-glas-kante);color:#eef4ff;font:500 15.5px/1.3 Ubuntu,Roboto,sans-serif;text-align:left;cursor:pointer;}
+.place-dialog-list span {flex:1;min-width:0;overflow-wrap:anywhere;}
+.place-dialog-list small {display:block;margin-top:3px;font-size:13px;font-weight:400;color:#b3c6e0;}
+.place-dialog-list i {flex:none;font-size:22px;color:#a9c6e6;}
+.place-dialog-list .is-main {background:var(--lup-akzent);color:var(--lup-akzent-tinte);}.place-dialog-list .is-main :is(small,i) {color:inherit;}
+.place-dialog-list .place-dialog-danger,.place-dialog-list .place-dialog-danger i {color:var(--lup-rot);}
+.place-dialog-list button:disabled {opacity:.6;cursor:default;}
+
+/* A moment: one sign, one sentence, one step */
+.place-dialog.is-moment .place-dialog-body {padding-top:32px;text-align:center;}
+.place-dialog.is-moment h2 {margin:0 0 10px;padding:0;}
+.place-dialog-mark {display:grid;place-items:center;width:68px;height:68px;margin:0 auto 18px;border-radius:50%;background:var(--lup-akzent);box-shadow:inset 0 1px 1px #ffffffa6,inset 0 -1px 1px #ffffff40,0 12px 26px #04102459;color:var(--lup-akzent-tinte);}
+.place-dialog-mark i {font-size:32px;}
+.place-dialog-mark.is-quiet {background:var(--lup-glas);box-shadow:var(--lup-glas-kante);color:#cfe3ff;}
+.place-dialog-steps {display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none;text-align:left;}
+.place-dialog-steps li {display:flex;align-items:center;gap:13px;min-height:46px;padding:0 16px;border-radius:18px;background:var(--lup-glas);box-shadow:var(--lup-glas-kante);font-size:14px;color:#e4eefb;}
+.place-dialog-steps i {font-size:20px;color:var(--lup-akzent);}
+
+/* Messages. The library's own alert has no template to load, so it also works offline. */
+.place-dialog.is-message .md-dialog-content {padding:20px 24px 16px;}
+.place-dialog .md-title {padding:0;}
+.place-dialog .md-dialog-content-body {margin-top:10px;font-size:15px;line-height:1.6;color:#c9d8ec;}
+.place-dialog .md-dialog-content-body :is(.lup-message,.lup-error) {width:auto;margin:0;padding:0;font:inherit;white-space:pre-line;overflow-wrap:anywhere;}
+.place-dialog md-dialog-actions {order:2;flex:none;min-height:0;margin:0;padding:6px 24px 24px;}
+body .md-dialog-container > .place-dialog md-dialog-actions .md-button.md-confirm-button {width:100%;min-height:50px;margin:0;padding:9px 16px;border:0;border-radius:25px;background:var(--lup-knopf);box-shadow:inset 0 1px 1px #ffffffa6,0 10px 24px #04102440;color:var(--lup-knopf-tinte);font:500 15.5px/1.25 Ubuntu,Roboto,sans-serif;letter-spacing:0;text-transform:none;}
+
+/* Fields */
+.place-dialog textarea {display:block;box-sizing:border-box;width:100%;min-height:104px;margin:0;padding:14px 16px;border:0;border-radius:20px;background:#0a122a8c;box-shadow:inset 0 0 0 1px #dcebff2b;color:#f1f6ff;font:400 16px/1.5 Ubuntu,Roboto,sans-serif;resize:vertical;}
+.place-dialog textarea::placeholder {color:#93abc9;opacity:1;}
+.place-dialog-value {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 2px;}
+.place-dialog-value span {display:flex;align-items:center;gap:9px;color:#eef4ff;}
+.place-dialog-value input {box-sizing:border-box;width:88px;height:44px;margin:0;padding:0 16px;border:0;border-radius:22px;background:#0a122a8c;box-shadow:inset 0 0 0 1px #dcebff2b;color:#f1f6ff;font:500 16px/1 Ubuntu,Roboto,sans-serif;text-align:right;-moz-appearance:textfield;appearance:textfield;}
+.place-dialog-value input::-webkit-inner-spin-button {-webkit-appearance:none;margin:0;}
+.place-dialog input[type=range] {-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;border-radius:22px;background:none;cursor:pointer;}
+.place-dialog input[type=range]::-webkit-slider-runnable-track {height:6px;border-radius:3px;background:var(--lup-knopf) 0 0/var(--lup-fill,0%) 100% no-repeat,#dcebff2b;}
+.place-dialog input[type=range]::-moz-range-track {height:6px;border-radius:3px;background:#dcebff2b;}
+.place-dialog input[type=range]::-moz-range-progress {height:6px;border-radius:3px;background:var(--lup-knopf);}
+.place-dialog input[type=range]::-webkit-slider-thumb {-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px #02081c80;}
+.place-dialog input[type=range]::-moz-range-thumb {width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px #02081c80;}
+.lup-shout-map {height:clamp(150px,28dvh,240px);margin-top:14px;border-radius:20px;overflow:hidden;background:#0a122a8c;}
+
+/* Stars: what people think, so they are pink */
+.place-stars {position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;min-width:0;margin:6px 0 10px;padding:0;border:0;}
+.place-stars legend {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.place-stars label {position:relative;display:grid;place-items:center;min-height:52px;border-radius:18px;cursor:pointer;}
+.place-stars input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
+.place-stars svg {width:34px;height:34px;fill:#dcebff12;stroke:#a9c6e680;stroke-width:1.3;stroke-linejoin:round;pointer-events:none;transition:transform .28s var(--lup-feder);}
+.place-stars .is-lit svg {fill:var(--lup-akzent);stroke:var(--lup-akzent);}
+.place-stars .is-selected svg {transform:scale(1.2);}
+.place-stars label:has(:focus-visible) {outline:2px solid #9bcfff;outline-offset:-2px;}
+.place-stars-score {display:block;margin:0 0 16px;text-align:center;font:500 32px/1 Ubuntu,Roboto,sans-serif;font-variant-numeric:tabular-nums;color:#f4f8ff;}
+.place-stars-score small {font-size:15px;font-weight:400;color:#a3b9d6;}
+.place-dialog-rating {display:flex;align-items:center;gap:7px;font-weight:500;color:#eef4ff;}.place-dialog-rating i {font-size:21px;color:var(--lup-akzent);}
+
+/* Codes, hours, pictures */
+.place-qr-dialog .place-dialog-body {padding-bottom:26px;text-align:center;}
+.place-qr-code {display:block;box-sizing:border-box;width:min(236px,62vw,44dvh);margin:6px auto 20px;padding:16px;border-radius:26px;background:#fff;box-shadow:0 14px 34px #02081c66;}
+.place-qr-code img.qrcode {display:block;width:100%;height:auto;max-width:none;margin:0;border:0;border-radius:0;image-rendering:pixelated;}
+.place-dialog-body .place-hours {font-size:17px;line-height:1.9;white-space:pre-line;color:#eef4ff;}
+.place-dialog-picture {display:block;width:100%;max-height:min(42dvh,280px);border-radius:20px;object-fit:cover;}
+
+/* Legal texts. The heading is already in the header. */
+body .md-dialog-container > .place-legal-dialog {width:min(720px,calc(100vw - 24px));}
+.place-legal-document {padding-bottom:30px;font-size:14.5px;line-height:1.75;}
+.place-legal-document :is(h1,.lup-legal-return) {display:none;}
+.place-legal-document h2 {margin:28px 0 10px;font:500 18px/1.4 Ubuntu,Roboto,sans-serif;color:#eef4ff;}
+.place-legal-document h3 {margin:20px 0 8px;font:500 15.5px/1.5 Ubuntu,Roboto,sans-serif;color:#eef4ff;}
+.place-legal-document strong {font-weight:500;color:#e4eefb;}
+.place-legal-document a {color:#b5dfff;text-underline-offset:3px;}
+.place-legal-document :is(ul,ol) {padding-left:20px;}.place-legal-document li {margin:8px 0;}
+.place-legal-document table {max-width:100%;border-collapse:collapse;font-size:13px;}.place-legal-document :is(td,th) {padding:9px;border:1px solid #ffffff24;vertical-align:top;}
+.place-legal-document pre {white-space:pre-wrap;font:inherit;}
+
+/* Top up: three amounts on top, two below */
+.topup-amounts {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;}
+.topup-amounts button {display:grid;grid-column:span 2;gap:4px;margin:0;padding:13px 12px;border:0;border-radius:20px;background:var(--lup-glas);box-shadow:var(--lup-glas-kante);color:#eef4ff;font-family:inherit;text-align:left;cursor:pointer;}
+.topup-amounts button:nth-child(n+4) {grid-column:span 3;}
+.topup-amounts strong {font-size:21px;font-weight:500;letter-spacing:-.01em;}.topup-amounts span {font-size:12px;white-space:nowrap;color:#b3c6e0;}
+.topup-amounts [aria-pressed=true] {background:var(--lup-akzent);color:var(--lup-akzent-tinte);}.topup-amounts [aria-pressed=true] span {color:inherit;}
+.lup-topup-dialog h3 {margin:20px 0 4px;font-size:14px;font-weight:400;color:#93abc9;}
+.topup-methods {margin:0;padding:0;list-style:none;}
+.topup-methods li {display:flex;align-items:center;gap:14px;min-height:46px;font-size:15px;color:#b9cae2;}.topup-methods li + li {box-shadow:0 -.5px 0 #ffffff24;}.topup-methods .is-ready {color:#eef4ff;}
+.topup-methods i {font-size:21px;color:#a9c6e6;}.topup-methods em {margin-left:auto;flex:none;white-space:nowrap;font-style:normal;font-size:13px;color:#93abc9;}.topup-methods .is-ready em {color:#9eeacb;}
+
+/* Lists that open from a field. The chosen line has a pink tick. The theme of the library is added to the page later and
+   colours the chosen line dark blue, so the class stands here twice. */
+.md-select-menu-container md-select-menu {max-width:calc(100vw - 16px);border:0;border-radius:22px;background:var(--lup-fenster);box-shadow:var(--lup-glas-kante),0 22px 56px #02081c99;}
+.md-select-menu-container md-select-menu md-content {padding:7px;background:none;color:#eef4ff;scrollbar-width:thin;scrollbar-color:#9bcfff40 transparent;}
+.md-select-menu-container.md-select-menu-container md-select-menu md-content md-option {height:auto;min-height:48px;padding:7px 14px;border-radius:16px;background:none;color:#dbe7f7;font:400 16px/1.3 Ubuntu,Roboto,sans-serif;}
+.md-select-menu-container md-option .md-text {min-width:0;white-space:normal;overflow-wrap:anywhere;}
+.md-select-menu-container.md-select-menu-container md-select-menu md-content md-option:is(:hover,:focus) {background:#dcebff14;}
+.md-select-menu-container.md-select-menu-container md-select-menu md-content md-option[selected] {background:#dcebff1f;color:#fff;}
+.md-select-menu-container md-option[selected]::after {content:"check";flex:none;margin-left:auto;padding-left:14px;font:20px/1 "Material Icons";color:var(--lup-akzent);}
+.md-select-menu-container md-option .country-flag {display:inline-block;width:20px;height:15px;margin-right:10px;border:0;border-radius:3px;box-shadow:0 0 0 .5px #ffffff4d;background-size:cover;background-position:center;vertical-align:middle;}
+
+/* A friend has arrived: a bar at the top of the screen */
+md-toast.lup-friend-arrival-toast {top:0;bottom:auto;min-width:0;max-width:min(440px,100vw);padding:12px;padding-top:max(12px,env(safe-area-inset-top));background:none;box-shadow:none;}
+md-toast.lup-friend-arrival-toast .md-toast-content {gap:14px;min-height:64px;max-width:none;padding:10px 10px 10px 20px;border-radius:32px;background:var(--lup-fenster);box-shadow:var(--lup-glas-kante),0 20px 50px #02081c99;color:#eef4ff;}
+md-toast.lup-friend-arrival-toast .md-toast-text {flex:1;min-width:0;padding:0;font:500 15px/1.4 Ubuntu,Roboto,sans-serif;white-space:normal;overflow-wrap:anywhere;}
+md-toast.lup-friend-arrival-toast.lup-friend-arrival-toast .md-toast-content .md-button {flex:none;min-width:0;min-height:44px;margin:0;padding:0 18px;border-radius:22px;background:var(--lup-akzent);color:var(--lup-akzent-tinte);font:500 15px/44px Ubuntu,Roboto,sans-serif;letter-spacing:0;text-transform:none;}
+md-toast.lup-friend-arrival-toast.lup-friend-arrival-toast .md-toast-content .md-button:not([disabled]):is(:hover,.md-focused) {background:#ff9781;}
+
+/* Opening and closing. A window takes no taps while it appears or leaves, so a double tap hits nothing by accident. */
+.md-dialog-container {animation:lup-window-ready .3s step-end both;}
+@keyframes lup-window-ready {from {pointer-events:none;} to {pointer-events:auto;}}
+.md-dialog-container > md-dialog.md-transition-in {transition:none;animation:lup-window-in .46s var(--lup-feder) both,lup-fade-in .16s ease-out both;}
+.md-dialog-container > md-dialog.md-transition-out {transition:none;pointer-events:none;animation:lup-window-out .17s cubic-bezier(.4,0,1,1) both;}
+/* ngAnimate reads the duration while the window still wears its opening class. Without this line the closed window stays
+   in the page, invisible, for another half second and swallows every tap. The same goes for the transitions of the backdrop. */
+.md-dialog-container > md-dialog.md-transition-in.md-transition-in-remove {animation-duration:.17s;}
+/* A message can lie on top of an open window. */
+.md-dialog-container ~ md-backdrop.md-dialog-backdrop {z-index:10021;}.md-dialog-container ~ .md-dialog-container {z-index:10022;}
+md-backdrop.md-dialog-backdrop.md-opaque {background:#050a1b;opacity:.64;}
+md-backdrop.md-dialog-backdrop.ng-enter {transition:none;animation:lup-fade-in .26s ease-out both;--lup-opaque:.64;}
+md-backdrop.md-dialog-backdrop.ng-leave {transition:none;animation:lup-fade-out .19s ease-in both;--lup-opaque:.64;}
+@keyframes lup-window-in {from {transform:translate3d(calc((var(--lup-tap-x,50vw) - 50vw)*.3),calc((var(--lup-tap-y,50dvh) - 50dvh)*.3),0) scale(.78);} to {transform:none;}}
+@keyframes lup-window-out {from {opacity:1;transform:none;} to {opacity:0;transform:translate3d(calc((var(--lup-tap-x,50vw) - 50vw)*.12),calc((var(--lup-tap-y,50dvh) - 50dvh)*.12),0) scale(.9);}}
+@keyframes lup-fade-in {from {opacity:0;} to {opacity:var(--lup-opaque,1);}}
+@keyframes lup-fade-out {from {opacity:var(--lup-opaque,1);} to {opacity:0;}}
+@media (prefers-reduced-motion:reduce) {
+ .md-dialog-container > md-dialog.md-transition-in {animation:lup-fade-in .12s linear both;}.md-dialog-container > md-dialog.md-transition-in.md-transition-in-remove {animation-duration:.1s;}.md-dialog-container > md-dialog.md-transition-out {animation:lup-fade-out .1s linear both;}
+ .place-dialog :is(button,a),.place-stars svg {transition:none;}.place-dialog :is(button,a):active {transform:none!important;}
+}
+@media (max-width:359px) {.place-dialog-header {padding:14px 12px 0 18px;}.place-dialog-body {padding-inline:18px;}.place-dialog-actions,.place-dialog md-dialog-actions {padding-inline:18px;padding-bottom:18px;}.place-dialog-actions {gap:8px;}.place-dialog-actions > :is(button,a) {padding-inline:12px;}.topup-amounts {gap:7px;}.topup-amounts button {padding:12px 10px;}.topup-amounts strong {font-size:18px;}.topup-amounts span {font-size:11px;}}

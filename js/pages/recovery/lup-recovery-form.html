@@ -10,7 +10,7 @@
 </md-input-container>
 
 <md-input-container class="recovery-captcha-image" ng-if="ConfigSrvc.recoveryCaptcha()">
-  <img src="{{captchaUrl()}}" alt="Sicherheitscode" />
+  <img ng-src="{{captchaUrl()}}" alt="Sicherheitscode" />
 </md-input-container>
 <md-input-container class="md-icon-float md-block" ng-if="ConfigSrvc.recoveryCaptcha()">
   <label translate="CAPTCHA"></label>
