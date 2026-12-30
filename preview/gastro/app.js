@@ -247,8 +247,9 @@ function openConversation(){
  return dialog.open && dialog.querySelector ? dialog.querySelector('#message-form') : null;
 }
 function canPoll(){
+ const publicMenu=integrated && state?.readOnly===true && view==='guest' && tab==='menu';
  return !!state && (typeof hostVisible==='undefined'||hostVisible) &&
-   (dialog.open ? !!openConversation() : orderView()) &&
+   (dialog.open ? !!openConversation() : orderView()||publicMenu) &&
    !document.hidden && !document.body?.classList.contains('nav-is-open') && !busy && !pollStopped;
 }
 function updateConversation(form,next){
@@ -272,6 +273,7 @@ async function pollOrders(){
   const next=await api('state',{},true);
   if(!canPoll()||epoch!==activityEpoch||view!==oldView||tab!==oldTab||form!==openConversation())return;
   if(form){updateConversation(form,next);return;}
+  const recoveringCard=pollError&&state.readOnly;
   pollError=false;lastOrderSync=Date.now();
   const known=view==='operator'?new Set(state.orders?.map(o=>o.id)):null;
   const newOrder=known&&next.orders?.some(o=>o.status==='new'&&!known.has(o.id));
@@ -279,7 +281,7 @@ async function pollOrders(){
   if(integrated){csrf=next.csrf;view=next.canManage?'operator':'guest'}
   state=next;
   if(newOrder)notice('Neue Bestellung eingegangen');
-  if(changed){
+  if(changed||recoveringCard){
    const focused=document.activeElement;
    const attrs=['id','data-transition','data-target','data-tab','data-chat'];
    const selector=focused&&attrs.filter(a=>focused.hasAttribute(a)).map(a=>'['+a+'="'+CSS.escape(focused.getAttribute(a))+'"]').join('');
@@ -290,7 +292,16 @@ async function pollOrders(){
  }catch(e){
   if(epoch===activityEpoch&&view===oldView&&tab===oldTab&&form===openConversation()){
    if(form)$('#chat-sync').textContent='Abruf fehlgeschlagen. Neuer Versuch in 5 Sekunden.';
-   else {pollError=true;syncLabel()}
+   else {
+    pollError=true;
+    if(state.readOnly){
+     const enter=$('#enter-ordering');
+     if(enter)enter.disabled=true;
+     const hint=$('.public-menu-footer p');
+     if(hint)hint.textContent=syncMessages.de.error;
+    }
+    syncLabel();
+   }
   }
  }
  finally{pollPending=false}
