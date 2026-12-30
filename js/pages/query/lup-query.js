@@ -45,13 +45,11 @@ angular.module('LUP').config(function($routeProvider) {
 	function list() {
 		return window.document.getElementById('lup-query-list-' + $scope.data.chat.id());
 	}
-	function scrollAfterRender(thread, followOnly) {
+	function scrollAfterRender(thread) {
 		return $timeout(function() {
 			if (!active() || $scope.data.chat !== thread) { return; }
 			bindQueryList();
-			if (!tail) { return; }
-			if (followOnly) { tail.sync(); }
-			else { tail.jump(); }
+			if (tail) { tail.sync(); }
 		}, 0, false);
 	}
 	$scope.latestQueryMessages = function() {
@@ -95,7 +93,7 @@ angular.module('LUP').config(function($routeProvider) {
 				if (!current() || $scope.data.chat !== thread) { return; }
 				bindQueryList();
 				ChatSrvc.loadThreadMessages(thread).then(function() {
-					if (current()) { scrollAfterRender(thread, true); }
+					if (current()) { scrollAfterRender(thread); }
 				})['catch'](fail);
 			}, 0, false);
 		}
@@ -123,7 +121,7 @@ angular.module('LUP').config(function($routeProvider) {
 		return ChatSrvc.sendQuery($scope.data.user, text).then(function() {
 			if (!$scope.canSendQuery()) { return; }
 			if ($scope.data.message === draft) { $scope.data.message = ''; }
-			scrollAfterRender($scope.data.chat, false);
+			scrollAfterRender($scope.data.chat);
 		})['catch'](function(error) {
 			if (active()) { return $scope.catchUnknown(error); }
 		})['finally'](function() {
@@ -132,19 +130,21 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.onMessageRead = function(lupMessage) {
-		console.log('QueryCtrl.onMessageRead()', lupMessage);
-		ChatSrvc.updateReadState(lupMessage).then(function(queryMessage){
-			console.log('HERE');
-		})['catch']($scope.catchUnknown);
+		var thread = $scope.data.chat;
+		if (!active() || !matches(thread) || !thread.messages || thread.messages.indexOf(lupMessage) < 0) { return; }
+		ChatSrvc.updateReadState(lupMessage)['catch'](function(error) {
+			if (active() && $scope.data.chat === thread) { $scope.catchUnknown(error); }
+		});
 	};
 	
 	////////////////////
 	// --- Events --- //
 	////////////////////
 	$scope.$on('lup-query-message', function(event, message){
+		if (!active() || !message) { return; }
 		var thread = ChatSrvc.forMessage(message);
 		thread.addNewMessage(message);
-		if (!message || !$scope.canSendQuery() || !matches(thread) || String(thread.user().id()) !== recipient) { return; }
+		if (!$scope.canSendQuery() || !matches(thread) || String(thread.user().id()) !== recipient) { return; }
 		// A contact can have multiple threads. Only promote an unsaved draft
 		// when its first server message arrives, never replace a different thread.
 		if ($scope.data.chat.id() && String($scope.data.chat.id()) !== String(thread.id())) { return; }
@@ -152,7 +152,7 @@ angular.module('LUP').config(function($routeProvider) {
 		if (!message.isOwnMessage() && tail && !tail.following()) {
 			$scope.data.newQueryMessages = true;
 		} else {
-			scrollAfterRender(thread, !message.isOwnMessage());
+			scrollAfterRender(thread);
 		}
 	});
 

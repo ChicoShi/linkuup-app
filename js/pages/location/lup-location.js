@@ -442,31 +442,50 @@ angular.module('LUP').config(function($routeProvider) {
 		return km < 1 ? Math.round(km * 1000) + ' m' :
 			km.toLocaleString($translate.use() || 'de', {maximumFractionDigits: 1}) + ' km';
 	}
-	$scope.joinChat = function(event) {
-		let room = $scope.data.room;
+	// Any newer tab choice supersedes an outstanding GPS request, even if
+	// the user leaves Online and returns to Location before the reply.
+	var chatIntent = 0;
+	$scope.chooseLocationTab = function() {
+		++chatIntent;
+		$scope.data.manualLocationTab = true;
+	};
+	$scope.joinChat = function(event, selectTab) {
+		var room = $scope.data.room, tab = $scope.data.selectedTab, intent = ++chatIntent;
+		function current() {
+			return !disposed && intent === chatIntent && room === $scope.data.room && tab === $scope.data.selectedTab;
+		}
+		function finish() {
+			if (!current()) { return; }
+			if ($scope.inChatRange()) {
+				if (selectTab) {
+					$scope.chooseLocationTab();
+					$scope.data.selectedTab = 1;
+					// md-on-select performs the single server join.
+					return;
+				}
+				return $scope.chatVisible();
+			}
+			var msg = $translate.instant('MSG_JOIN_TOO_FAR', {
+				current_distance: distanceText(room.distance()),
+				needed_distance: distanceText(room.radius()),
+				room_name: room.name(),
+			});
+			return DialogSrvc.openHTMLDialog(`<p>${msg}</p>`, room.name());
+		}
 		// A location check only makes sense with a real browser position. Ask at
 		// the moment the person actually enters the chat; this is a user gesture,
 		// so Chromium can show a fresh permission prompt after an F5 reload.
 		if (!PositionSrvc.hasPosition(true)) {
 			return PositionSrvc.probe().then(function(position) {
-				return $scope.updatePosition(position);
-			}).then(function() {
-				return $scope.joinChat(event);
-			}, function(error) {
+				if (current()) { return $scope.updatePosition(position); }
+			}).then(finish, function(error) {
+				if (!current()) { return; }
 				return DialogSrvc.openHTMLDialog(
 					'<p>' + $translate.instant('LOCATION_PERMISSION_COPY') + '</p>',
 					$translate.instant('LOCATION_PERMISSION_TITLE'));
 			})['catch']($scope.catchUnknown);
 		}
-		if (room.inChatRange()) {
-			return $scope.chatVisible();
-		}
-		let msg = $translate.instant('MSG_JOIN_TOO_FAR', {
-			current_distance: distanceText(room.distance()),
-			needed_distance: distanceText(room.radius()),
-			room_name: room.name(),
-		});
-		return DialogSrvc.openHTMLDialog(`<p>${msg}</p>`, room.name());
+		return finish();
 	};
 
 	$scope.chatVisible = function() {
@@ -510,20 +529,14 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.openPlaceChat = function(event) {
-		var selectChat = function() {
-			if ($scope.inChatRange()) {
-				$scope.data.manualLocationTab = true;
-				$scope.data.selectedTab = 1;
-			}
-		};
-		if ($scope.inChatRange()) { selectChat(); return; }
-		var result = $scope.joinChat(event);
-		return result && result.then ? result.then(selectChat) : result;
+		$scope.chooseLocationTab();
+		if ($scope.inChatRange()) { $scope.data.selectedTab = 1; return; }
+		return $scope.joinChat(event, true);
 	};
 
 	$scope.openChatTab = function() {
 		if ($scope.inChatRange()) {
-			$scope.data.manualLocationTab = true;
+			$scope.chooseLocationTab();
 			$scope.data.chatOpened = true;
 			return $scope.chatVisible();
 		}
@@ -567,7 +580,8 @@ angular.module('LUP').config(function($routeProvider) {
 		return send.then(function() {
 			if (disposed || room !== $scope.data.room || $scope.data.message !== draft) { return; }
 			$scope.data.message = '';
-			$scope.scrollChatToBottom(false);
+			// A send acknowledgement may arrive well after the reader scrolled up.
+			if (tail) { $timeout(tail.sync, 0, false); }
 		}, failed).finally(function() {
 			if (!disposed) { $scope.data.roomSending = false; }
 		});
@@ -723,14 +737,14 @@ angular.module('LUP').config(function($routeProvider) {
 	// --- Visitors --- //
 	//////////////////////
 	$scope.visitorsVisible = function() {
-		$scope.data.manualLocationTab = true;
+		$scope.chooseLocationTab();
 		$scope.data.visitorsOpened = true;
 		console.log('LocationCtrl.visitorsVisible()');
 		HelpSrvc.showHelp('help_visitors', $translate.instant('HELP_VISITORS'));
 	};
 
 	$scope.openVisitorsTab = function() {
-		$scope.data.manualLocationTab = true;
+		$scope.chooseLocationTab();
 		$scope.data.selectedTab = 2;
 	};
 	

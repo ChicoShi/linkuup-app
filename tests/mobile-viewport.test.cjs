@@ -38,3 +38,10 @@ test('Send preserves an active composer focus; other forms and disabled actions 
  button.disabled=true;x.events['document:pointerdown'](event);assert.equal(prevented,1);
  button.disabled=false;button.form={};x.events['document:pointerdown'](event);assert.equal(prevented,1);
 });
+test('Jump to latest keeps the keyboard only in the same conversation',()=>{
+ const x=setup(), room={}, button={form:null,closest:()=>room};let prevented=0;
+ x.doc.activeElement={form:{},matches:()=>true,closest:()=>room};
+ const event={target:{closest:()=>button},preventDefault(){prevented++}};
+ x.events['document:pointerdown'](event);assert.equal(prevented,1);
+ button.closest=()=>({});x.events['document:pointerdown'](event);assert.equal(prevented,1);
+});

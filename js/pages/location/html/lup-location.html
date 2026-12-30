@@ -4,7 +4,7 @@
     <ng-include src="'js/pages/location/html/header-bar-location.html?v='+V"></ng-include>
     <section class="place-loading" ng-if="!data.roomReady" aria-live="polite"><i class="material-icons" aria-hidden="true">location_on</i><p>{{(data.roomLoadFailed ? 'PLACE_LOAD_ERROR' : 'PLACE_LOADING')|translate}}</p><button class="place-tool" type="button" ng-if="data.roomLoadFailed" ng-click="init()">{{'PLACE_RETRY'|translate}}</button></section>
     <md-tabs ng-if="data.roomReady" class="place-tabs" md-selected="data.selectedTab" md-enable-disconnect flex md-stretch-tabs="always" layout="column">
-      <md-tab ng-click="data.manualLocationTab = true">
+      <md-tab ng-click="chooseLocationTab()">
         <md-tab-label><span class="place-tab-label"><i class="material-icons" aria-hidden="true">place</i><span>{{'TAB_LOCATION'|translate}}</span></span></md-tab-label>
         <md-tab-body><ng-include src="'js/pages/location/html/lup-location-tab.html?v='+V"></ng-include></md-tab-body>
       </md-tab>

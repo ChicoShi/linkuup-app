@@ -289,6 +289,72 @@ test('Late GPS result cannot switch from Online to a previously requested Chat',
   assert.equal(data.chatOpened, false);
 });
 
+test('Regional GPS completion cannot join or navigate after a newer tab choice', async () => {
+  for (const step of ['probe', 'update', 'stay', 'destroy']) {
+    const gps = deferred(), update = deferred();
+    let near = false, joins = 0;
+    const data = {room: {id: () => 4, inChatRange: () => near}};
+    const s = controller('location', data, {
+      PositionSrvc: {hasPosition: () => near, probe: () => gps.promise},
+      ChatSrvc: {join: async () => { joins++; }}
+    });
+    s.updatePosition = () => update.promise;
+    const action = s.openPlaceChat();
+    if (step === 'probe') s.openVisitorsTab();
+    gps.resolve({});
+    await flush();
+    if (step === 'update') s.visitorsVisible();
+    if (step === 'destroy') s.emit('$destroy');
+    near = true;
+    update.resolve();
+    await action;
+    assert.equal(joins, 0);
+    assert.equal(data.selectedTab, step === 'stay' ? 1 : step === 'probe' ? 2 : 0);
+    if (step === 'stay') {
+      await s.openChatTab();
+      assert.equal(joins, 1);
+    }
+  }
+});
+
+test('A delayed confirmation in either chat respects scrolling since send', async () => {
+  for (const page of ['location', 'query']) {
+    const sent = deferred(), data = {authenticated: true, room: {id: () => 4, inChatRange: () => true}};
+    const el = {scrollTop: 0, scrollHeight: 950, clientHeight: 400};
+    const current = {...thread(2), addNewMessage() {}};
+    const s = controller(page, data, {ChatSrvc: {join: async () => {}, forThreadId: () => current,
+      forMessage: () => current, loadThreadMessages: async () => {},
+      sendMessage: () => sent.promise, sendQuery: () => sent.promise}, $routeParams: {thread: '102'}}, {el});
+    if (page === 'location') { data.selectedTab = 1; await s.openChatTab(); }
+    else { s.init(); await flush(); }
+    data.message = 'sent';
+    const send = s.sendMessage();
+    el.scrollTop = 180;
+    el.scroll();
+    el.scrollHeight += 90;
+    if (page === 'query') s.emit('lup-query-message', {isOwnMessage: () => true});
+    else s.emit('lup-room-message', data.room, {isOwnMessage: () => true});
+    sent.resolve();
+    await send;
+    assert.equal(data.message, '');
+    assert.equal(el.scrollTop, 180);
+  }
+});
+
+test('Late in-view callbacks only mark messages from the active private thread', async () => {
+  const read = [], msg = {}, current = {...thread(2), messages: [msg]};
+  const s = controller('query', {authenticated: true}, {ChatSrvc: {
+    forThreadId: () => current, loadThreadMessages: async () => {},
+    updateReadState: async m => read.push(m)}, $routeParams: {thread: '102'}});
+  s.init();
+  await flush();
+  s.onMessageRead({});
+  s.onMessageRead(msg);
+  s.emit('$destroy');
+  s.onMessageRead(msg);
+  assert.deepEqual(read, [msg]);
+});
+
 test('Room transport matches binary replies and never shows a rejected message', async () => {
   const constructors = {}, replies = [], requests = [];
   const ctx = {

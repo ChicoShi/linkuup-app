@@ -44,12 +44,15 @@
 	 * use the visual viewport when the keyboard starts animating. */
 	window.addEventListener('focusin', schedule);
 	window.addEventListener('focusout', schedule);
-	// A touch on Send must not blur the composer and dismiss the keyboard first.
+	// Sending and catching up must not blur this chat's composer.
 	// Click/submit and keyboard activation keep their normal behaviour.
 	document.addEventListener('pointerdown', function(event) {
-		var button = event.target.closest && event.target.closest('.place-composer button');
+		var button = event.target.closest && event.target.closest('.place-composer button, .place-new-messages');
 		var input = document.activeElement;
-		if (button && !button.disabled && input && input.matches('input,textarea') && button.form === input.form) {
+		if (!button || button.disabled || !input || !input.matches('input,textarea')) return;
+		if ((input.form && button.form === input.form) ||
+			(!button.form && input.matches('.place-composer input') && input.closest('.place-chat') &&
+				input.closest('.place-chat') === button.closest('.place-chat'))) {
 			event.preventDefault();
 		}
 	});
