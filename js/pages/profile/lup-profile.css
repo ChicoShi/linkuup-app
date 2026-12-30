@@ -365,16 +365,23 @@ div.ug-tile {
 	-webkit-user-select: none;
 }
 
-/* Profil und Foto teilen das Herz. Nur das Foto kennt einen dauerhaften Like-Zustand. */
+/* Zwei getrennte Trefferflächen in der Up-Karte. Das Herz hängt am selben
+   Faden wie die übrigen Symbole, die Zahl öffnet immer die Liste. */
 .profile-page.profile-journal .user-top-information .countitem.profile-heart-stat {
-	padding:1px 0 10px;
-	border-color:#ffc1d326;
-	background:linear-gradient(170deg,#ff729319,#ffcce604);
+	padding:0;
+	display:flex;
+	flex-direction:column;
+	align-items:stretch;
+	justify-content:flex-start;
 }
 .profile-page.profile-journal .user-top-information .profile-heart-stat::before {display:none;}
 .profile-page .user-top-information .profile-heart-stat > button {
-	display:grid;
-	place-items:center;
+	position:relative;
+	display:flex;
+	flex-direction:column;
+	align-items:center;
+	justify-content:flex-start;
+	box-sizing:border-box;
 	width:100%;
 	min-height:44px;
 	border:0;
@@ -385,9 +392,24 @@ div.ug-tile {
 	color:inherit;
 	font:inherit;
 	cursor:pointer;
+	overflow:visible;
 }
-.profile-page.profile-journal .user-top-information .profile-heart-stat .profile-heart-button {height:50px;z-index:2;--profile-signal:#ff92b0;}
-.profile-page .user-top-information .profile-heart-stat .profile-heart-button .lup-heart-face,
+.profile-page.profile-journal .user-top-information .profile-heart-stat .profile-heart-button {
+	z-index:2;
+	padding-top:12px;
+	height:52px;
+}
+.profile-page .user-top-information .profile-heart-stat .profile-heart-list {flex:1;}
+.profile-page .lup-heart-face svg {
+	display:block;
+	color:#db1746;
+	filter:drop-shadow(0 1px 1px #82173199);
+}
+@media (prefers-reduced-motion:no-preference) {
+	.profile-page .profile-heart-button.is-pulling .lup-heart-face svg {
+		transform:scale(1.12) rotate(-8deg);
+	}
+}
 .gallery-viewer .photo-actions .photo-heart {
 	display:inline-flex;
 	align-items:center;
@@ -400,8 +422,6 @@ div.ug-tile {
 	color:#982345;
 	box-shadow:inset 0 2px 0 #fff,0 3px 0 #d892a2,0 6px 12px #16061340;
 }
-.profile-page .user-top-information .profile-heart-stat .profile-heart-button .lup-heart-face {width:39px;height:36px;}
-.profile-page .lup-heart-face svg {display:block;flex:none;color:#f43963;filter:drop-shadow(0 2px 1px #df16454a);}
 .profile-page .user-top-information .profile-heart-stat .profile-heart-button.has-heartbeat .lup-heart-face,
 .gallery-viewer .photo-actions .photo-heart[aria-pressed="true"] {
 	background:linear-gradient(145deg,#f83269,#cf1549);
@@ -412,7 +432,6 @@ div.ug-tile {
 .gallery-viewer .photo-heart[aria-pressed="true"] svg {color:white;}
 .profile-page .user-top-information .profile-heart-stat > button:focus-visible,
 .profile-page .profile-gallery .gallery-tile:focus-visible {outline:2px solid #a9eaff;outline-offset:-2px;}
-.profile-page .user-top-information .profile-heart-stat .profile-heart-list {align-content:center;}
 .profile-page .profile-heart-button[aria-busy="true"],.gallery-viewer [aria-disabled="true"] {cursor:progress;}
 @keyframes lup-photo-heartbeat {
 	0%,100% {transform:scale(1);}
@@ -427,7 +446,7 @@ div.ug-tile {
 @media (prefers-reduced-motion:no-preference) {
 	.profile-page .has-heartbeat .lup-heart-face svg,
 	.gallery-viewer .photo-heart.has-heartbeat svg {animation:lup-photo-heartbeat .55s both;}
-	.profile-page .has-heartbeat .lup-heart-face::before,
+	.profile-page .profile-heart-button.has-heartbeat .lup-heart-face::before,
 	.gallery-viewer .photo-heart.has-heartbeat::before {
 		content:"";
 		position:absolute;
@@ -437,6 +456,10 @@ div.ug-tile {
 		background:repeating-conic-gradient(#fff4d7 0 5deg,transparent 5deg 45deg);
 		mask:radial-gradient(transparent 46%,black 47% 65%,transparent 66%);
 		animation:lup-photo-rays .53s both;
+	}
+	.profile-page .profile-heart-button.has-heartbeat .lup-heart-face::before {
+		inset:50% auto auto 50%;
+		margin:-21px 0 0 -21px;
 	}
 	.gallery-viewer .photo-heart.has-heartbeat::before {left:4px;}
 }

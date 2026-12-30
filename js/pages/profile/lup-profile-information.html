@@ -4,16 +4,8 @@
   <p>{{'VIEW_NOT_ALLOWED'|translate}}</p>
 </md-content>
 
-<div class="profile-bio" ng-if="(data.profile.canGloballySee() || data.user.isSelf()) && (data.user.isSelf() || data.profile.displayAbout())">
-  <p class="profile-about-me" ng-if="data.profile.displayAbout()">{{data.profile.displayAbout()}}</p>
-  <div class="profile-about-empty" ng-if="data.user.isSelf()">
-    <button type="button" ng-click="openProfileSettings($event)"
-            ng-attr-aria-label="{{(data.profile.displayAbout() ? 'PROFILE_ABOUT_CHANGE' : 'PROFILE_ABOUT_EDIT') | translate}}"
-            ng-attr-title="{{(data.profile.displayAbout() ? 'PROFILE_ABOUT_CHANGE' : 'PROFILE_ABOUT_EDIT') | translate}}">
-      <i class="material-icons" aria-hidden="true">edit</i>
-      <span ng-if="!data.profile.displayAbout()">{{'PROFILE_ABOUT_EDIT' | translate}}</span>
-    </button>
-  </div>
+<div class="profile-bio" ng-if="(data.profile.canGloballySee() || data.user.isSelf()) && data.profile.displayAbout()">
+  <p class="profile-about-me">{{data.profile.displayAbout()}}</p>
 </div>
 
 <div id="profile-insight-content" class="profile-facts-panel" ng-if="(data.profile.canGloballySee() || data.user.isSelf()) && data.profileGroups.length">

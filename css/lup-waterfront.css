@@ -149,19 +149,16 @@ html[data-theme=light] .profile-page.profile-journal .profile-portrait .large-av
 .profile-page .profile-portrait .profile-portrait-identity .profile-role {
  color:var(--shore-sub);font-size:12px;letter-spacing:.025em;margin-top:3px;
 }
-/* One rail, with a separate 44px target for the Up list under the heart. */
+/* Profile navigation and information */
 .profile-page.profile-journal {
  --ink-action:var(--shore-line); --rail-edge:#bce9ff24;
  --rail-wash:linear-gradient(112deg,#93dbfb1b,#82ead30a);
- --rail-face:linear-gradient(150deg,#2c5e74,#17334e);
- --rail-ink:#aff3ed; --rail-cord:#82d8dd;
  --bio-wash:#d9eeff08;
 }
 html[data-theme=light] .profile-page.profile-journal {
  --ink-action:#12545d; --rail-edge:#19495e30;
  --rail-wash:linear-gradient(112deg,#ffffff61,#e7fbff42);
- --rail-face:linear-gradient(153deg,#26737a,#123856);
- --rail-ink:#f1fffd; --rail-cord:#267582; --bio-wash:#fff7e93f;
+ --bio-wash:#fff7e93f;
  --lup-bay:radial-gradient(ellipse at 86% 12%,#ffdab1d9,transparent 46%),
     radial-gradient(ellipse at 4% 25%,#93d1cc9e,transparent 44%),
     linear-gradient(154deg,#b6d5e0 0%,#f6e5d6 51%,#c4d9e7);
@@ -176,59 +173,28 @@ html[data-theme=light] .profile-page.profile-journal {
 }
 .profile-journal .profile-preferences i {font-size:18px;opacity:.76}
 .profile-journal .profile-preferences:is(:hover,:focus-visible) {background:var(--rail-wash)}
-.profile-page.profile-journal .user-profile-page .user-top-information {
- width:min(720px,calc(100% - 32px));margin:6px auto 8px;overflow:visible;
+/* Use the original five signal colors and card geometry in both themes. */
+html[data-theme=light] .profile-page.profile-journal .user-top-information .countitems.profile-stats .countitem {
+ background:#fffaf045;border-color:#173f5830;box-shadow:inset 0 1px 0 #ffffff66;
 }
-.profile-page.profile-journal .user-top-information .countitems.profile-stats {
- width:100%;margin:0;gap:0;box-sizing:border-box;
- border-block:1px solid var(--rail-edge);background:var(--rail-wash);border-radius:18px;
+html[data-theme=light] .profile-page.profile-journal .profile-stats .countitem :is(.item,.count) {
+ color:#14334e;text-shadow:none;
 }
-html body .profile-page.profile-journal .user-top-information .countitems.profile-stats .countitem {
- position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;
- min-height:88px;height:auto;gap:0;margin:0;padding:11px 0 5px;
- background:none;color:var(--shore-text);border:0;border-radius:12px;box-shadow:none;
-}
-html body .profile-page.profile-journal .user-top-information .countitems.profile-stats .profile-heart-stat {
- padding:0;
-}
-.profile-page.profile-journal .user-top-information .profile-stats .profile-heart-stat > button {
- position:relative;display:flex;flex-flow:column;align-items:center;justify-content:start;
- height:44px;margin:0;background:transparent;padding:0;overflow:visible;
-}
-.profile-page.profile-journal .user-top-information .profile-stats .profile-heart-stat .profile-heart-button {padding-top:11px}
-.profile-page.profile-journal .profile-stats .countitem .count {
- font:600 16px/20px Ubuntu,Roboto,sans-serif;min-height:20px;margin:0;padding:0;color:var(--shore-text);
-}
-.profile-page.profile-journal .profile-stats .countitem .item {
- font:500 11px/16px Roboto,sans-serif;letter-spacing:0;margin:0;padding:0;color:var(--shore-sub);
-}
+/* Shared displacement keeps the heart connected even though its list is a separate button. */
 .profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull {
- --profile-signal:var(--rail-cord);position:relative;touch-action:pan-x;
+ position:relative;touch-action:pan-x;
 }
-.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull .profile-stat-signal {
- inset:1px auto auto 50%;width:18px;height:2px;min-height:0;
- transform:translateX(-50%);background:var(--rail-cord);opacity:.74;box-shadow:none;
-}
-/* The string and its anchor travel with the same displacement on all five actions. */
 .profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull::before {
- content:"";display:block;position:absolute;top:2px;left:50%;width:2px;height:54px;
+ content:"";display:block;position:absolute;top:3px;left:50%;width:1px;height:54px;
  margin:0;padding:0;border:0;border-radius:2px;pointer-events:none;z-index:1;
  transform:translateX(-50%) scaleY(calc((11 + var(--pull-distance,0)) / 54));
- transform-origin:top;background:var(--rail-cord);box-shadow:none;opacity:.9;transition:none;
+ transform-origin:top;opacity:.92;transition:none;will-change:auto;
+}
+.profile-page.profile-journal .user-top-information .profile-stats .profile-heart-button::before {
+ width:2px;background:linear-gradient(#ffe49b,#ff8374);
 }
 .profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull .profile-stat-pull-lever {
- display:grid;place-items:center;flex:none;width:29px;height:29px;min-height:0;
- margin:0 0 4px;padding:0;background:var(--rail-face);border:1px solid var(--rail-edge);border-radius:10px;
- color:var(--rail-ink);box-shadow:inset 0 1px #e4ffff48,0 2px 3px #051c3630;
  transform:translateY(var(--lup-up-pull,0px));transition:none;
-}
-.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull-lever::before {content:none}
-.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull-lever i {
- font-size:19px;color:inherit;text-shadow:none;margin:0;
-}
-.profile-page.profile-journal .profile-stats .lup-heart-face svg {width:18px;height:18px;color:inherit;filter:none}
-.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull.has-heartbeat .lup-heart-face {
- background:#b22651;color:white;
 }
 .profile-page.profile-journal .profile-stats .profile-stat-pull:is(.is-pulling,.is-released) ~ :is(.item,.count,.profile-heart-list),
 .profile-page.profile-journal .profile-stats .profile-stat-pull:is(.is-pulling,.is-released) :is(.item,.count) {opacity:.12}
@@ -259,23 +225,18 @@ html body .profile-page.profile-journal .profile-section-nav button .material-ic
 html body .profile-page.profile-journal .profile-section-nav button.active :is(span,i.material-icons) {
  color:var(--ink-action);text-shadow:none;
 }
-.profile-page.profile-journal :is(.profile-bio,#profile-about-panel > ng-include > md-content) {
+.profile-page.profile-journal #profile-about-panel > ng-include > md-content {
  box-sizing:border-box;width:min(720px,calc(100% - 32px));margin:8px auto;
  background:var(--bio-wash);border:1px solid var(--rail-edge);border-radius:16px;
  padding:7px 12px;color:var(--shore-sub);
 }
-.profile-page.profile-journal .profile-bio {display:flex;align-items:center;gap:6px;padding:5px 6px 5px 15px}
+.profile-page.profile-journal .profile-bio {
+ box-sizing:border-box;width:min(720px,100%);margin:0 auto;padding:10px 20px 14px;
+}
 .profile-page.profile-journal .profile-bio .profile-about-me {
- flex:1;min-width:0;margin:0;font:400 15px/1.5 Roboto,sans-serif;color:var(--shore-text);
+ margin:0;font:400 15px/1.5 Roboto,sans-serif;color:var(--shore-text);
  white-space:pre-wrap;overflow-wrap:anywhere;
 }
-.profile-page.profile-journal .profile-bio .profile-about-empty {display:block;margin:0;flex:none}
-.profile-page.profile-journal .profile-bio .profile-about-empty button {
- box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;
- min-width:44px;min-height:44px;font:500 13px Roboto,sans-serif;cursor:pointer;
- padding:0;background:transparent;border:0;box-shadow:none;color:var(--shore-sub);
-}
-.profile-page.profile-journal .profile-bio .profile-about-empty i {font-size:17px}
 .profile-page.profile-journal #profile-about-panel > ng-include > md-content p {color:var(--shore-sub);margin:0}
 .profile-journal .profile-facts-panel .profile-facts {margin:0 auto;padding:0 20px}
 .profile-journal .profile-facts-panel .profile-fact-group {margin-bottom:13px}
@@ -301,8 +262,6 @@ html[data-theme=light] .profile-journal .profile-facts-panel .profile-fact--lit 
  outline:2px solid var(--ink-action);outline-offset:-2px;
 }
 @media (max-width:359px) {
- .profile-page.profile-journal .user-profile-page .user-top-information {width:calc(100% - 12px)}
- .profile-page.profile-journal .profile-stats .countitem .item {font-size:10px}
  .profile-journal .profile-facts-panel .profile-facts {padding-inline:13px}
 }
 
