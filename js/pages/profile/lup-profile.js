@@ -37,7 +37,6 @@ angular.module('LUP').config(function($routeProvider) {
 	// The personal text remains the profile's first impression. Voluntary
 	// details live one deliberate interaction deeper, so a profile never reads
 	// like an account form on first open.
-	$scope.data.profileDetailsOpen = false;
 	// Gallery data belongs to one profile. Keeping it while the user switches
 	// tabs prevents an empty-grid flash and needless websocket round trips.
 	$scope.data.galleryLoadedFor = null;
@@ -401,8 +400,8 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.rebuildProfileGroups = function() {
-		$scope.data.profileGroups = $scope.buildProfileGroups($scope.data.profile);
 		$scope.data.profileStatus = $scope.visibleProfileStatus($scope.data.profile);
+		$scope.data.profileGroups = $scope.buildProfileGroups($scope.data.profile);
 	};
 
 	// Visitors only get server-filtered profile text, never cached account values.
@@ -416,10 +415,6 @@ angular.module('LUP').config(function($routeProvider) {
 		var value = saved && saved.present ? saved.value :
 			((profile.EMPTY || {}).lup_status ? '' : (profile.JSON || {}).lup_status);
 		return typeof value === 'string' ? value.trim() : '';
-	};
-
-	$scope.toggleProfileDetails = function() {
-		$scope.data.profileDetailsOpen = !$scope.data.profileDetailsOpen;
 	};
 
 	$scope.profileFieldVisibility = function(field) {
@@ -483,7 +478,8 @@ angular.module('LUP').config(function($routeProvider) {
 		 * Settings.  Only voluntary, person-facing facts are useful to a visitor. */
 		var profileSections = {
 			User: {label: 'PROFILE_SECTION_BASICS', sort: 10, fields: ['gender', 'country_of_origin', 'color']},
-			LinkUUp: {label: 'PROFILE_SECTION_LOCAL', sort: 20, fields: ['lup_status', 'lup_state', 'lup_city']},
+			// Status has its own visibility-checked line above the actions.
+			LinkUUp: {label: 'PROFILE_SECTION_LOCAL', sort: 20, fields: ['lup_state', 'lup_city']},
 			About: {label: 'PROFILE_SECTION_ABOUT', sort: 30, fields: [
 				'lup_eyecolor', 'lup_height', 'lup_interest', 'lup_sexo',
 				'lup_has_pet', 'lup_drinks', 'lup_smokes', 'lup_sporty', 'lup_religion'
@@ -498,7 +494,6 @@ angular.module('LUP').config(function($routeProvider) {
 		var groups = {};
 		var profileLabels = {
 			gender: 'SETTING_LABEL_GENDER', country_of_origin: 'country_of_origin', color: 'SETTING_LABEL_PROFILE_COLOUR',
-			lup_status: 'SETTING_LABEL_STATUS',
 			lup_state: 'SETTING_LABEL_STATE', lup_city: 'SETTING_LABEL_CITY',
 			lup_eyecolor: 'SETTING_LABEL_EYE_COLOR', lup_height: 'SETTING_LABEL_HEIGHT',
 			lup_interest: 'SETTING_LABEL_INTEREST', lup_sexo: 'SETTING_LABEL_ORIENTATION',
@@ -544,13 +539,11 @@ angular.module('LUP').config(function($routeProvider) {
 				// Older profile frames omit some optional facts; ProfileSrvc fills
 				// their enums with 0. That placeholder must not mask the owner's
 				// saved setting. Visitors never use this private settings fallback.
-				if (key === 'lup_status') {
-					value = $scope.visibleProfileStatus(profile);
-				} else if (isOwnProfile && missingFactValue(value) && setting.options) {
+				if (isOwnProfile && missingFactValue(value) && setting.options) {
 					value = setting.options.var !== undefined && setting.options.var !== null ? setting.options.var : setting.options.selected;
 					if (value && typeof value === 'object') { value = typeof value.id === 'function' ? value.id() : (value.id !== undefined ? value.id : (value.value !== undefined ? value.value : value.key)); }
 				}
-				if (key !== 'lup_status' && isOwnProfile && missingFactValue(value) && setting.value !== undefined && setting.value !== null) {
+				if (isOwnProfile && missingFactValue(value) && setting.value !== undefined && setting.value !== null) {
 					value = setting.value;
 					if (value && typeof value === 'object') { value = typeof value.id === 'function' ? value.id() : (value.id !== undefined ? value.id : (value.value !== undefined ? value.value : value.key)); }
 				}
@@ -635,6 +628,9 @@ angular.module('LUP').config(function($routeProvider) {
 				// Hidden/absent fields share the same unlit state. Never retain their
 				// values in the view model or recover them from account settings.
 				if (!field.visible) field.value = undefined;
+				if (field.key === 'color' && field.visible && typeof field.value === 'string' && /^#[a-f0-9]{6}$/i.test(field.value)) {
+					field.swatch = field.value;
+				}
 			});
 			group.fields.sort(function(a, b) { return a.sort - b.sort; });
 		});
@@ -696,7 +692,6 @@ angular.module('LUP').config(function($routeProvider) {
 			gender: 'person_outline',
 			country_of_origin: 'public',
 			color: 'color_lens',
-			lup_status: 'chat_bubble_outline',
 			lup_state: 'explore',
 			lup_city: 'location_city',
 			lup_eyecolor: 'visibility',
@@ -718,7 +713,7 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.profileFieldTone = function(key) {
 		var tones = {
 			gender: 'sky', country_of_origin: 'teal', color: 'violet',
-			lup_status: 'violet', lup_state: 'teal', lup_city: 'blue',
+			lup_state: 'teal', lup_city: 'blue',
 			lup_eyecolor: 'ice', lup_height: 'blue', lup_interest: 'violet',
 			lup_sexo: 'rose', lup_has_pet: 'amber', lup_drinks: 'gold',
 			lup_smokes: 'coral', lup_sporty: 'mint', lup_religion: 'lilac'
@@ -1214,6 +1209,7 @@ angular.module('LUP').directive('lupPullAction', function($timeout) {
 			var setPull = function(value) {
 				pull = Math.max(0, Math.min(maximum, value));
 				element.css('--lup-up-pull', pull + 'px');
+				element.css('--pull-distance', String(pull));
 				// Consumers may use this optional angle for a true pivot motion. The
 				// existing profile levers only read the distance value above.
 				element.css('--lup-pull-angle', ((pull / maximum) * 26).toFixed(2) + 'deg');

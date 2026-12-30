@@ -149,50 +149,170 @@ html[data-theme=light] .profile-page.profile-journal .profile-portrait .large-av
 .profile-page .profile-portrait .profile-portrait-identity .profile-role {
  color:var(--shore-sub);font-size:12px;letter-spacing:.025em;margin-top:3px;
 }
-.profile-page.profile-journal .profile-stats .countitem {
- border:1px solid #9fd9ff45;border-radius:18px;background:linear-gradient(150deg,#284866ea,#112943f5);
- box-shadow:inset 0 1px #ffffff40,0 4px 11px #0e294125;
+/* One rail, with a separate 44px target for the Up list under the heart. */
+.profile-page.profile-journal {
+ --ink-action:var(--shore-line); --rail-edge:#bce9ff24;
+ --rail-wash:linear-gradient(112deg,#93dbfb1b,#82ead30a);
+ --rail-face:linear-gradient(150deg,#2c5e74,#17334e);
+ --rail-ink:#aff3ed; --rail-cord:#82d8dd;
+ --bio-wash:#d9eeff08;
 }
-html[data-theme=light] .profile-page.profile-journal .user-top-information .countitems.profile-stats .countitem {
- border-color:#49789c65;background:linear-gradient(135deg,#fcffffe8,#d6e8f7);
+html[data-theme=light] .profile-page.profile-journal {
+ --ink-action:#12545d; --rail-edge:#19495e30;
+ --rail-wash:linear-gradient(112deg,#ffffff61,#e7fbff42);
+ --rail-face:linear-gradient(153deg,#26737a,#123856);
+ --rail-ink:#f1fffd; --rail-cord:#267582; --bio-wash:#fff7e93f;
+ --lup-bay:radial-gradient(ellipse at 86% 12%,#ffdab1d9,transparent 46%),
+    radial-gradient(ellipse at 4% 25%,#93d1cc9e,transparent 44%),
+    linear-gradient(154deg,#b6d5e0 0%,#f6e5d6 51%,#c4d9e7);
 }
-html[data-theme=light] .profile-page.profile-journal .profile-stats .countitem :is(.item,.count) {color:#14334e;text-shadow:none}
-.profile-page.profile-journal .user-top-information .countitems.profile-stats {margin-block:14px 6px}
-.profile-page.profile-journal .profile-stats .countitem .item {font-size:11px;letter-spacing:0}
-.profile-page.profile-journal .profile-stats .stat-ups .lup-heart-face {color:#e62250}
-.profile-page.profile-journal .profile-body .profile-story-card,
-.profile-page.profile-journal #profile-about-panel > ng-include > md-content {
- color:var(--shore-text);border:1px solid var(--shore-edge);border-radius:20px;
- padding:17px;background:var(--shore-glass);
+.profile-page.profile-journal .user-profile-page .profile-portrait {
+ width:min(100%,760px);margin-inline:auto;gap:12px;padding:24px 12px 0;
 }
-.profile-page.profile-journal #profile-about-panel > ng-include > md-content {margin-inline:auto;width:min(720px,calc(100% - 32px))}
-.profile-page.profile-journal #profile-about-panel > ng-include > md-content p {color:var(--shore-text);margin:0}
-.profile-page.profile-journal .profile-body .profile-information.profile-about-single .profile-story-card :is(.profile-about-kicker,.profile-about-me,.profile-about-empty p) {
- color:var(--shore-text);text-shadow:none;
+.profile-page.profile-journal .profile-preferences {
+ position:absolute;right:13px;top:10px;display:grid;place-items:center;
+ border:0;background:transparent;color:var(--shore-sub);border-radius:50%;
+ width:44px;height:44px;padding:0;cursor:pointer;
 }
-.profile-page.profile-journal .profile-body .profile-information.profile-about-single .profile-story-card .profile-about-kicker i,
-.profile-page.profile-journal .profile-body .profile-information.profile-about-single .profile-story-card .profile-about-empty button {
- background:var(--profile-action,#143a5e);color:var(--profile-action-ink,#eefaff);border-radius:12px;
+.profile-journal .profile-preferences i {font-size:18px;opacity:.76}
+.profile-journal .profile-preferences:is(:hover,:focus-visible) {background:var(--rail-wash)}
+.profile-page.profile-journal .user-profile-page .user-top-information {
+ width:min(720px,calc(100% - 32px));margin:6px auto 8px;overflow:visible;
 }
-.profile-page.profile-journal .profile-body .profile-about-empty button {min-height:44px;padding-inline:12px}
-.profile-page.profile-journal .profile-disclosure button {color:var(--shore-text);font-weight:500}
-html[data-theme=light] .profile-page.profile-journal .profile-facts-panel .profile-fact {background:#f6fcffe3;border-radius:14px;padding:12px;opacity:1}
-html[data-theme=light] .profile-page.profile-journal .profile-facts-panel .profile-fact .profile-fact-copy :is(small,strong,span,p),
-html[data-theme=light] .profile-page.profile-journal .profile-facts-panel .profile-fact-group-heading small {color:#143552}
-html[data-theme=light] .profile-page .profile-facts-panel .profile-fact .profile-fact-icon .material-icons {color:#183859}
-html[data-theme=light] .profile-page .profile-facts-panel .profile-fact .profile-fact-unavailable {background:#97b5cf}
+.profile-page.profile-journal .user-top-information .countitems.profile-stats {
+ width:100%;margin:0;gap:0;box-sizing:border-box;
+ border-block:1px solid var(--rail-edge);background:var(--rail-wash);border-radius:18px;
+}
+html body .profile-page.profile-journal .user-top-information .countitems.profile-stats .countitem {
+ position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;
+ min-height:88px;height:auto;gap:0;margin:0;padding:11px 0 5px;
+ background:none;color:var(--shore-text);border:0;border-radius:12px;box-shadow:none;
+}
+html body .profile-page.profile-journal .user-top-information .countitems.profile-stats .profile-heart-stat {
+ padding:0;
+}
+.profile-page.profile-journal .user-top-information .profile-stats .profile-heart-stat > button {
+ position:relative;display:flex;flex-flow:column;align-items:center;justify-content:start;
+ height:44px;margin:0;background:transparent;padding:0;overflow:visible;
+}
+.profile-page.profile-journal .user-top-information .profile-stats .profile-heart-stat .profile-heart-button {padding-top:11px}
+.profile-page.profile-journal .profile-stats .countitem .count {
+ font:600 16px/20px Ubuntu,Roboto,sans-serif;min-height:20px;margin:0;padding:0;color:var(--shore-text);
+}
+.profile-page.profile-journal .profile-stats .countitem .item {
+ font:500 11px/16px Roboto,sans-serif;letter-spacing:0;margin:0;padding:0;color:var(--shore-sub);
+}
+.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull {
+ --profile-signal:var(--rail-cord);position:relative;touch-action:pan-x;
+}
+.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull .profile-stat-signal {
+ inset:1px auto auto 50%;width:18px;height:2px;min-height:0;
+ transform:translateX(-50%);background:var(--rail-cord);opacity:.74;box-shadow:none;
+}
+/* The string and its anchor travel with the same displacement on all five actions. */
+.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull::before {
+ content:"";display:block;position:absolute;top:2px;left:50%;width:2px;height:54px;
+ margin:0;padding:0;border:0;border-radius:2px;pointer-events:none;z-index:1;
+ transform:translateX(-50%) scaleY(calc((11 + var(--pull-distance,0)) / 54));
+ transform-origin:top;background:var(--rail-cord);box-shadow:none;opacity:.9;transition:none;
+}
+.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull .profile-stat-pull-lever {
+ display:grid;place-items:center;flex:none;width:29px;height:29px;min-height:0;
+ margin:0 0 4px;padding:0;background:var(--rail-face);border:1px solid var(--rail-edge);border-radius:10px;
+ color:var(--rail-ink);box-shadow:inset 0 1px #e4ffff48,0 2px 3px #051c3630;
+ transform:translateY(var(--lup-up-pull,0px));transition:none;
+}
+.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull-lever::before {content:none}
+.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull-lever i {
+ font-size:19px;color:inherit;text-shadow:none;margin:0;
+}
+.profile-page.profile-journal .profile-stats .lup-heart-face svg {width:18px;height:18px;color:inherit;filter:none}
+.profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull.has-heartbeat .lup-heart-face {
+ background:#b22651;color:white;
+}
+.profile-page.profile-journal .profile-stats .profile-stat-pull:is(.is-pulling,.is-released) ~ :is(.item,.count,.profile-heart-list),
+.profile-page.profile-journal .profile-stats .profile-stat-pull:is(.is-pulling,.is-released) :is(.item,.count) {opacity:.12}
+@media (prefers-reduced-motion:no-preference) {
+ .profile-page.profile-journal .profile-stats .profile-stat-pull.is-released .profile-stat-pull-lever {animation:lup-hang 460ms ease-out}
+ .profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull.is-released::before {animation:lup-string 460ms ease-out}
+}
+@keyframes lup-hang {from{transform:translateY(42px)}65%{transform:translateY(-2px)}to{transform:translateY(0)}}
+@keyframes lup-string {from{transform:translateX(-50%) scaleY(.982)}65%{transform:translateX(-50%) scaleY(.167)}to{transform:translateX(-50%) scaleY(.204)}}
+@media (prefers-reduced-motion:reduce) {
+ .profile-page.profile-journal .profile-stats .profile-stat-pull.is-released .profile-stat-pull-lever {animation:none;transform:none}
+ .profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull.is-released::before {transform:translateX(-50%) scaleY(.204)}
+}
+html body .profile-page.profile-journal .profile-section-nav {
+ box-sizing:border-box;position:relative;width:min(320px,calc(100% - 32px));padding:0;
+ margin:0 auto 4px;gap:4px;border:0;border-radius:0;background:none;box-shadow:none;
+ --pad:0px;--slot:calc((100% - 4px)/2);
+}
+html body .profile-page.profile-journal .profile-section-nav::before {
+ inset:auto auto 0 0;height:2px;background:linear-gradient(90deg,transparent,var(--ink-action) 30% 70%,transparent);
+ border:0;box-shadow:none;
+}
+html body .profile-page.profile-journal .profile-section-nav button {
+ min-height:44px;height:44px;gap:5px;border:0;border-radius:10px;padding:0;
+ font:500 13px/1.2 Roboto,sans-serif;color:var(--shore-sub);box-shadow:none;background:none;
+}
+html body .profile-page.profile-journal .profile-section-nav button .material-icons {font-size:17px}
+html body .profile-page.profile-journal .profile-section-nav button.active :is(span,i.material-icons) {
+ color:var(--ink-action);text-shadow:none;
+}
+.profile-page.profile-journal :is(.profile-bio,#profile-about-panel > ng-include > md-content) {
+ box-sizing:border-box;width:min(720px,calc(100% - 32px));margin:8px auto;
+ background:var(--bio-wash);border:1px solid var(--rail-edge);border-radius:16px;
+ padding:7px 12px;color:var(--shore-sub);
+}
+.profile-page.profile-journal .profile-bio {display:flex;align-items:center;gap:6px;padding:5px 6px 5px 15px}
+.profile-page.profile-journal .profile-bio .profile-about-me {
+ flex:1;min-width:0;margin:0;font:400 15px/1.5 Roboto,sans-serif;color:var(--shore-text);
+ white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.profile-page.profile-journal .profile-bio .profile-about-empty {display:block;margin:0;flex:none}
+.profile-page.profile-journal .profile-bio .profile-about-empty button {
+ box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-width:44px;min-height:44px;font:500 13px Roboto,sans-serif;cursor:pointer;
+ padding:0;background:transparent;border:0;box-shadow:none;color:var(--shore-sub);
+}
+.profile-page.profile-journal .profile-bio .profile-about-empty i {font-size:17px}
+.profile-page.profile-journal #profile-about-panel > ng-include > md-content p {color:var(--shore-sub);margin:0}
+.profile-journal .profile-facts-panel .profile-facts {margin:0 auto;padding:0 20px}
+.profile-journal .profile-facts-panel .profile-fact-group {margin-bottom:13px}
+.profile-journal .profile-facts-panel .profile-fact-group-heading {margin:0;min-height:28px;color:var(--shore-sub)}
+.profile-journal .profile-fact-grid .profile-fact {
+ grid-template-columns:24px minmax(0,1fr);align-items:center;gap:8px;
+ border-bottom:1px solid var(--rail-edge);opacity:1;padding:9px 0;background:none;
+}
+.profile-journal .profile-facts-panel .profile-fact-copy small {color:var(--shore-sub);font-weight:500;overflow-wrap:anywhere}
+.profile-journal .profile-facts-panel .profile-fact-copy strong {margin-top:2px;color:var(--shore-text);line-height:1.35}
+.profile-journal .profile-fact-copy .profile-swatch {
+ display:inline-block;width:11px;height:11px;vertical-align:baseline;
+ margin-right:5px;border-radius:50%;box-shadow:0 0 0 1px var(--shore-edge);
+}
+.profile-journal .profile-facts-panel .profile-fact-unavailable {
+ display:block;background:none;width:auto;height:auto;font:400 12px/1.5 Roboto,sans-serif;color:var(--shore-sub);
+}
+.profile-journal .profile-fact-grid .profile-fact:not(.profile-fact--lit) .profile-fact-icon {opacity:.6;color:var(--shore-sub)}
+.profile-journal .profile-facts-panel .profile-fact-grid .profile-fact.profile-fact--lit {padding-bottom:9px}
+html[data-theme=light] .profile-journal .profile-facts-panel .profile-fact--lit .profile-fact-icon .material-icons {color:#185367}
+.profile-journal .profile-fact--lit .profile-fact-icon .material-icons {font-size:17px}
+.profile-journal :is(.profile-stats,.profile-bio,.profile-section-nav,.profile-portrait) button:focus-visible {
+ outline:2px solid var(--ink-action);outline-offset:-2px;
+}
+@media (max-width:359px) {
+ .profile-page.profile-journal .user-profile-page .user-top-information {width:calc(100% - 12px)}
+ .profile-page.profile-journal .profile-stats .countitem .item {font-size:10px}
+ .profile-journal .profile-facts-panel .profile-facts {padding-inline:13px}
+}
+
 html body .profile-page.profile-journal .profile-section-nav button.active :is(span,.material-icons),
 html body .place-settings .place-settings-nav button.is-selected :is(span,i),
 html body .lup-place .place-inbox-switch button.active :is(span,i),
 html body .location-page.lup-place md-tabs.place-tabs md-tab-item.md-active .place-tab-label :is(span,i) {
  color:var(--shore-ink);text-shadow:none;
 }
-@media (prefers-reduced-motion:no-preference) {
- .profile-page.profile-journal .profile-stats .countitem:is(:active,:focus-within) .profile-stat-signal {animation:shore-signal .45s ease-out}
- .profile-page.profile-journal .profile-stats .countitem {transition:transform 170ms ease-out}
- .profile-page.profile-journal .profile-stats .countitem:active {transform:translateY(2px)}
-}
-@keyframes shore-signal {from{opacity:1;transform:scaleX(.4)}to{opacity:.55;transform:scaleX(1.05)}}
+
 
 /* Roster and messages. The departing portrait has no hit area. */
 .location-page.lup-place .guests-view .place-people-list,.lup-place.place-friends .place-friend,.lup-place .place-thread-list .place-thread {
@@ -336,15 +456,11 @@ body :is(.place-topbar,.profile-journal,.place-inbox,.lup-distance-dialog,.highf
 .profile-journal .profile-portrait .profile-status-line {
  display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;
  font:500 14px/1.45 Roboto,sans-serif;overflow-wrap:anywhere;white-space:pre-line;
- box-sizing:border-box;margin:9px auto 0;padding:9px 14px;color:var(--shore-text);
- border:1px solid var(--shore-edge);border-radius:16px;background:var(--shore-tint);
+ box-sizing:border-box;margin:0 auto;padding:5px 8px;color:var(--shore-sub);
+ border:0;border-radius:12px;background:none;box-shadow:none;
 }
 .profile-journal .profile-portrait button.profile-status-line {min-height:44px;cursor:pointer}
-.profile-status-line > i {flex:none;font-size:16px;color:var(--shore-brand)}
-.profile-journal .profile-portrait {gap:14px;padding-block:25px 12px}
-.profile-journal .profile-about-me {white-space:pre-wrap;overflow-wrap:anywhere}
-.profile-journal .profile-about-me + .profile-about-empty {margin-top:12px}
-html[data-theme=light] body .profile-journal .profile-portrait .profile-status-line {background:#ffffffda}
+.profile-status-line > i {flex:none;font-size:14px;color:var(--shore-sub);opacity:.78}
 html[data-theme=light] .ups-view .ups-content :is(h1,h2,strong,.ups-person-copy),
 html[data-theme=light] .cuddles-page :is(.highfive-hero,.highfive-rule,.highfive-ledger) :is(h1,strong) {color:var(--shore-text)}
 html[data-theme=light] .ups-view .ups-content :is(p,small,.ups-eyebrow,.ups-totals span),
@@ -397,9 +513,32 @@ html[data-theme=light] .auth-shell .login-guest .guest-button.md-button {color:#
  font:500 13px/1.25 Roboto,sans-serif;background:var(--shore-tint);
 }
 .place-inbox .place-events .place-event-links button:last-child {flex-shrink:0}
-.place-inbox .place-events .friend-decisions .friend-positive {background:var(--shore-track);color:var(--shore-ink);border:0}
-.place-inbox .place-events .friend-decisions .friend-negative {background:transparent;color:var(--shore-danger);border:1px solid var(--shore-edge)}
-.place-inbox .place-events .friend-decisions .friend-action {border-radius:14px;font-weight:500;min-width:0}
+.place-inbox .place-events {--decision-tint:#77e9db1c;--decision-ink:var(--shore-line)}
+html[data-theme=light] .place-inbox .place-events {--decision-tint:#0e706714;--decision-ink:#10554f}
+html[data-theme=light] .lup-place .place-events .place-event-list .place-event-card {
+ background:linear-gradient(112deg,#eef8f7e0,#fff9f3db);box-shadow:none;
+}
+html[data-theme=light] .lup-place .place-events .place-event-list .lup-notification-unread .place-event-card {
+ box-shadow:inset 3px 0 var(--decision-ink);
+}
+.place-inbox .place-events .place-event-card .friend-decisions {
+ gap:6px;align-items:center;justify-content:flex-start;align-self:center;flex-wrap:nowrap;
+}
+.place-inbox .place-events .friend-decisions button.friend-action {
+ flex:0 1 auto;padding:0 12px;min-width:0;gap:5px;min-height:44px;
+ color:var(--shore-sub);background:transparent;border:0;border-radius:14px;
+ font:500 13px/1.2 Roboto,sans-serif;box-shadow:none;text-shadow:none;
+}
+.place-inbox .place-events .friend-decisions button.friend-positive {
+ color:var(--decision-ink);background:var(--decision-tint);background-clip:padding-box;
+ border-block:5px solid transparent;border-radius:18px;
+}
+.place-inbox .place-events .friend-decisions button.friend-action .friend-glyph {width:16px;height:16px}
+.place-inbox .place-events .friend-decisions button.friend-action:focus-visible {outline:2px solid currentColor}
+.place-inbox .place-events .friend-decisions button.friend-negative:is(:focus-visible,:hover) {color:var(--shore-danger)}
+@media (min-width:365px) and (max-width:649px) {
+ .place-inbox .place-events .place-event-card .friend-decisions {padding-left:54px}
+}
 .place-inbox .place-events .friend-decisions button:disabled {opacity:.65}
 .place-inbox .pm-inbox .place-thread .place-thread-delete {
  flex:0 0 44px;min-width:44px;min-height:44px;border-radius:14px;

@@ -387,7 +387,6 @@ div.ug-tile {
 	cursor:pointer;
 }
 .profile-page.profile-journal .user-top-information .profile-heart-stat .profile-heart-button {height:50px;z-index:2;--profile-signal:#ff92b0;}
-.profile-page .user-top-information .profile-heart-stat .profile-heart-button::before {display:none;}
 .profile-page .user-top-information .profile-heart-stat .profile-heart-button .lup-heart-face,
 .gallery-viewer .photo-actions .photo-heart {
 	display:inline-flex;

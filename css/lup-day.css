@@ -28,8 +28,7 @@ html[data-theme=light] body md-toolbar.lup-top-bar.place-topbar .md-toolbar-tool
 }
 html[data-theme=light] body .place-topbar .place-topbar-copy :is(small,span) {color:var(--shore-sub)}
 html[data-theme=light] .lup-place md-tabs.place-tabs > md-tabs-wrapper,
-html[data-theme=light] body .lup-place .place-inbox-switch,
-html[data-theme=light] .profile-page.profile-journal .profile-section-nav {background:#d6e8f4;border-color:#bdd5e7}
+html[data-theme=light] body .lup-place .place-inbox-switch {background:#d6e8f4;border-color:#bdd5e7}
 html[data-theme=light] body .lup-place md-tabs.place-tabs md-tab-item:not(.md-active),
 html[data-theme=light] body .lup-place .place-inbox-switch button:not(.active),
 html[data-theme=light] .profile-page.profile-journal .profile-section-nav button {color:#183d5e}
@@ -246,11 +245,6 @@ html[data-theme=light] body .profile-page.profile-journal .profile-portrait-iden
 }
 html[data-theme=light] .profile-page.profile-journal .profile-portrait-image::before {border-color:#467ca678}
 html[data-theme=light] .profile-journal .profile-ambient-map {opacity:.32}
-html[data-theme=light] .profile-page.profile-journal .profile-about-empty button,
-html[data-theme=light] .profile-page.profile-journal .profile-disclosure button {
- color:#133d5f;border:1px solid var(--day-stroke);background:var(--day-panel);border-radius:13px;
-}
-html[data-theme=light] .profile-page.profile-journal .profile-disclosure button {padding:8px 14px}
 html[data-theme=light] body .place-settings .lup-settings-list .lup-accent-options button[aria-pressed=true] {
  color:#0e2943;background:var(--shore-track);border-color:#2b5a79;box-shadow:inset 0 0 0 1px #2b5a79;
 }

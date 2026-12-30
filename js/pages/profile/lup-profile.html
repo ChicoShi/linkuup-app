@@ -22,7 +22,11 @@
 	<!-- CONTENT -->
     <!-- Other's avatar -->
 	<div class="profile-portrait" ng-class="{'profile-online': data.user && data.user.isSelf() && data.authenticated}">
-		<div class="profile-portrait-image" ng-if="!canUploadProfile()">
+		<button type="button" ng-if="data.user.isSelf()" class="profile-preferences" ng-click="gotoSettings()"
+            aria-label="{{'TITLE_SETTINGS' | translate}}" title="{{'TITLE_SETTINGS' | translate}}">
+          <i class="material-icons" aria-hidden="true">settings</i>
+        </button>
+        <div class="profile-portrait-image" ng-if="!canUploadProfile()">
 		  <lup-avatar
 		   class="large-avatar"
 		   ng-user="data.user"></lup-avatar>
