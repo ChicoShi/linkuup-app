@@ -9,7 +9,7 @@ header('Expires: 0');
 /* Keep a deployable cache marker in tracked code.  The local PHP config is
  * intentionally ignored by git, so a view repair must not depend on a local
  * version bump to reach browsers after a pull request is deployed. */
-$lupBuild = LUPConfig::$VERSION . '-linkuup-profile-1230d';
+$lupBuild = LUPConfig::$VERSION . '-linkuup-profile-1230e';
 $v = '?v=' . $lupBuild;
 $min = LUPConfig::$MIN;
 $publicBase = 'https://app.www.linkuup.de';
