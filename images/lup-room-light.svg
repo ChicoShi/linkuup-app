@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="t" y1=".1" x2="1" y2=".6">
+   <stop stop-color="#4781ff" stop-opacity=".04"/><stop offset=".37" stop-color="#657dff" stop-opacity=".6"/>
+   <stop offset=".67" stop-color="#5aebff"/><stop offset="1" stop-color="#70ffd8" stop-opacity=".25"/>
+  </linearGradient>
+  <linearGradient id="b" x1="0" y1="0" x2=".2" y2=".94">
+   <stop stop-color="#83f7e6" stop-opacity=".63"/><stop offset=".37" stop-color="#3283ff" stop-opacity=".22"/>
+   <stop offset="1" stop-color="#4c35dc" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="s"><stop stop-color="#c5fff3"/><stop offset=".2" stop-color="#7cffe4" stop-opacity=".7"/><stop offset="1" stop-color="#53f9ee" stop-opacity="0"/></radialGradient>
+ </defs>
+ <path fill="url(#b)" d="M-20 177C149 23 272 222 436 95S650 79 652 83V240H-20Z"/>
+ <path fill="url(#b)" opacity=".64" d="M-20 143C156 27 219 241 443 108Q598 5 630 111V225H-20Z"/>
+ <g fill="none" stroke="url(#t)">
+  <path d="M-20 177C149 23 272 222 436 95S650 79 652 83" stroke-width="1.6"/>
+  <path d="M-20 162C137 48 260 231 439 101S661 96 662 97" opacity=".8"/>
+  <path d="M-20 143C156 27 219 241 443 108Q598 5 630 111" opacity=".48"/>
+  <path d="M-20 129C114 31 228 253 450 115Q568 44 635 98" opacity=".75" stroke-dasharray="1 6" stroke-linecap="round" stroke-width="2"/>
+  <path d="M-12 195C142 70 284 191 419 82S588 19 620 40" opacity=".6" stroke-dasharray="1 5"/>
+  <path d="M-20 142C175 2 376 263 640 37" opacity=".45"/>
+ </g>
+ <circle cx="436" cy="95" r="20" fill="url(#s)"/>
+ <circle cx="345" cy="140" r="11" fill="url(#s)"/>
+ <g fill="#e1fff9"><circle cx="436" cy="95" r="3.2"/><circle cx="345" cy="140" r="2"/><circle cx="495" cy="71" r="1.5"/><circle cx="392" cy="79" r="1.4"/><circle cx="566" cy="107" r="1.8"/></g>
+</svg>

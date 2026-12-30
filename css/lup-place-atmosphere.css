@@ -8,8 +8,8 @@
  content:'';
  position:absolute;
  z-index:0;
- left:50%;top:50%;width:480px;height:960px;
- margin:-480px 0 0 -240px;
+ /* Keep the decoration inside the shell when focus returns from a dialog. */
+ inset:0;
  background:url('../img/place-neighborhood.svg') center/480px 960px no-repeat;
  pointer-events:none;
  opacity:.9;

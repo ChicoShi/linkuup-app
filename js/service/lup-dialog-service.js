@@ -90,7 +90,10 @@ service('DialogSrvc', function($q, $mdDialog, $mdSidenav, RequestSrvc) {
 			targetEvent: window.event,
 			clickOutsideToClose:true,
 		};
-		return DialogSrvc.show(config);
+		// ESC, the backdrop and the close button dismiss a read-only page.
+		return DialogSrvc.show(config)['catch'](function(reason) {
+			if (reason !== undefined) { return $q.reject(reason); }
+		});
 	};
 
 	/////////////////////

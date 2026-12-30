@@ -35,10 +35,14 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	 * it is available before login and survives a normal browser restart. */
 	$rootScope.languageCookie = function() {
 		var match = document.cookie.match(/(?:^|;\s*)lup-language=([^;]+)/);
-		return match ? decodeURIComponent(match[1]).toLowerCase() : null;
+		if (!match) { return null; }
+		try { return decodeURIComponent(match[1]).toLowerCase(); }
+		catch (error) { return null; }
 	};
 	$rootScope.applyLanguage = function(iso, persist) {
-		iso = String(iso || 'de').toLowerCase();
+		iso = String(iso || 'de').toLowerCase().split(/[-_]/)[0];
+		// Existing profile and cookie values can predate the available files.
+		if (['de', 'en', 'ko'].indexOf(iso) === -1) { iso = 'en'; }
 		if (persist) {
 			document.cookie = 'lup-language=' + encodeURIComponent(iso) +
 				'; path=/; max-age=31536000; SameSite=Lax' +
@@ -213,7 +217,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	};
 	
 	/**
-	 * 2. Check for GeoPosition + Websocket.
+	 * 2. Connect without asking for a position on public pages.
 	 */
 	$scope.gotCookie = function(response) {
 		// Set user values
@@ -251,15 +255,6 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 			});
 			var connection = WebsocketSrvc.connect();
 			connection['catch']($scope.failedConnection);
-			// One shared startup probe makes the distance labels available as soon
-			// as the discovery view renders. PositionSrvc deduplicates this request,
-			// so navigating through the app cannot create additional prompts.
-			var position = PositionSrvc.probe();
-			// GPS failures do not abort startup, but they must be visible because
-			// LinkUUp's room access depends on a real location.
-			position['catch'](function(error) {
-				return $scope.failedPosition(error);
-			});
 			var types = TypeSrvc.withTypes();
 			types['catch']($scope.failedTypes);
 			var enums = EnumSrvc.withEnums();
@@ -312,15 +307,16 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 			});
 	};
 	
-	$scope.failedPosition = function(error) {
-		console.log('LUPCtrl.failedPosition()', error);
-		return ErrorSrvc.showError($translate.instant('err_no_location'), $translate.instant('ERR_TITLE_LOCATION')).then(function() {
-			// The alert has one affirmative action. Retrying here keeps the user in
-			// context and lets a late GPS fix or newly granted permission recover.
-			return PositionSrvc.probe().then(function(position) {
-				return $q.when($scope.updatePosition(position)).then(function() { return position; });
-			}, $scope.failedPosition);
-		});
+	function canRequestPosition() {
+		return $scope.data.inited && $scope.data.authCheck && $scope.authenticated();
+	}
+
+	$scope.failedPosition = function() {
+		// A late rejection can arrive after logout. Dismissing a notice is
+		// never a request to ask the browser for permission again.
+		if (!canRequestPosition()) return $q.when();
+		return ErrorSrvc.showError($translate.instant('err_no_location'),
+			$translate.instant('ERR_TITLE_LOCATION')).catch(angular.noop);
 	};
 	
 	$scope.failedTypes = function(error) {
@@ -369,10 +365,9 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	// --- GPS --- //
 	/////////////////
 	$scope.withPosition = function(silent) {
-		console.log('LUPCtrl.withPosition()');
+		if (!canRequestPosition()) return $q.when();
 		return PositionSrvc.probe().then(function(pos){
-//			PositionSrvc.start();
-			$scope.updatePosition(pos);
+			if (canRequestPosition()) return $scope.updatePosition(pos);
 		}, silent ? function(error) { return $q.reject(error); } : $scope.failedPosition);
 	};
 	
@@ -619,6 +614,9 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		RoomSrvc.CACHE = {};
 		$scope.data.fullCatalogue = null;
 		SettingsSrvc.CACHE = null;
+		ChatSrvc.reset();
+		$scope.data.pmCount = 0;
+		$scope.data.notificationcount = 0;
 		$rootScope.$broadcast('lup-clear-cache');
 	};
 
@@ -650,14 +648,20 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	});
 	$scope.$on('$locationChangeSuccess', function(event, url) {
 		$scope.data.navstack.push(url);
-		PositionSrvc.refresh();
-//		console.log('LUPCtrl.$on-$$locationChangeSuccess()', $scope.data.navstack);
 	});
 
 	
 	$scope.$on('$viewContentLoaded', function(event) {
-		console.log('LUPCtrl.$on-$viewContentLoaded()', event);
-//		$scope.doAuthCheck();
+		// The first fix can now arrive after the locations view has rendered.
+		// Only start the empty rail once. Later updates must keep its selection.
+		var view = event.targetScope;
+		if ($location.path() !== '/locations' || !view.loadFirstPage ||
+			$scope.data.locationsInitialized || PositionSrvc.hasPosition(true)) return;
+		var stop = view.$on('gwf-position-changed', function() {
+			if (!canRequestPosition() || !PositionSrvc.hasPosition(true)) return;
+			stop();
+			if (!$scope.data.locationsInitialized && $location.path() === '/locations') view.loadFirstPage();
+		});
 	});
 	// // Refresh browser GPS periodically. A position change triggers a fresh,
 	// // database-distance-sorted room query; do not reorder cached results here.
@@ -763,6 +767,10 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		// can take minutes if permission is undecided). GPS continues in the
 		// background; discovery starts immediately and can use its safe fallback.
 		initialize();
+		if (!canRequestPosition()) return;
+		// refresh() itself starts a probe without a previous fix. Keep that
+		// first request on the handled promise below, after authentication.
+		if (PositionSrvc.PROBED) PositionSrvc.refresh();
 		$scope.withPosition(true)['catch'](function(error) {
 			console.warn('LinkUUp: GPS unavailable during startup.', error);
 		});
@@ -942,8 +950,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		console.log('LUPCtrl.queryMessage()', gwsMessage);
 		var message = ChatSrvc.loadMessage(gwsMessage);
 		message.effect = 'blubble';
-		var chat = ChatSrvc.forMessage(message);
-		chat.addNewMessage(message);
+		ChatSrvc.receiveQuery(message);
 		$rootScope.updateNotificationCount();
 		FXSrvc.onQuery(message);
 		$rootScope.$broadcast('lup-query-message', message);

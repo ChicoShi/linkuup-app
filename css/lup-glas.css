@@ -9,19 +9,62 @@ md-sidenav.md-sidenav-left.navigator-sidebar {background:linear-gradient(168deg,
 }
 md-sidenav.navigator-sidebar::before {content:"";display:block;position:absolute;z-index:0;inset:auto 0 0;height:56%;background:url(../images/stadt-abend.webp) 50% 30%/cover;opacity:.44;-webkit-mask-image:linear-gradient(0deg,#000 8%,#0000);mask-image:linear-gradient(0deg,#000 8%,#0000);pointer-events:none;}
 md-sidenav.navigator-sidebar > * {position:relative;z-index:1;}
-md-sidenav.navigator-sidebar .sidebar-user-card {border:0;border-radius:20px;background:var(--lup-glas);box-shadow:var(--lup-glas-kante);}
+md-sidenav.navigator-sidebar .sidenav-brand,
+md-sidenav.navigator-sidebar .sidenav-brand .md-toolbar-tools {min-height:72px;height:72px;}
+md-sidenav.navigator-sidebar .sidenav-brand .md-toolbar-tools {padding:0 20px;}
+md-sidenav.navigator-sidebar .sidebar-wordmark > span {margin-top:4px;color:#c0d3eb;font-size:11px;}
+md-sidenav.navigator-sidebar .nav-close {background:#dcebff12;color:#dcecff;}
+md-sidenav.navigator-sidebar .sidebar-user-card {
+ width:calc(100% - 32px);margin:2px 16px 0;padding:11px 14px;border:0;border-radius:18px;
+ background:radial-gradient(ellipse at 90% 0%,#a6ceff2e,transparent 58%),var(--lup-glas);
+ box-shadow:var(--lup-glas-kante);
+}
 md-sidenav.navigator-sidebar .sidebar-user-card:hover {background:linear-gradient(160deg,#dcebff40,#dcebff1f);}
 md-sidenav.navigator-sidebar .sidebar-user-card .lup-avatar {width:48px;height:48px;border:2px solid var(--lup-akzent);}
 md-sidenav.navigator-sidebar .sidebar-user-card strong {font-size:16px;font-weight:500;}
 md-sidenav.navigator-sidebar .sidebar-user-card span {font-size:13px;color:#a9c0dd;}
-md-sidenav.navigator-sidebar .md-subheader {font-size:12px;letter-spacing:.05em;color:#93abc9;}
+md-sidenav.navigator-sidebar md-list .md-subheader {margin:16px 10px 6px;padding:0;font-size:10px;letter-spacing:.14em;color:#b1c8e5;}
+md-sidenav.navigator-sidebar .md-subheader .md-subheader-inner {padding:0;}
+md-sidenav.navigator-sidebar .md-subheader-content {display:flex;align-items:center;gap:12px;}
+md-sidenav.navigator-sidebar .md-subheader-content::after {content:"";flex:1;height:1px;background:#dcebff24;}
+md-sidenav.md-sidenav-left.navigator-sidebar md-list-item {min-height:46px;margin:1px 0;}
+md-sidenav.navigator-sidebar md-list.md-dense md-list-item .md-list-item-inner {min-height:46px;}
+md-sidenav.navigator-sidebar md-list.md-dense md-list-item > .md-button {padding:0 10px;}
 md-sidenav.navigator-sidebar md-list-item p {font-size:15px;color:#e4eefb;}
-md-sidenav.navigator-sidebar md-list-item p small {font-size:12px;color:#9fb6d2;}
+md-sidenav.navigator-sidebar md-list-item:is(.nav-credits,.nav-shout,.nav-buy-distance,.nav-gastro) p {padding:6px 0;}
+md-sidenav.navigator-sidebar md-list-item p small {margin-top:2px;font:400 11px/1.35 Roboto,sans-serif;color:#b5cbe6;}
+md-sidenav.navigator-sidebar md-list-item:is(.nav-credits,.nav-shout,.nav-buy-distance,.nav-gastro) p small {
+ margin-top:3px;font-size:11px;color:#bdd2ec;
+}
 md-sidenav.navigator-sidebar .nav-count {flex:none;box-sizing:border-box;min-width:28px;height:28px;margin-left:12px;padding:0 9px;border-radius:14px;background:#dcebff1f;color:#dbe7f7;font:500 13px/28px Ubuntu,Roboto,sans-serif;text-align:center;font-variant-numeric:tabular-nums;}
 md-sidenav.navigator-sidebar .nav-count.is-new {background:var(--lup-akzent);color:var(--lup-akzent-tinte);}
-md-sidenav.md-sidenav-left.navigator-sidebar md-list-item .nav-icon {color:#a9c6e6;}
+md-sidenav.md-sidenav-left.navigator-sidebar md-list-item .nav-icon {
+ width:34px;height:34px;flex-basis:34px;padding:6px;margin-right:12px;border-radius:11px;
+ color:var(--sidebar-accent,#b3cde9);background:#dcebff0c;
+ background:color-mix(in srgb,currentColor 10%,transparent);
+}
 md-sidenav.md-sidenav-left.navigator-sidebar md-list-item:is(:hover,:focus-within) {background:#dcebff1a;}
 md-sidenav.md-sidenav-left.navigator-sidebar .nav-credits .nav-icon {color:var(--lup-akzent);}
+md-sidenav.md-sidenav-left.navigator-sidebar md-list-item.nav-settings {
+ background:linear-gradient(112deg,#829aff26,#aacbff10);
+ box-shadow:inset 0 0 0 1px #b7ceff40;margin-bottom:6px;border-radius:16px;
+}
+md-sidenav.md-sidenav-left.navigator-sidebar md-list-item.nav-settings:is(:hover,:focus-within,[aria-current=page]) {
+ background:linear-gradient(112deg,#5873b9a6,#43407866);
+ box-shadow:inset 0 0 0 1px #badfff91;
+}
+md-sidenav.md-sidenav-left.navigator-sidebar md-list-item.nav-settings .nav-icon {
+ color:#18284b;background:linear-gradient(145deg,#bcecff,#b9b1ff);box-shadow:0 3px 12px #1018304d;
+}
+md-sidenav.navigator-sidebar .nav-settings p {padding:10px 0;color:#fff;font-weight:500;}
+md-sidenav.navigator-sidebar .nav-settings p small {color:#d2e3ff;}
+md-sidenav.navigator-sidebar .nav-settings i {font-size:20px;color:#d4e5ff;}
+md-sidenav.navigator-sidebar :is(button,[role=button]):focus-visible {outline:2px solid #fff;outline-offset:-3px;}
+md-sidenav.navigator-sidebar md-list-item button:focus-visible {border-radius:inherit;}
+@media (prefers-reduced-motion:reduce) {
+ md-sidenav.md-sidenav-left.navigator-sidebar,
+ md-sidenav.md-sidenav-left.navigator-sidebar.md-closed {transition:none;animation:none;}
+}
 .navigator-sidebar .sidebar-credit {margin:14px 28px max(22px,env(safe-area-inset-bottom));font-size:11px;line-height:1.5;color:#8fa6c4;}
 
 /* Guests: the people are the page */
@@ -96,3 +139,73 @@ md-sidenav.md-sidenav-left.navigator-sidebar .nav-credits .nav-icon {color:var(-
 .navigator-view.nearby .nav-actions:has(.is-here) > .nav-open i {display:none;}
 .navigator-view.nearby .nav-actions > :is(.nav-qr,.nav-route-chat:not(.is-here)),.navigator-view.nearby .nav-actions:has(.is-here) > .nav-open {border-color:transparent;background:var(--lup-glas);box-shadow:var(--lup-glas-kante);color:#eef4ff;font:500 14px/1.2 Ubuntu,Roboto,sans-serif;}
 .navigator-view.nearby .nav-actions > .nav-qr {display:flex;align-items:center;justify-content:center;gap:7px;padding:0 9px;}
+
+/* Gerätefarbe nur für die Navigation. Profilfarbe und Status bleiben unabhängig. */
+html[data-lup-accent=mint], lup-accent-picker [data-tone=mint] {--lup-tone:#74ead1;}
+html[data-lup-accent=sunset], lup-accent-picker [data-tone=sunset] {--lup-tone:#ffa58c;}
+html[data-lup-accent=iris], lup-accent-picker [data-tone=iris] {--lup-tone:#ceb1ff;}
+html[data-lup-accent] .place-settings :is(.place-settings-nav button.is-selected,.lup-settings-group) {
+ --settings-tone:var(--lup-tone);
+}
+html[data-lup-accent] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item.nav-settings .nav-icon {
+ background:var(--lup-tone);color:#11223f;
+}
+html[data-lup-accent] md-sidenav.navigator-sidebar .nav-settings .nav-icon i {color:#11223f;}
+.place-settings lup-accent-picker {display:block;margin:12px 0 16px;color:#f1f7ff;}
+.place-settings lup-accent-picker strong {font:500 15px/1.5 Roboto,Arial,sans-serif;}
+.place-settings lup-accent-picker small {display:block;font:400 12px/1.5 Roboto,Arial,sans-serif;color:#c5d5ef;}
+.place-settings .lup-accent-options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:8px;}
+.place-settings .lup-accent-options button {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:62px;
+ padding:7px 1px;color:#dfedff;background:#152039;border:1px solid #ffffff24;border-radius:14px;
+ font:500 11px/1.2 Roboto,sans-serif;cursor:pointer;overflow-wrap:anywhere;min-width:0;
+}
+.place-settings .lup-accent-options i {
+ display:grid;place-items:center;color:#142340;background:var(--lup-tone);width:30px;height:24px;
+ font-size:18px;border-radius:12px;
+}
+.place-settings .lup-accent-options [data-tone=auto] {--lup-tone:linear-gradient(115deg,#98d2ff 33%,#96e9db 33% 66%,#c7aeff 66%);}
+.place-settings .lup-accent-options button[aria-pressed=true] {border-color:#e1eeff;background:#2d4166;color:#fff;}
+.place-settings .lup-accent-options button:focus-visible {outline:3px solid #fff;outline-offset:1px;}
+@media (prefers-reduced-motion:no-preference) {
+ .place-settings .lup-accent-options i {transition:transform .18s ease-out;}
+ .place-settings .lup-accent-options button[aria-pressed=true] i {transform:scale(1.12);}
+}
+
+/* Private Nachrichten · gleicher Zähler in Navigation, Reiter und Gespräch */
+.lup-place .place-inbox-switch button .pm-badge,
+md-sidenav.navigator-sidebar .nav-private-messages .pm-badge,
+.lup-place .pm-inbox .pm-badge {
+ display:inline-flex;align-items:center;justify-content:center;flex:none;
+ box-sizing:border-box;position:static;width:auto;min-width:21px;height:21px;
+ padding:0 6px;border-radius:12px 12px 12px 4px;
+ color:#311626;background:#ffb1a3;font:700 12px/1 Roboto,Arial,sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+.lup-place .place-inbox-switch button.active .pm-badge {color:#f5fbff;background:#172b44;}
+md-sidenav.navigator-sidebar .nav-private-messages .pm-badge {height:24px;min-width:24px;margin-left:10px;}
+.lup-place .pm-inbox .place-social-heading {margin:0;padding:16px 0;}
+.lup-place .pm-inbox .place-thread {gap:10px;border-radius:18px;padding:10px 4px 10px 12px;}
+.lup-place .pm-inbox .place-thread.is-unread {
+ border-color:#ffb1a354;
+ background:linear-gradient(112deg,rgba(255,176,160,.12),rgba(22,40,64,.55));
+}
+.lup-place .pm-inbox .place-thread time {font-variant-numeric:tabular-nums;font-size:11px;}
+.lup-place .pm-inbox .place-thread strong {font-weight:500;font-size:15px;}
+.lup-place .pm-inbox .pm-snippet {display:flex;align-items:center;gap:6px;min-height:22px;margin-top:3px;}
+.lup-place .pm-inbox .place-thread-preview {flex:1;min-width:0;margin:0;padding:0;font-size:13px;}
+.lup-place .pm-inbox .is-unread .place-thread-preview {color:#edf4ff;font-weight:500;}
+.lup-place .pm-inbox .is-unread strong {font-weight:700;}
+.lup-place .pm-inbox .place-thread-delete {color:#adbbd1;}
+.lup-place .pm-inbox .place-thread-delete:is(:hover,:focus-visible) {color:#ffb1a3;background:#ffb1a312;}
+.lup-place .pm-inbox button:focus-visible {outline:2px solid #e8f4ff;outline-offset:2px;}
+@media (max-width:380px) {
+ .lup-place .pm-inbox .place-thread {gap:6px;padding-left:9px;padding-right:2px;}
+ .lup-place .place-inbox-switch button {gap:5px;padding-inline:3px;}
+ .lup-place .place-inbox-switch button i {display:none;}
+}
+.lup-place .place-private-chat .place-message.lup-notification-unread,
+.lup-place .place-event-list .place-event-row.lup-notification-unread {background:transparent;}
+.lup-place .place-private-chat .place-message.lup-notification-unread .place-bubble {
+ background:#342936;border-color:#ffb1a380;color:#fff4f1;
+}

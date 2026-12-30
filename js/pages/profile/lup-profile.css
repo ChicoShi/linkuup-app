@@ -364,3 +364,225 @@ div.ug-tile {
 	-webkit-text-size-adjust: none;
 	-webkit-user-select: none;
 }
+
+/* Profil und Foto teilen das Herz. Nur das Foto kennt einen dauerhaften Like-Zustand. */
+.profile-page.profile-journal .user-top-information .countitem.profile-heart-stat {
+	padding:1px 0 10px;
+	border-color:#ffc1d326;
+	background:linear-gradient(170deg,#ff729319,#ffcce604);
+}
+.profile-page.profile-journal .user-top-information .profile-heart-stat::before {display:none;}
+.profile-page .user-top-information .profile-heart-stat > button {
+	display:grid;
+	place-items:center;
+	width:100%;
+	min-height:44px;
+	border:0;
+	padding:0;
+	margin:0;
+	border-radius:13px;
+	background:none;
+	color:inherit;
+	font:inherit;
+	cursor:pointer;
+}
+.profile-page.profile-journal .user-top-information .profile-heart-stat .profile-heart-button {height:50px;z-index:2;--profile-signal:#ff92b0;}
+.profile-page .user-top-information .profile-heart-stat .profile-heart-button::before {display:none;}
+.profile-page .user-top-information .profile-heart-stat .profile-heart-button .lup-heart-face,
+.gallery-viewer .photo-actions .photo-heart {
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	gap:7px;
+	margin:3px 0 0;
+	border:0;
+	border-radius:14px;
+	background:linear-gradient(155deg,#ffeff4,#ffd7e2);
+	color:#982345;
+	box-shadow:inset 0 2px 0 #fff,0 3px 0 #d892a2,0 6px 12px #16061340;
+}
+.profile-page .user-top-information .profile-heart-stat .profile-heart-button .lup-heart-face {width:39px;height:36px;}
+.profile-page .lup-heart-face svg {display:block;flex:none;color:#f43963;filter:drop-shadow(0 2px 1px #df16454a);}
+.profile-page .user-top-information .profile-heart-stat .profile-heart-button.has-heartbeat .lup-heart-face,
+.gallery-viewer .photo-actions .photo-heart[aria-pressed="true"] {
+	background:linear-gradient(145deg,#f83269,#cf1549);
+	color:white;
+	box-shadow:inset 0 2px 0 #ff89aa,0 3px 0 #902547,0 6px 20px #db14402b;
+}
+.profile-page .has-heartbeat .lup-heart-face svg,
+.gallery-viewer .photo-heart[aria-pressed="true"] svg {color:white;}
+.profile-page .user-top-information .profile-heart-stat > button:focus-visible,
+.profile-page .profile-gallery .gallery-tile:focus-visible {outline:2px solid #a9eaff;outline-offset:-2px;}
+.profile-page .user-top-information .profile-heart-stat .profile-heart-list {align-content:center;}
+.profile-page .profile-heart-button[aria-busy="true"],.gallery-viewer [aria-disabled="true"] {cursor:progress;}
+@keyframes lup-photo-heartbeat {
+	0%,100% {transform:scale(1);}
+	20%,70% {transform:scale(1.3);}
+	45% {transform:scale(.88);}
+}
+@keyframes lup-photo-rays {
+	0% {transform:scale(.5);opacity:0;}
+	30% {opacity:1;}
+	100% {transform:scale(1.45);opacity:0;}
+}
+@media (prefers-reduced-motion:no-preference) {
+	.profile-page .has-heartbeat .lup-heart-face svg,
+	.gallery-viewer .photo-heart.has-heartbeat svg {animation:lup-photo-heartbeat .55s both;}
+	.profile-page .has-heartbeat .lup-heart-face::before,
+	.gallery-viewer .photo-heart.has-heartbeat::before {
+		content:"";
+		position:absolute;
+		width:42px;
+		height:42px;
+		pointer-events:none;
+		background:repeating-conic-gradient(#fff4d7 0 5deg,transparent 5deg 45deg);
+		mask:radial-gradient(transparent 46%,black 47% 65%,transparent 66%);
+		animation:lup-photo-rays .53s both;
+	}
+	.gallery-viewer .photo-heart.has-heartbeat::before {left:4px;}
+}
+
+/* Der native Bildstreifen bleibt im eigenen Rasterfeld. Eingaben verkleinern
+   ausschließlich den sichtbaren Bereich und schieben das Foto nicht weg. */
+.profile-gallery .photo-stage {position:relative;min-width:0;min-height:0;width:100%;height:100%;}
+.profile-gallery .gallery-loading {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 14px;}
+.profile-gallery .gallery-loading span {aspect-ratio:1;border-radius:18px;background:linear-gradient(130deg,#d9efff10,#85c8ff08);}
+.profile-gallery .photo-retry {min-height:44px;border:0;background:transparent;color:#a6e2ff;font:600 14px/1.35 Ubuntu,Roboto,sans-serif;cursor:pointer;}
+.profile-gallery .gallery-viewer.has-photo-social[open] {
+	--rail-bottom:calc(18px + env(safe-area-inset-bottom,0px));
+	display:grid;
+	grid-template-columns:minmax(0,1fr);
+	grid-template-rows:minmax(0,1fr);
+	top:var(--lup-viewport-top,0px);
+	height:var(--lup-viewport-height,100dvh);
+	background:radial-gradient(ellipse at 42% 24%,#172940 0,#0a1223 60%,#060c19);
+}
+.profile-gallery .gallery-viewer.has-comments[open] {grid-template-rows:minmax(0,1fr) clamp(244px,46%,480px);--rail-bottom:12px;}
+.profile-gallery .gallery-viewer .gallery-track:focus-visible {outline:2px solid #9edbff7d;outline-offset:-3px;}
+.profile-gallery .gallery-viewer.has-photo-social figure {
+	padding:calc(76px + env(safe-area-inset-top,0px)) 14px calc(74px + var(--rail-bottom));
+	grid-template-rows:minmax(0,1fr);
+	grid-template-columns:minmax(0,1fr);
+}
+.profile-gallery .gallery-viewer.has-photo-social figure:has(figcaption) {padding-bottom:calc(110px + var(--rail-bottom));}
+.gallery-viewer.has-photo-social .photo-stage img {min-width:0;box-shadow:0 12px 32px #0005;}
+.gallery-viewer.has-photo-social .photo-stage figcaption {
+	bottom:calc(62px + var(--rail-bottom));max-height:38px;overflow:auto;line-height:19px;color:#d7e7fa;overflow-wrap:anywhere;
+}
+.profile-gallery .gallery-viewer.has-photo-social .gallery-remove {
+	top:calc(14px + env(safe-area-inset-top,0px));right:72px;left:auto;bottom:auto;
+	width:48px;padding:0;transform:none;color:#ffafbe;
+}
+.profile-gallery .gallery-viewer.has-photo-social .gallery-remove span {display:none;}
+.gallery-viewer.has-photo-social .photo-stage :is(.is-prev,.is-next) {bottom:var(--rail-bottom);}
+.gallery-viewer .photo-actions {
+	position:absolute;
+	inset:auto 68px var(--rail-bottom);
+	display:flex;
+	height:48px;
+	gap:10px;
+	align-items:center;
+	justify-content:center;
+	pointer-events:none;
+}
+.gallery-viewer .photo-actions button {
+	position:relative;pointer-events:auto;
+	display:inline-flex;align-items:center;justify-content:center;gap:8px;
+	cursor:pointer;border:0;padding:0 12px;min-width:0;min-height:44px;
+	font:700 16px/1.1 Ubuntu,Roboto,sans-serif;font-variant-numeric:tabular-nums;
+}
+.gallery-viewer .photo-actions .photo-heart {margin:0 0 3px;}
+.gallery-viewer .photo-actions .photo-comments-toggle {
+	background:#243552;color:#e6f4ff;border-radius:15px;box-shadow:inset 0 0 0 1px #c2e0ff36;
+}
+.gallery-viewer .photo-actions .photo-comments-toggle[aria-expanded="true"] {background:#a6e2ff;color:#10273a;}
+.gallery-viewer .photo-actions .photo-retry {flex-direction:column;gap:1px;font-size:13px;}
+.gallery-viewer .photo-retry span,.gallery-viewer .photo-read-state {color:#cedff1;font-size:12px;line-height:1.2;text-align:center;}
+.gallery-viewer .photo-feedback {
+	position:absolute;bottom:calc(56px + var(--rail-bottom));left:50%;transform:translateX(-50%);
+	width:max-content;max-width:90%;padding:7px 12px;border-radius:10px;background:#491e33;color:#ffe1e7;font-size:14px;text-align:center;
+}
+.gallery-viewer .photo-discussion {
+	display:flex;flex-direction:column;min-width:0;min-height:0;
+	background:linear-gradient(145deg,#1b2b42,#101b30 84%);border-top:1px solid #accfff30;
+	border-radius:24px 24px 0 0;color:#f2f8ff;text-align:left;
+}
+.gallery-viewer .photo-discussion header {
+	display:flex;flex:none;align-items:center;justify-content:space-between;min-height:54px;
+	padding:0 10px 0 20px;border-bottom:1px solid #bddcff16;
+}
+.gallery-viewer .photo-discussion h2 {margin:0;color:inherit;font:600 17px/1.3 Ubuntu,Roboto,sans-serif;}
+.gallery-viewer .photo-discussion h2 span {margin-left:5px;color:#a8cee7;font-size:14px;font-variant-numeric:tabular-nums;}
+.gallery-viewer .photo-icon,.gallery-viewer .photo-send {
+	display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;
+	border:0;border-radius:14px;color:#d7eeff;background:transparent;cursor:pointer;
+}
+.gallery-viewer .photo-icon .material-icons {font-size:21px;}
+.gallery-viewer .photo-icon:hover {background:#acdfff13;}
+.gallery-viewer .photo-discussion-list {
+	min-height:0;flex:1 1 auto;padding:0 14px;overflow:auto;overflow-wrap:anywhere;
+	overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#97c9f155 transparent;
+}
+.gallery-viewer .photo-discussion-list:focus-visible {outline:2px solid #96c8ea77;outline-offset:-3px;}
+.gallery-viewer .photo-quiet {
+	display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:100%;
+	box-sizing:border-box;padding:12px 0;text-align:center;color:#abc1dc;font-size:14px;line-height:1.4;
+}
+.gallery-viewer .photo-quiet .material-icons {color:#a7dafa;font-size:26px;}
+.gallery-viewer .photo-quiet strong {color:#eaf6ff;font-size:15px;}
+.gallery-viewer .photo-comment {
+	display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:11px;
+	align-items:start;margin:0;padding:15px 0;border-bottom:1px solid #b5dfff16;
+}
+.gallery-viewer .photo-initial {
+	display:grid;place-items:center;width:34px;height:34px;font-size:14px;
+	border-radius:50%;color:#e6dcff;background:linear-gradient(145deg,#574883,#344569);box-shadow:inset 0 1px 1px #e4d4ff44;
+}
+.gallery-viewer .photo-initial.is-mine {background:linear-gradient(145deg,#296971,#24435c);color:#aff7e4;}
+.gallery-viewer .photo-text strong {font-size:13px;color:#aedaff;font-weight:600;}
+.gallery-viewer .photo-text p {white-space:pre-wrap;margin:4px 0 0;color:#edf6ff;font:400 15px/1.45 Ubuntu,Roboto,sans-serif;}
+.gallery-viewer .photo-remove-comment {margin-top:-6px;color:#c3d1e4;}
+.gallery-viewer .photo-confirm {
+	grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:0 10px;
+	margin:8px 0 0;padding:10px 10px 0;background:#ffffff0b;border-radius:14px;color:#ffe9ed;font-size:14px;
+}
+.gallery-viewer .photo-confirm span {flex-basis:100%;}
+.gallery-viewer .photo-confirm button {background:none;border:0;color:#b6defb;font:inherit;min-height:44px;cursor:pointer;}
+.gallery-viewer .photo-confirm .photo-yes {color:#ffabb8;font-weight:600;}
+.gallery-viewer .photo-compose {margin:0;padding:10px 14px max(9px,env(safe-area-inset-bottom));border-top:1px solid #badcff1a;}
+.gallery-viewer .photo-entry {
+	display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border:1px solid #bfe1ff3d;border-radius:18px;background:#0b1528;
+}
+.gallery-viewer .photo-entry:focus-within {border-color:#9aceff;box-shadow:0 0 0 2px #9aceff19;}
+.gallery-viewer .photo-entry textarea {
+	flex:1;min-width:0;width:0;resize:none;margin:0;padding:0;border:0;outline:none;
+	background:none;color:#f5fbff;font:400 16px/1.35 Ubuntu,Roboto,sans-serif;
+}
+.gallery-viewer .photo-entry textarea::placeholder {color:#9cb7ce;}
+.gallery-viewer .photo-send {background:#acf0df;color:#103846;}
+.gallery-viewer .photo-send:disabled {background:#243649;color:#8198ae;cursor:default;}
+.gallery-viewer .photo-status {display:block;color:#a5e8da;font-size:13px;line-height:1.4;margin-bottom:6px;}
+.gallery-viewer .photo-compose small {display:block;text-align:right;font-size:12px;line-height:1.3;color:#aac0d9;margin-top:4px;font-variant-numeric:tabular-nums;}
+.gallery-viewer .photo-compose .is-error {color:#ffadb9;}
+@media (min-width:860px) and (min-height:480px) {
+	.profile-gallery .gallery-viewer.has-comments[open] {grid-template-columns:minmax(0,1fr) clamp(320px,32vw,420px);grid-template-rows:minmax(0,1fr);--rail-bottom:24px;}
+	.gallery-viewer .photo-discussion {border-radius:0;border:0;border-left:1px solid #c8dfff22;}
+	.gallery-viewer .photo-discussion header {min-height:76px;}
+	.gallery-viewer .photo-discussion-list {padding:0 20px;}
+	.gallery-viewer .photo-compose {padding:16px 20px;}
+}
+@media (max-width:359px) {
+	.gallery-viewer .photo-actions {gap:6px;}
+	.gallery-viewer .photo-actions button {font-size:14px;padding:0 8px;gap:5px;}
+}
+@media (max-height:480px), (max-width:859px) and (max-height:580px) {
+	.profile-gallery .gallery-viewer.has-comments[open] {grid-template-rows:minmax(0,1fr) min(60%,300px);}
+	.profile-gallery .gallery-viewer.has-comments figure {padding-block:6px 62px;}
+	.profile-gallery .gallery-viewer.has-comments .gallery-count,.profile-gallery .gallery-viewer.has-comments .gallery-round.is-close {top:5px;height:40px;}
+	.gallery-viewer .photo-discussion header {min-height:44px;}
+	.gallery-viewer .photo-compose {padding-block:4px;}
+}
+@media (prefers-reduced-motion:reduce) {
+	.profile-gallery .gallery-viewer[open],.profile-gallery .gallery-viewer[open] .gallery-track,
+	.profile-page .profile-heart-stat .profile-up-pull-lever {animation:none;transition:none;}
+}

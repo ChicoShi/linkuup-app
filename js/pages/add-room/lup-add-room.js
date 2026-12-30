@@ -13,6 +13,7 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.data.mapStatus = $translate.instant('INFO_ROOM_AREA_LOADING');
 	$scope.data.mapReady = false;
 	let map, polygon, marker, viewCircle, position, mapLoader, originChosen = false;
+	let pendingOrigin = null;
 
 	function updateCost() {
 		$scope.data.room.cost = ConfigSrvc.roomCreationCost($scope.data.room.viewRadius);
@@ -23,12 +24,6 @@ angular.module('LUP').config(function($routeProvider) {
 		position = {lat: latLng.lat(), lng: latLng.lng()};
 		marker.setPosition(latLng);
 		viewCircle.setCenter(latLng);
-		/* While choosing the initial place, map clicks must not be swallowed by
-		 * the preview hexagon. It becomes editable after that first choice. */
-		if (originChosen) {
-			/* Keep the preview transparent to the second click of a double-click. */
-			$timeout(function() { polygon.setOptions({clickable: true}); }, 300, false);
-		}
 		if (movePolygon && oldPosition) {
 			const latDelta = position.lat - oldPosition.lat;
 			const lngDelta = position.lng - oldPosition.lng;
@@ -90,6 +85,28 @@ angular.module('LUP').config(function($routeProvider) {
 		}
 	}
 
+	function beginEditing() {
+		if (originChosen) { return; }
+		originChosen = true;
+		pendingOrigin = null;
+		polygon.setOptions({clickable: true});
+	}
+
+	function applyPendingOrigin() {
+		if (!pendingOrigin) { return; }
+		const point = pendingOrigin;
+		beginEditing();
+		setOrigin(point, true);
+	}
+
+	function addCorner(event) {
+		stopMapDoubleClick(event);
+		beginEditing();
+		const path = polygon.getPath();
+		path.insertAt(nearestSegment(path, event.latLng) + 1, event.latLng);
+		return false;
+	}
+
 	function loadMapScript() {
 		if ($window.google && $window.google.maps) { return Promise.resolve(); }
 		if (mapLoader) { return mapLoader; }
@@ -133,34 +150,23 @@ angular.module('LUP').config(function($routeProvider) {
 			editable: true, draggable: false, clickable: false, zIndex: 0, map: map,
 		});
 		marker.addListener('dragend', function(event) {
+			beginEditing();
 			setOrigin(event.latLng, false);
 			$scope.$applyAsync();
 		});
-		// A double-click on the origin marker belongs to the marker, not to the
-		// map underneath it. Otherwise Maps also receives it and resets the
-		// editable hexagon as though the user had double-clicked free map space.
+		// Ein Doppelklick auf den Marker fügt keine Ecke hinzu.
 		marker.addListener('dblclick', function(event) {
 			stopMapDoubleClick(event);
 			return false;
 		});
 		map.addListener('click', function(event) {
-			if (originChosen) { return; }
-			originChosen = true;
-			setOrigin(event.latLng, true);
-			$scope.$applyAsync();
+			if (originChosen || pendingOrigin) { return; }
+			// Auch der erste Doppelklick kann zuvor ein click-Ereignis auslösen.
+			pendingOrigin = event.latLng;
+			$timeout(applyPendingOrigin, 300, false);
 		});
-		map.addListener('dblclick', function(event) {
-			/* A double-click on free map space starts a clean, six-corner room area. */
-			originChosen = true;
-			setOrigin(event.latLng, false);
-			polygon.setPath(defaultPolygon(position.lat, position.lng, 150));
-			$scope.$applyAsync();
-		});
-		polygon.addListener('dblclick', function(event) {
-			stopMapDoubleClick(event);
-			polygon.getPath().insertAt(nearestSegment(polygon.getPath(), event.latLng) + 1, event.latLng);
-			return false;
-		});
+		map.addListener('dblclick', addCorner);
+		polygon.addListener('dblclick', addCorner);
 		polygon.addListener('rightclick', function(event) {
 			if (event.vertex === undefined) { return; }
 			const path = polygon.getPath();
@@ -202,13 +208,14 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.create = function() {
 		var room = $scope.data.room;
-		var currentPosition = position || PositionSrvc.CURRENT;
 		if (!room.name || !room.category) {
 			return ErrorSrvc.showError($translate.instant('ERR_ADD_ROOM_REQUIRED'), $translate.instant('TITLE_ADD_ROOM'));
 		}
 		if (!PositionSrvc.hasPosition(true)) {
 			return ErrorSrvc.showError($translate.instant('ERR_GPS_REQUIRED'), $translate.instant('TITLE_ADD_ROOM'));
 		}
+		applyPendingOrigin();
+		var currentPosition = position || PositionSrvc.CURRENT;
 		var request = new GWS_Message().cmd(0x1165).sync()
 			.writeString(room.name)
 			.write32(Number(room.category))

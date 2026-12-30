@@ -1,0 +1,476 @@
+/* LinkUUp waterfront · colour does not encode permissions, destructive actions or relationship state. */
+:root {
+ --shore-a:#92eddc; --shore-b:#99cdff; --shore-ink:#10243e;
+ --shore-line:#8fecdf; --shore-text:#f2f8ff; --shore-sub:#c1d5e9;
+ --shore-glass:linear-gradient(138deg,#284863ed,#11243be8);
+ --shore-edge:#bbe3ff36; --shore-star:#ffca73;
+ --shore-track:linear-gradient(115deg,var(--shore-a),var(--shore-b));
+ --lup-choice:var(--shore-track);
+}
+html[data-lup-accent=mint] {--shore-a:#59e8c2;--shore-b:#b1fae3;--shore-line:#6df0d2}
+html[data-lup-accent=sunset] {--shore-a:#ff9e84;--shore-b:#ffd19d;--shore-line:#ffb397}
+html[data-lup-accent=iris] {--shore-a:#c4a4ff;--shore-b:#e4d3ff;--shore-line:#d8baff}
+html[data-theme=light] {
+ --shore-text:#102d49;--shore-sub:#365674;--shore-edge:#375e813f;--shore-star:#995000;
+ --shore-glass:linear-gradient(138deg,#f9fdfff2,#e3f1ffd9);
+ --lup-bay:radial-gradient(ellipse at 93% 2%,#fff5d5 0%,transparent 42%),
+  radial-gradient(ellipse at 2% 48%,#b4d8eb,transparent 58%),
+  linear-gradient(153deg,#b2d8f6,#eaf5fa 48%,#c9dcf1);
+}
+html[data-theme=light] .lup-place :is(.place-social-scroll,.place-overview,.place-voices-scroll,.place-settings-scroll,.place-chat) {
+ background:var(--lup-bay);
+}
+html[data-theme=light] body .navigator-view > md-content.greybg {background:var(--lup-bay)}
+html[data-theme=light] body .lup-place .place-eyebrow,
+html[data-theme=light] body .lup-place .place-footnote {color:#265478}
+body .lup-top-bar.place-topbar .md-toolbar-tools::after {background:linear-gradient(90deg,transparent,var(--shore-line),var(--shore-b),transparent);opacity:.88}
+body .place-topbar .place-profile-button .lup-avatar {box-shadow:0 0 0 2px var(--shore-line),0 0 0 4px #07182b}
+body .place-topbar .place-profile-button .img,body .sidebar-user-card .img {object-fit:cover;opacity:1}
+body .place-topbar .place-icon-button {color:#f3faff}
+html[data-theme=light] body .lup-place .place-tools .place-tool {background:var(--shore-glass);border:1px solid #6c94b6;color:#12344b}
+html[data-theme=light] .location-page.lup-place .place-tools .place-tool .material-icons {color:#114668}
+.lup-horizon .sky-sun circle {fill:#ffdd65;stroke:#9b5218;stroke-width:1.55}
+.lup-horizon .sky-sun path {stroke:#8a501d;stroke-width:1.8}
+html[data-theme=light] body .settings-heading .lup-horizon svg {box-shadow:0 0 0 2px #31577c,0 6px 16px #10456d38}
+@media (prefers-reduced-motion:no-preference) {
+ html.lup-turning {--lup-turn-duration:1.04s}
+ html.lup-turning::view-transition-group(root) {animation-duration:var(--lup-turn-duration);pointer-events:none}
+ html.lup-turning::view-transition-old(root) {animation:none;mix-blend-mode:normal}
+ html.lup-turning::view-transition-new(root) {
+  mix-blend-mode:normal;animation:lup-light-fall var(--lup-turn-duration) cubic-bezier(.31,.1,.49,1) both;
+ }
+ html.lup-turning::view-transition {pointer-events:none}
+ html.lup-turning .lup-horizon:focus {view-transition-name:lup-toggle}
+ html.lup-turning::view-transition-old(lup-toggle) {display:none}
+ html.lup-turning::view-transition-new(lup-toggle) {animation:none}
+ .lup-sunset-wash {background:radial-gradient(ellipse 52% 80% at var(--lup-origin,50% 15%),#ffb45c5e,transparent 85%),linear-gradient(134deg,transparent 30%,#ffdda842,transparent 73%)}
+ .lup-sunset-wash.to-day {background:radial-gradient(ellipse 65% 70% at var(--lup-origin,50% 0%),#fff4bf8a,transparent 80%),linear-gradient(146deg,transparent 18%,#97ebff47,transparent 75%)}
+}
+@keyframes lup-light-fall {
+ from {clip-path:var(--lup-ink-start)}
+ to {clip-path:var(--lup-ink-end)}
+}
+
+/* Keep the skyline local to the settings switch. */
+.place-settings .lup-settings-list .settings-heading {position:relative;isolation:isolate;padding-bottom:38px;row-gap:7px}
+.place-settings .lup-settings-list .settings-heading::after {
+ content:"";position:absolute;pointer-events:none;inset:auto -12px -10px;height:53px;z-index:-1;
+ background:url(../images/lup-waterfront.svg) no-repeat center bottom / 100% 100%;opacity:.9;
+}
+.place-settings .settings-heading p {max-width:52ch}
+.place-settings .place-settings-scroll {
+ background:radial-gradient(ellipse at 68% 0,#223e61,transparent 65%),var(--lup-bay);
+}
+.place-settings .lup-settings-list .place-settings-nav {
+ background:var(--shore-glass);border-color:var(--shore-edge);
+ box-shadow:inset 0 1px #ffffff38,0 7px 18px #0e345120;
+}
+.place-settings .lup-settings-list .lup-accent-options {gap:6px;padding-top:10px}
+.place-settings .lup-settings-list .lup-accent-options button {
+ min-height:65px;background:var(--shore-glass);color:var(--shore-text);border-color:var(--shore-edge);font-weight:500;
+}
+.place-settings .lup-settings-list .lup-accent-options button i {
+ border-radius:50%;width:26px;height:26px;box-shadow:inset 0 1px 3px #ffffffa1,inset 0 -3px 4px #283f7038,0 2px 6px #142c4f30;
+}
+.place-settings .lup-settings-list .lup-accent-options button[aria-pressed=true] {
+ border-color:var(--shore-line);background:#102c48;color:#f8fdff;box-shadow:inset 0 0 0 1px var(--shore-line),0 3px 10px #081c3440;
+}
+.place-settings .lup-settings-list .lup-accent-options button[aria-pressed=true] i {color:#0a233d}
+.place-settings .lup-settings-list .lup-setting-card {
+ padding:14px 0;border-top-color:var(--shore-edge);
+}
+.place-settings .lup-settings-list .lup-setting-card .lup-setting-icon {background:var(--shore-track);color:#112d49;border-radius:10px}
+.place-settings .lup-settings-list .lup-setting-card .lup-setting-icon i {color:#112d49}
+html[data-theme=light] .place-settings .lup-settings-list .lup-setting-card .lup-setting-icon i {color:#112d49}
+html[data-theme=light] body .place-settings .lup-settings-list .lup-setting-input {background:transparent;border-color:#7599b4;color:#142e48}
+.place-settings .lup-settings-group-heading small::after {background:linear-gradient(90deg,var(--shore-a),var(--shore-b),transparent) center/100% 2px no-repeat}
+
+/* A single moving fill underneath the real controls, with no change to their hit areas. */
+@supports selector(:has(> button)) {
+ .profile-page.profile-journal .profile-section-nav,.lup-place .place-inbox-switch,.place-settings .place-settings-nav {
+  position:relative;isolation:isolate;--pad:4px;--slot:calc((100% - 12px)/2);--gap:4px;
+ }
+ .place-settings .place-settings-nav {--pad:5px;--gap:3px;--slot:calc((100% - 19px)/4)}
+ .location-page.lup-place md-tabs.place-tabs md-pagination-wrapper {isolation:isolate;--pad:0px;--gap:0px;--slot:calc(100%/3)}
+ /* Keep the same slider alive as Angular removes one active class before
+    adding the next. Otherwise forward moves recreate it at the destination. */
+ :is(.profile-section-nav,.place-inbox-switch,.place-settings-nav,.place-tabs md-pagination-wrapper)::before {
+  content:"";position:absolute;inset:var(--pad) auto var(--pad) var(--pad);width:var(--slot);
+  background:var(--shore-track);border-radius:13px;pointer-events:none;
+  box-shadow:inset 0 1px #ffffff9e,inset 0 -1px #1f40642b,0 2px 7px #1228491c;
+  transform:translateX(calc(var(--step,0) * (100% + var(--gap))));z-index:-1;
+ }
+ :is(.profile-section-nav,.place-inbox-switch,.place-settings-nav,.place-tabs md-pagination-wrapper):has(> :nth-child(2):is([aria-selected=true],[aria-pressed=true])) {--step:1}
+ :is(.place-settings-nav,.place-tabs md-pagination-wrapper):has(> :nth-child(3):is([aria-selected=true],[aria-pressed=true])) {--step:2}
+ .place-settings-nav:has(> :nth-child(4)[aria-pressed=true]) {--step:3}
+ /* The marker also passes underneath unselected text. Keep both text
+    states legible even halfway between tabs, including on an interrupted move. */
+ html:not([data-theme=light]) :is(.profile-section-nav,.place-inbox-switch,.place-settings-nav,.place-tabs md-pagination-wrapper) {
+  --shore-ink:#fff;
+ }
+ html:not([data-theme=light]) :is(.profile-section-nav,.place-inbox-switch,.place-settings-nav,.place-tabs md-pagination-wrapper)::before {
+  background:linear-gradient(#0b2039c9,#0b2039de),var(--shore-track);
+  box-shadow:inset 0 0 0 1px var(--shore-a),inset 0 -2px var(--shore-b),0 2px 6px #04152852;
+ }
+ html:not([data-theme=light]) .lup-place md-tabs.place-tabs md-tab-item .place-tab-count {
+  background:#10243e;color:#f0f8ff;
+ }
+ html:not([data-theme=light]) .lup-place .place-inbox-switch button.active b:not(.pm-badge) {background:var(--shore-a)}
+ html body .lup-place .place-inbox-switch button.active,
+ html body .profile-page.profile-journal .profile-section-nav button.active,
+ html body .location-page.lup-place md-tabs.place-tabs md-tab-item.md-active,
+ html body .place-settings .lup-settings-list .place-settings-nav button.is-selected {
+  background:transparent;box-shadow:none;color:var(--shore-ink);
+ }
+ @media (prefers-reduced-motion:no-preference) {
+  :is(.profile-section-nav,.place-inbox-switch,.place-settings-nav,.place-tabs md-pagination-wrapper)::before {
+   transition:transform 355ms cubic-bezier(.23,.94,.33,1.08);
+  }
+  .place-settings .lup-accent-options button:active {transform:scale(.97)}
+  .lup-place .place-inbox-panel:not(.ng-leave),.profile-body [role=tabpanel]:not(.ng-hide),
+  .location-page.lup-place .place-tabs md-tab-content.md-active > div {animation:shore-in 220ms ease-out}
+ }
+}
+@keyframes shore-in {from {transform:translateY(5px);opacity:.8}}
+@media (forced-colors:active) {
+ .place-settings .is-selected,.place-settings [aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
+}
+
+/* The portrait keeps its own contrast. Never tint the photograph itself. */
+html[data-theme=light] body .profile-page.profile-journal .user-profile-page {background:var(--lup-bay)}
+html[data-theme=light] .profile-page.profile-journal .profile-portrait {
+ background:radial-gradient(ellipse at 50% 30%,#fffcf2aa,transparent 58%);
+}
+html[data-theme=light] .profile-page.profile-journal .profile-portrait .large-avatar {
+ border:3px solid #fff;box-shadow:0 0 0 3px var(--shore-line),0 0 0 4px #37638066,0 8px 20px #25476626;
+}
+.profile-page .profile-portrait .large-avatar .img {object-fit:cover;opacity:1;filter:none}
+.profile-page .profile-portrait .profile-portrait-identity {max-width:95%}
+.profile-page .profile-portrait .profile-portrait-identity .profile-role {
+ color:var(--shore-sub);font-size:12px;letter-spacing:.025em;margin-top:3px;
+}
+.profile-page.profile-journal .profile-stats .countitem {
+ border:1px solid #9fd9ff45;border-radius:18px;background:linear-gradient(150deg,#284866ea,#112943f5);
+ box-shadow:inset 0 1px #ffffff40,0 4px 11px #0e294125;
+}
+html[data-theme=light] .profile-page.profile-journal .user-top-information .countitems.profile-stats .countitem {
+ border-color:#49789c65;background:linear-gradient(135deg,#fcffffe8,#d6e8f7);
+}
+html[data-theme=light] .profile-page.profile-journal .profile-stats .countitem :is(.item,.count) {color:#14334e;text-shadow:none}
+.profile-page.profile-journal .user-top-information .countitems.profile-stats {margin-block:14px 6px}
+.profile-page.profile-journal .profile-stats .countitem .item {font-size:11px;letter-spacing:0}
+.profile-page.profile-journal .profile-stats .stat-ups .lup-heart-face {color:#e62250}
+.profile-page.profile-journal .profile-body .profile-story-card,
+.profile-page.profile-journal #profile-about-panel > ng-include > md-content {
+ color:var(--shore-text);border:1px solid var(--shore-edge);border-radius:20px;
+ padding:17px;background:var(--shore-glass);
+}
+.profile-page.profile-journal #profile-about-panel > ng-include > md-content {margin-inline:auto;width:min(720px,calc(100% - 32px))}
+.profile-page.profile-journal #profile-about-panel > ng-include > md-content p {color:var(--shore-text);margin:0}
+.profile-page.profile-journal .profile-body .profile-information.profile-about-single .profile-story-card :is(.profile-about-kicker,.profile-about-me,.profile-about-empty p) {
+ color:var(--shore-text);text-shadow:none;
+}
+.profile-page.profile-journal .profile-body .profile-information.profile-about-single .profile-story-card .profile-about-kicker i,
+.profile-page.profile-journal .profile-body .profile-information.profile-about-single .profile-story-card .profile-about-empty button {
+ background:var(--profile-action,#143a5e);color:var(--profile-action-ink,#eefaff);border-radius:12px;
+}
+.profile-page.profile-journal .profile-body .profile-about-empty button {min-height:44px;padding-inline:12px}
+.profile-page.profile-journal .profile-disclosure button {color:var(--shore-text);font-weight:500}
+html[data-theme=light] .profile-page.profile-journal .profile-facts-panel .profile-fact {background:#f6fcffe3;border-radius:14px;padding:12px;opacity:1}
+html[data-theme=light] .profile-page.profile-journal .profile-facts-panel .profile-fact .profile-fact-copy :is(small,strong,span,p),
+html[data-theme=light] .profile-page.profile-journal .profile-facts-panel .profile-fact-group-heading small {color:#143552}
+html[data-theme=light] .profile-page .profile-facts-panel .profile-fact .profile-fact-icon .material-icons {color:#183859}
+html[data-theme=light] .profile-page .profile-facts-panel .profile-fact .profile-fact-unavailable {background:#97b5cf}
+html body .profile-page.profile-journal .profile-section-nav button.active :is(span,.material-icons),
+html body .place-settings .place-settings-nav button.is-selected :is(span,i),
+html body .lup-place .place-inbox-switch button.active :is(span,i),
+html body .location-page.lup-place md-tabs.place-tabs md-tab-item.md-active .place-tab-label :is(span,i) {
+ color:var(--shore-ink);text-shadow:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+ .profile-page.profile-journal .profile-stats .countitem:is(:active,:focus-within) .profile-stat-signal {animation:shore-signal .45s ease-out}
+ .profile-page.profile-journal .profile-stats .countitem {transition:transform 170ms ease-out}
+ .profile-page.profile-journal .profile-stats .countitem:active {transform:translateY(2px)}
+}
+@keyframes shore-signal {from{opacity:1;transform:scaleX(.4)}to{opacity:.55;transform:scaleX(1.05)}}
+
+/* Roster and messages. The departing portrait has no hit area. */
+.location-page.lup-place .guests-view .place-people-list,.lup-place.place-friends .place-friend,.lup-place .place-thread-list .place-thread {
+ border:1px solid var(--shore-edge);border-radius:21px;background:var(--shore-glass);box-shadow:inset 0 1px #ffffff2e,0 8px 26px #0a274218;
+}
+.location-page.lup-place .guests-view .place-people-list {padding:0 clamp(8px,2.7vw,15px)}
+.location-page.lup-place .guests-view .place-people-list .place-person {min-height:71px;padding:10px 0}
+.location-page.lup-place .guests-view .place-people-list .place-person-profile {gap:10px}
+html[data-theme=light] .guests-view .place-person + .place-person::before {background:linear-gradient(90deg,#617c9a50,transparent)}
+.location-page.lup-place .guests-view .place-people-count {text-shadow:none}
+html[data-theme=light] .lup-place .place-thread-list .place-thread.is-unread {background:linear-gradient(125deg,#d8fcfe,#fbf8f2);box-shadow:inset 3px 0 #156c7e}
+.lup-place .place-thread-list .place-thread .place-thread-avatar .lup-avatar,.lup-place .place-friend-profile .lup-avatar {box-shadow:0 0 0 2px var(--shore-line)}
+.lup-place .room-change {max-width:100%;pointer-events:none}
+.lup-place .room-change bdi {min-width:2ch}
+.lup-place .room-change > span:last-child {white-space:normal;flex:0 1 auto;max-width:13ch;line-height:1.13}
+.lup-place .room-change .room-flight {flex:none}
+.lup-place .room-change .room-spark {
+ position:absolute;inset:50% auto auto 50%;width:4px;height:4px;border-radius:50%;opacity:0;
+ background:var(--shore-a);box-shadow:0 -17px var(--shore-b),13px -11px #ffc199,17px 2px #fff,10px 13px var(--shore-a),-3px 16px #f7c788,-14px 9px #fff,-17px -3px var(--shore-b),-11px -13px var(--shore-a);
+}
+@media(max-width:450px) {
+ .lup-place .has-signal .room-faces > span:nth-child(n+4) {display:none}
+}
+@media(max-width:360px) {
+ .lup-place .has-signal .room-faces > span:nth-child(n+3) {display:none}
+ .location-page.lup-place .guests-view .place-people-list .place-person-profile {gap:7px}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .lup-place .room-ribbon .room-faces .room-dock {z-index:2;animation:room-dock .56s cubic-bezier(.15,.83,.3,1.1) both}
+ .lup-place .room-change.arriving .room-flight {animation:room-glide .42s ease-out both}
+ .lup-place .room-change.departing .room-flight {animation:none;box-shadow:none;background:none;overflow:visible}
+ .lup-place .room-change.departing .room-flight .lup-avatar {animation:room-pop .34s .54s ease-in both}
+ .lup-place .departing .room-flight .room-spark {animation:room-burst .43s .78s ease-out both}
+}
+@keyframes room-dock {0%{opacity:0;transform:translate(100px,-13px) scale(.56)}64%{opacity:1;transform:translate(-3px,2px) scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes room-glide {from{opacity:0;transform:translateX(26px)}}
+@keyframes room-pop {0%{transform:scale(1)}54%{transform:scale(1.14)}100%{transform:scale(.05);opacity:0}}
+@keyframes room-burst {0%{opacity:0;transform:scale(.35)}30%{opacity:1}100%{opacity:0;transform:scale(1.32)}}
+
+
+/* Scores and comments are independent counts. No distribution is inferred from a single page. */
+body .lup-place .place-overview .place-voices,
+body .lup-place.place-reviews-page :is(.place-rating-summary,.place-review) {
+ padding:18px;border:1px solid var(--shore-edge);border-radius:22px;
+ background:var(--shore-glass);color:var(--shore-text);box-shadow:0 6px 18px #08244112,inset 0 1px #ffffff38;
+}
+body .lup-place .place-overview .place-voices {margin-top:12px;cursor:pointer}
+body .lup-place .place-voices .place-voices-heading > i {color:var(--shore-text)}
+body .lup-place .place-voices .place-voices-heading strong {font-size:16px}
+body .lup-place .place-voices .place-voices-heading > span {color:var(--shore-sub)}
+body .lup-place .place-voices .place-voices-heading i:last-child {width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--shore-track);color:var(--shore-ink)}
+.lup-place .place-voices .voice-total {display:flex;align-items:baseline;gap:6px;margin:12px 0 0;color:var(--shore-sub)}
+.lup-place .place-voices .voice-total i {color:var(--shore-star);align-self:center}
+.lup-place .place-voices .voice-total b {font:500 27px/1.1 Ubuntu,Roboto,sans-serif;color:var(--shore-text)}
+.lup-place .place-voices .voice-total > span {margin-left:auto;font-size:13px}
+.lup-place .place-voices .place-quote {color:var(--shore-sub);font-size:14px;border-inline-start:3px solid var(--shore-line);padding-inline-start:11px}
+.lup-place.place-reviews-page .place-rating-summary {gap:12px;position:relative;overflow:hidden}
+.lup-place.place-reviews-page .place-rating-summary::after {content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--shore-track)}
+.lup-place.place-reviews-page .place-rating-summary .place-rating-symbol {width:44px;height:44px;background:#183650;color:#ffcb78;border-radius:15px;box-shadow:inset 0 1px #ffe4a344}
+.lup-place.place-reviews-page .place-rating-summary .place-rating-symbol i {font-size:28px}
+.lup-place.place-reviews-page .place-rating-summary :is(strong,b),.lup-place.place-reviews-page .place-review-person strong {color:var(--shore-text)}
+.lup-place.place-reviews-page .place-rating-summary :is(p,div span),.lup-place.place-reviews-page .place-voices-list-heading > span,
+.lup-place.place-reviews-page .place-review :is(time,.place-review-rating small) {font-size:12px;color:var(--shore-sub)}
+.lup-place.place-reviews-page .place-review .place-review-rating {font-size:16px;color:var(--shore-star)}
+.lup-place.place-reviews-page .place-review .place-review-body {margin-top:12px;color:var(--shore-text)}
+.lup-place.place-reviews-page .place-review .place-review-person strong {font-size:15px}
+.lup-place.place-reviews-page .place-review .place-review-delete {color:var(--shore-sub);font-size:13px}
+.lup-place.place-reviews-page .place-primary {background:var(--shore-track);color:#132b45;border-radius:19px}
+.lup-place.place-reviews-page .place-primary :is(small,strong,i) {color:#132b45}
+body .md-dialog-container > md-dialog.place-vote-dialog {
+ background:radial-gradient(ellipse at 12% 0,#63ace52e,transparent 55%),var(--shore-glass),#12253e;
+ border:1px solid var(--shore-edge);color:var(--shore-text);
+}
+html[data-theme=light] body .md-dialog-container > md-dialog.place-vote-dialog {background:radial-gradient(ellipse at 100% 0,#ffefcb,transparent 45%),linear-gradient(155deg,#d9effc,#f4fbff)}
+.place-vote-dialog .place-dialog-header h2,.place-vote-dialog .place-dialog-body,.place-vote-dialog .place-stars-score {color:var(--shore-text)}
+.place-vote-dialog .place-dialog-header p,.place-vote-dialog .place-dialog-body .place-dialog-note,
+.place-vote-dialog .place-stars-score small {color:var(--shore-sub)}
+.place-vote-dialog .place-dialog-close,.place-vote-dialog .place-dialog-actions button[type=button] {background:transparent;color:var(--shore-text);border:1px solid var(--shore-edge)}
+.place-vote-dialog .vote-value {display:flex;align-items:center;justify-content:space-between;margin:12px 0;font-weight:500}
+.place-vote-dialog .place-stars-score {margin:0;font-size:24px}
+.place-vote-dialog .place-stars {gap:5px;margin-bottom:16px}
+.place-vote-dialog .place-stars label {
+ display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:56px;gap:1px;
+ background:#7098bb16;color:var(--shore-text);border-radius:14px;font-size:12px;
+}
+.place-vote-dialog .place-stars label svg {width:25px;height:25px;stroke:var(--shore-sub);stroke-width:1.75;fill:none}
+.place-vote-dialog .place-stars label.is-lit svg {stroke:var(--shore-star);fill:#ffcc77}
+.place-vote-dialog .place-stars label.is-selected {background:#12304c;color:#fff;box-shadow:inset 0 0 0 2px var(--shore-line)}
+.place-vote-dialog .place-stars label.is-selected svg {stroke:#ffdf92;transform:scale(1.05)}
+.place-vote-dialog .place-stars label:has(:focus-visible) {outline:3px solid var(--shore-text);outline-offset:1px}
+body .place-vote-dialog .place-dialog-body textarea {
+ border:1px solid #7996b1;border-radius:16px;background:var(--shore-glass);color:var(--shore-text);font-size:16px;
+ min-height:104px;line-height:1.4;padding:12px;width:100%;box-sizing:border-box;
+}
+.place-vote-dialog .place-dialog-body textarea::placeholder {color:var(--shore-sub);opacity:1}
+.place-vote-dialog .place-dialog-actions .place-dialog-primary {background:var(--shore-track);color:var(--shore-ink);box-shadow:0 3px 8px #08244120}
+.place-vote-dialog .place-dialog-actions .place-dialog-primary:disabled {background:#54719221;color:var(--shore-sub);box-shadow:inset 0 0 0 1px var(--shore-edge)}
+@media(max-width:370px) {
+ .place-vote-dialog .place-dialog-body {padding-inline:14px}
+ .place-vote-dialog .place-dialog-actions {padding-inline:14px;gap:6px}
+ .place-vote-dialog .place-dialog-actions button {padding-inline:10px;font-size:13px}
+ .place-vote-dialog .place-dialog-header {padding-left:14px}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .place-vote-dialog .place-stars label.is-selected svg {animation:rating-picked .29s ease-out}
+}
+@keyframes rating-picked {from {transform:scale(.8) rotate(-12deg)}55% {transform:scale(1.15) rotate(4deg)}}
+
+/* Account surfaces: quiet paper, one accent per action. */
+:root {
+ --shore-focus:#9ff4eb;--shore-card:#192e47;--shore-tint:#a0d4ff14;
+ --shore-danger:#ffb1a6;--shore-brand:#a1e9fa;
+}
+html[data-theme=light] {
+ --shore-focus:#075a97;--shore-card:#fff;--shore-tint:#e7f2fa;
+ --shore-danger:#902d2b;--shore-brand:#125582;
+ --shore-paper:radial-gradient(ellipse 96% 225px at 88% 0,#e0f6fa,transparent),#f5f7fa;
+}
+html[data-theme=light] body .lup-place :is(.place-settings-scroll,.place-events,.pm-inbox),
+html[data-theme=light] body :is(.ups-view,.cuddles-page) > md-content {background:var(--shore-paper)}
+html[data-theme=light] .place-settings .lup-settings-group .lup-setting-card {
+ background:var(--shore-card);border-color:#d8e1ea;box-shadow:0 3px 12px #20376408;
+}
+body :is(.lup-place,.place-dialog,.profile-journal,.ups-view,.cuddles-page,.auth-shell) :is(button,a,[role=button],input,textarea):focus-visible {
+ outline:3px solid var(--shore-focus);outline-offset:2px;
+}
+body :is(.place-topbar,.profile-journal,.place-inbox,.lup-distance-dialog,.highfive-ledger,.place-settings) button:disabled {
+ cursor:not-allowed;
+}
+@media (prefers-reduced-motion:no-preference) {
+ :is(.event-byline,.place-event-links,.distance-choices,.profile-portrait-identity,.highfive-ledger) button {
+  transition:background-color .15s,color .15s,box-shadow .15s,transform .15s;
+ }
+ :is(.event-byline,.distance-choices,.place-event-links,.profile-portrait-identity,.highfive-ledger) button:enabled:active {transform:scale(.97)}
+}
+@media (hover:hover) {
+ :is(.place-event-links,.distance-choices,.profile-portrait-identity,.highfive-ledger) button:enabled:hover {
+  box-shadow:inset 0 0 0 1px var(--shore-brand);
+ }
+}
+.profile-journal .profile-portrait .profile-status-line {
+ display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;
+ font:500 14px/1.45 Roboto,sans-serif;overflow-wrap:anywhere;white-space:pre-line;
+ box-sizing:border-box;margin:9px auto 0;padding:9px 14px;color:var(--shore-text);
+ border:1px solid var(--shore-edge);border-radius:16px;background:var(--shore-tint);
+}
+.profile-journal .profile-portrait button.profile-status-line {min-height:44px;cursor:pointer}
+.profile-status-line > i {flex:none;font-size:16px;color:var(--shore-brand)}
+.profile-journal .profile-portrait {gap:14px;padding-block:25px 12px}
+.profile-journal .profile-about-me {white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-journal .profile-about-me + .profile-about-empty {margin-top:12px}
+html[data-theme=light] body .profile-journal .profile-portrait .profile-status-line {background:#ffffffda}
+html[data-theme=light] .ups-view .ups-content :is(h1,h2,strong,.ups-person-copy),
+html[data-theme=light] .cuddles-page :is(.highfive-hero,.highfive-rule,.highfive-ledger) :is(h1,strong) {color:var(--shore-text)}
+html[data-theme=light] .ups-view .ups-content :is(p,small,.ups-eyebrow,.ups-totals span),
+html[data-theme=light] .cuddles-page :is(.highfive-hero,.highfive-rule,.highfive-ledger) :is(p,span,small),
+html[data-theme=light] .cuddles-page .highfive-footnote {color:var(--shore-sub)}
+html[data-theme=light] .ups-view .ups-signal .ups-heart {fill:#ffdedc;stroke:#b82850}
+html[data-theme=light] .ups-view .ups-totals i {color:#b82850}
+html[data-theme=light] .ups-view .ups-person,
+html[data-theme=light] .cuddles-page :is(.highfive-hero,.highfive-rule,.highfive-entry) {
+ background:var(--shore-card);border-color:var(--shore-edge);box-shadow:0 5px 16px #28445f09;
+}
+html[data-theme=light] .cuddles-page :is(.highfive-ledger,.highfive-hero,.highfive-rule,.highfive-footnote) i,
+html[data-theme=light] .ups-view .ups-content :is(.ups-state button,.ups-person-message,.ups-person-copy i) {color:var(--shore-brand)}
+.highfive-retry,.highfive-contact {min-height:44px;min-width:44px;border:0;color:var(--shore-text);cursor:pointer}
+.highfive-contact {background:transparent;padding:0;border-radius:50%}
+.highfive-retry {background:var(--shore-track);color:var(--shore-ink);padding:0 20px;border-radius:14px}
+html[data-theme=light] .auth-shell .login-guest .guest-button.md-button {color:#15344d;background:#edf5fb;border-color:#7896ac}
+
+/* The virtual scroller measures one row for all events. */
+.lup-place .place-events .place-events-heading {padding-block:20px 14px}
+.lup-place .place-events .place-events-heading h1 {color:var(--shore-text)}
+.lup-place .place-events .place-events-heading p {color:var(--shore-sub);line-height:1.45}
+.lup-place .place-events .place-event-list .place-event-card {
+ background:var(--shore-card);border:1px solid var(--shore-edge);border-radius:19px;
+ padding:10px 12px;box-shadow:0 3px 12px #05182e0d;align-items:start;
+}
+.lup-place .place-events .place-event-list .lup-notification-unread .place-event-card {
+ box-shadow:inset 4px 0 var(--shore-brand);
+}
+.place-inbox .place-events .place-event-card .place-event-avatar {
+ position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
+}
+.place-inbox .place-events .place-event-avatar :is(lup-avatar,.lup-avatar) {width:40px;height:40px}
+.place-event-card .event-kind {
+ position:absolute;bottom:-3px;right:-3px;display:grid;place-items:center;
+ width:20px;height:20px;border-radius:50%;border:2px solid var(--shore-card);
+ font-size:13px;background:var(--shore-track);color:var(--shore-ink);
+}
+.place-inbox .place-events .event-byline {display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;margin:-7px 0 -7px}
+.place-inbox .place-events .event-byline .place-event-name {
+ padding:0;min-height:44px;min-width:44px;margin:0;overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;color:var(--shore-text);font:600 15px/1.2 Roboto,sans-serif;text-align:left;
+}
+.place-inbox .place-events .event-byline time {position:static;flex:none;color:var(--shore-sub);font:400 11px/1.3 Roboto,sans-serif}
+.place-inbox .place-events .place-event-card .place-event-copy p {
+ margin:3px 0;color:var(--shore-sub);font:400 13px/1.3 Roboto,sans-serif;overflow-wrap:anywhere;
+}
+.place-inbox .place-events .place-event-links button {
+ padding:0 10px;min-height:44px;min-width:0;border-radius:13px;color:var(--shore-brand);
+ font:500 13px/1.25 Roboto,sans-serif;background:var(--shore-tint);
+}
+.place-inbox .place-events .place-event-links button:last-child {flex-shrink:0}
+.place-inbox .place-events .friend-decisions .friend-positive {background:var(--shore-track);color:var(--shore-ink);border:0}
+.place-inbox .place-events .friend-decisions .friend-negative {background:transparent;color:var(--shore-danger);border:1px solid var(--shore-edge)}
+.place-inbox .place-events .friend-decisions .friend-action {border-radius:14px;font-weight:500;min-width:0}
+.place-inbox .place-events .friend-decisions button:disabled {opacity:.65}
+.place-inbox .pm-inbox .place-thread .place-thread-delete {
+ flex:0 0 44px;min-width:44px;min-height:44px;border-radius:14px;
+}
+.place-inbox .pm-inbox .place-thread .place-thread-delete i {font-size:19px;color:var(--shore-danger)}
+.place-inbox .pm-inbox .place-thread .place-thread-avatar {flex-basis:44px;width:44px;height:44px}
+@media(max-width:365px) {
+ .lup-place .place-events .place-event-list .place-event-card {padding-inline:9px;column-gap:8px}
+ .place-inbox .place-events .friend-decisions .friend-action {gap:5px;font-size:13px;padding:0 6px}
+ .place-inbox .place-events .place-event-card .place-event-copy p {font-size:12px}
+ .place-inbox .place-events .place-event-links button {font-size:12px;padding-inline:6px}
+}
+@media(max-height:500px) {
+ .lup-place .place-events .place-events-heading {display:none}
+}
+
+/* Meter selection stays separate from the single purchase action. */
+body .md-dialog-container > md-dialog.lup-distance-dialog {
+ background:var(--shore-card);border:1px solid var(--shore-edge);--lup-knopf:var(--shore-track);
+}
+.lup-distance-dialog :is(.place-dialog-header h2,.place-dialog-body,.place-dialog-value span,.place-dialog-close,.place-dialog-value input) {color:var(--shore-text)}
+.lup-distance-dialog .place-dialog-body .place-dialog-note {color:var(--shore-sub)}
+.lup-distance-dialog .distance-map {
+ display:grid;place-items:center;overflow:hidden;border-radius:16px;background:var(--shore-tint);color:var(--shore-brand);
+}
+.distance-map svg {width:100%;height:auto;max-height:87px}
+.distance-streets {stroke:var(--shore-edge);stroke-width:3}
+.distance-path,.distance-progress {stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.distance-path {opacity:.55;stroke-dasharray:1 6}
+.distance-progress {stroke-width:5}
+.lup-distance-dialog .place-dialog-value {margin-top:14px}
+.lup-distance-dialog .place-dialog-value span {flex:none}
+.lup-distance-dialog .place-dialog-value input {border-radius:12px;padding:0 6px;font-size:17px;width:78px;background:var(--shore-tint);box-shadow:inset 0 0 0 1px var(--shore-brand)}
+.lup-distance-dialog .place-dialog-close {background:var(--shore-tint)}
+.lup-distance-dialog #distance-hint {font-size:13px;color:var(--shore-danger)}
+.lup-distance-dialog .place-dialog-body input[type=range]::-webkit-slider-runnable-track {
+ background:linear-gradient(var(--shore-brand),var(--shore-brand)) 0 0/var(--lup-fill) 100% no-repeat,var(--shore-edge);
+}
+.lup-distance-dialog input[type=range]::-webkit-slider-thumb {box-shadow:0 0 0 2px var(--shore-brand),0 3px 8px #18315238}
+.distance-choices {display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lup-distance-dialog :is(.distance-choices button,.place-dialog-actions button[type=button]) {
+ min-height:44px;background:transparent;color:var(--shore-text);border:1px solid var(--shore-edge);border-radius:13px;cursor:pointer;
+}
+.distance-choices button {padding:0 2px;font:500 13px/1.2 Roboto,sans-serif}
+.lup-distance-dialog .distance-choices button[aria-pressed=true] {color:var(--shore-brand);background:var(--shore-tint);border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.lup-distance-dialog .place-dialog-actions .place-dialog-primary {
+ flex-direction:column;gap:2px;min-height:54px;background:var(--shore-track);color:var(--shore-ink);box-shadow:none;border-radius:14px;
+}
+.lup-distance-dialog .place-dialog-actions .place-dialog-primary:disabled {background:var(--shore-tint);color:var(--shore-sub)}
+.lup-distance-dialog .place-dialog-actions small {color:inherit;font-weight:500;font-size:12px}
+@media(max-width:390px) {
+ .lup-distance-dialog :is(.place-dialog-header,.place-dialog-body,.place-dialog-actions) {padding-inline:15px}
+ .lup-distance-dialog .place-dialog-actions button {padding:6px 9px;font-size:14px}
+ .lup-distance-dialog .place-dialog-header h2 {font-size:19px}
+}
+@media(max-height:660px) {.lup-distance-dialog .distance-map{display:none}}
+@supports (overflow:clip) {
+ .lup-place .place-shell {overflow:clip}
+}
+
+/* Minimum touch targets. Wrap eight emoji into two equal rows on small screens. */
+.navigator-view .nav-facts > button,
+body .login.auth-shell :is(.auth-legal button,.google-button,.guest-button,.login-links a) {
+ min-width:44px;min-height:44px;
+}
+body .login.auth-shell .login-links a {display:inline-flex;align-items:center}
+html[data-theme=light] body .login.auth-shell .auth-panel .guest-button.md-button {color:#143855;border:1px solid #7896ac;background:#edf5fb}
+.place-settings .lup-setting-emoji-picker button {min-width:44px}
+@media (max-width:455px) {
+ .place-settings .lup-setting-emoji-picker {display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+}
+body .place-settings .lup-settings-group .lup-setting-card {
+ padding-inline:10px;border:1px solid var(--shore-edge);border-radius:16px;margin-block:8px;
+}

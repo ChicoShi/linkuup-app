@@ -24,14 +24,14 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.data.error = null;
 	$scope.data.errors = {};
-	$scope.data.tosLine = AuthSrvc.tosLine();
 	$scope.data.loginPending = false;
 
-	$scope.init = function() {
-		console.log('LoginCtrl.init()', window.GWF_USER);
-		$scope.data.tosLine = AuthSrvc.tosLine();
-	};
-	$scope.$on('lup-inited', $scope.init);
+	function refreshTerms() {
+		// Native link semantics allow Tab and Enter on the compiled dialog links.
+		$scope.data.tosLine = AuthSrvc.tosLine().replace(/<a /g, '<a href="" ');
+	}
+	$scope.$on('lup-inited', refreshTerms);
+	$scope.$on('$translateChangeSuccess', refreshTerms);
 	$scope.$on('$viewContentLoaded', function () {
 		setTimeout(function () {
 			requestAnimationFrame(function () {
@@ -86,6 +86,7 @@ angular.module('LUP').config(function($routeProvider) {
 			return;
 		}
 		$scope.data.loginPending = true;
+		$scope.data.passwordVisible = false;
 		var submitLogin = function(pos) {
 			console.log('LoginCtrl.login() has position', pos);
 			$scope.data.error = null;
@@ -165,17 +166,11 @@ angular.module('LUP').config(function($routeProvider) {
 		console.log('LoginCtrl.init()');
 		$scope.data.email = '';
 		$scope.data.password = '';
+		$scope.data.passwordVisible = false;
 		$scope.data.nickname = '';
+		$scope.data.tos = false;
 		$scope.data.loginPending = false;
-		if ($scope.data.authenticated) {
-			console.log('LoginCtrl.init()');
-			let link_tos = sprintf('<a ng-click="gotoTOS();" class="toslink">%s</a>', $translate.instant('TOS_TOS'));
-			let link_privacy = sprintf('<a ng-click="gotoPrivacy();" class="toslink">%s</a>', $translate.instant('TOS_PRIVACY'));
-			let line = $translate.instant('TOS_LINE');
-			line = line.replace('{link_tos}', link_tos);
-			line = line.replace('{link_privacy}', link_privacy);
-			$scope.data.tosLine = line;
-		}
+		refreshTerms();
 	};
 	// The root data object is shared between routes. Always clear stale guest
 	// values when this controller is created after a logout.

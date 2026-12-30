@@ -1,5 +1,11 @@
 <section class="profile-gallery">
-  <div class="error" ng-if="data.galleryError">{{'GALLERY_LOAD_ERROR'|translate}}</div>
+  <div class="gallery-empty" ng-if="data.galleryError" role="alert">
+    <span>{{'GALLERY_LOAD_ERROR'|translate}}</span>
+    <button class="photo-retry" type="button" ng-click="showGallery(true)">{{'PLACE_RETRY'|translate}}</button>
+  </div>
+  <div class="gallery-loading" ng-if="photoSocialEnabled && data.galleryLoading && !data.galleryReady" role="progressbar" aria-label="{{'TAB_GALLERY'|translate}}">
+    <span></span><span></span><span></span>
+  </div>
   <div class="gallery-grid" ng-if="data.galleryReady">
     <div class="gallery-upload"
          ng-if="data.user.isSelf() && data.user.isMember()"
@@ -17,19 +23,93 @@
       </button>
     </div>
     <button type="button" class="gallery-tile" ng-repeat="image in data.galleryImages track by image.id()"
-      ng-click="openGalleryViewer($index)" aria-label="{{'GALLERY_OPEN_PHOTO'|translate}}">
+      ng-click="openGalleryViewer($index, $event)" aria-label="{{'GALLERY_OPEN_PHOTO'|translate}} {{$index + 1}}">
       <img alt="{{::image.description()}}" ng-src="{{::image.thumbURL()}}" loading="lazy" decoding="async" />
     </button>
   </div>
   <div class="gallery-empty" ng-if="data.galleryReady && !data.galleryLoading && !data.galleryImages.length">
     <i class="material-icons">photo_library</i><span>{{'GALLERY_EMPTY'|translate}}</span>
   </div>
-  <dialog class="gallery-viewer" id="lup-gallery-viewer" aria-label="{{'TAB_GALLERY'|translate}}" ng-if="data.galleryImages.length">
-    <div class="gallery-track" tabindex="0"><figure ng-repeat="image in data.galleryImages track by image.id()" ng-click="$event.target===$event.currentTarget && closeGalleryViewer()"><img alt="{{::image.description()}}" ng-src="{{::image.imageURL()}}" loading="lazy" decoding="async" /><figcaption ng-if="image.description()">{{::image.description()}}</figcaption></figure></div>
-    <span class="gallery-count" role="status">{{data.galleryIndex + 1}} / {{data.galleryImages.length}}</span>
+  <dialog class="gallery-viewer" ng-class="{'has-photo-social':photoSocialEnabled,'has-comments':photoSocialEnabled && commentsOpen}" id="lup-gallery-viewer" aria-label="{{'TAB_GALLERY'|translate}}" ng-if="data.galleryImages.length">
+    <div class="photo-stage">
+    <div class="gallery-track" tabindex="0" role="group" aria-label="{{'TAB_GALLERY'|translate}}">
+      <figure ng-repeat="image in data.galleryImages track by image.id()" ng-click="$event.target===$event.currentTarget && closeGalleryViewer()" aria-hidden="{{$index !== data.galleryIndex}}">
+        <img alt="{{image.description() === 'Gallery Image' ? ('TAB_GALLERY'|translate) : image.description()}}" ng-src="{{::image.imageURL()}}" loading="lazy" decoding="async" />
+        <figcaption ng-if="image.description() && image.description() !== 'Gallery Image'">{{::image.description()}}</figcaption>
+      </figure>
+    </div>
+    <span class="gallery-count" role="status" aria-label="{{ 'PHOTO_COUNT_LABEL' | translate:{number:data.galleryIndex+1,total:data.galleryImages.length} }}">{{data.galleryIndex + 1}} / {{data.galleryImages.length}}</span>
     <button type="button" class="gallery-round is-close" ng-click="closeGalleryViewer()" aria-label="{{'GALLERY_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button>
     <button type="button" class="gallery-round is-prev" ng-disabled="data.galleryIndex<1" ng-click="stepGallery(-1)" aria-label="{{'GALLERY_PREV'|translate}}"><i class="material-icons" aria-hidden="true">chevron_left</i></button>
     <button type="button" class="gallery-round is-next" ng-disabled="data.galleryIndex>data.galleryImages.length-2" ng-click="stepGallery(1)" aria-label="{{'GALLERY_NEXT'|translate}}"><i class="material-icons" aria-hidden="true">chevron_right</i></button>
-    <button type="button" class="gallery-remove" ng-if="data.user.isSelf()" ng-click="deleteShownGalleryImage()"><i class="material-icons" aria-hidden="true">delete_outline</i>{{'GALLERY_DELETE'|translate}}</button>
+    <button type="button" class="gallery-remove" ng-if="data.user.isSelf()" ng-click="deleteShownGalleryImage()" aria-label="{{'GALLERY_DELETE'|translate}}"><i class="material-icons" aria-hidden="true">delete_outline</i><span>{{'GALLERY_DELETE'|translate}}</span></button>
+    <div ng-if="photoSocialEnabled && photo" class="photo-actions" ng-attr-data-image="{{photo.id}}">
+      <span class="photo-read-state" ng-if="photo.busy === 'read'" role="status">{{'PHOTO_SOCIAL_LOADING'|translate}}</span>
+      <button class="photo-retry" type="button" ng-if="!photo.content && photo.error" ng-click="loadPhotoSocial()">
+        <span>{{photo.error|translate}}</span>{{'PLACE_RETRY'|translate}}
+      </button>
+      <button type="button" class="photo-heart lup-heart-face" ng-if="photo.content" title="{{'PHOTO_LIKES'|translate}}"
+        ng-class="{'has-heartbeat':photo.pulse}" aria-pressed="{{photo.content.liked}}" aria-disabled="{{!!photo.busy}}"
+        aria-label="{{(photo.content.liked ? 'PHOTO_UNLIKE' : 'PHOTO_LIKE')|translate}} · {{photo.content.likes}}"
+        ng-click="togglePhotoLike()">
+        <svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M16 28C13 25 2 18 2 10.8A7.8 7.8 0 0 1 16 6.5 7.8 7.8 0 0 1 30 10.8C30 18 19 25 16 28Z"/></svg>
+        <span aria-live="polite">{{photo.content.likes}}</span>
+      </button>
+      <button class="photo-comments-toggle" type="button" ng-if="photo.content" ng-click="togglePhotoComments()"
+        aria-controls="photo-discussion" aria-expanded="{{!!commentsOpen}}" aria-label="{{'PHOTO_COMMENTS'|translate}} · {{photo.content.comments.length}}">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 18C.5 14 2 3 12 3s12 14 2 16q-3 .6-5-.2L4 21Z"/><path d="M8 10h8m-8 4h5"/>
+        </svg>{{photo.content.comments.length}}
+      </button>
+    </div>
+    <span class="photo-feedback" role="alert" ng-if="photoSocialEnabled && photo.content && photo.error && (!commentsOpen || photo.error === 'PHOTO_LIKE_FAILED')">{{photo.error|translate}}</span>
+    </div>
+
+    <section ng-if="photoSocialEnabled && commentsOpen && photo" class="photo-discussion" id="photo-discussion" aria-labelledby="photo-heading">
+      <header>
+        <h2 id="photo-heading">{{'PHOTO_COMMENTS'|translate}} <span ng-if="photo.content">{{photo.content.comments.length}}</span></h2>
+        <button class="photo-icon" type="button" ng-click="togglePhotoComments()" aria-label="{{'PHOTO_COMMENTS_CLOSE'|translate}}">
+          <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+      </header>
+      <div class="photo-discussion-list" tabindex="0" role="region" aria-label="{{'PHOTO_COMMENTS'|translate}}">
+        <div class="photo-quiet" ng-if="!photo.content || !photo.content.comments.length">
+          <i class="material-icons" aria-hidden="true">chat_bubble_outline</i>
+          <strong>{{(photo.content ? 'PHOTO_COMMENTS_EMPTY' : (photo.error || 'PHOTO_SOCIAL_LOADING'))|translate}}</strong>
+          <span ng-if="photo.content">{{'PHOTO_COMMENTS_HINT'|translate}}</span>
+          <button type="button" class="photo-retry" ng-if="!photo.content && photo.error" ng-click="loadPhotoSocial()">{{'PLACE_RETRY'|translate}}</button>
+        </div>
+        <article class="photo-comment" ng-repeat="row in photo.content.comments track by row.id">
+          <span class="photo-initial" ng-class="{'is-mine':row.own}" aria-hidden="true">{{photoInitial(row.author)}}</span>
+          <div class="photo-text"><strong ng-bind="row.author" dir="auto"></strong><p ng-bind="row.text" dir="auto"></p></div>
+          <button class="photo-icon photo-remove-comment" type="button" ng-if="row.own && photo.confirm !== row.id" ng-click="confirmPhotoRemoval(row)"
+            ng-attr-data-photo-remove="{{row.id}}" aria-label="{{'PHOTO_COMMENT_REMOVE'|translate}}" ng-disabled="!!photo.busy">
+            <i class="material-icons" aria-hidden="true">delete_outline</i>
+          </button>
+          <div class="photo-confirm" ng-if="row.own && photo.confirm === row.id">
+            <span>{{'PHOTO_COMMENT_CONFIRM'|translate}}</span>
+            <button type="button" class="photo-cancel" ng-click="cancelPhotoRemoval()" ng-disabled="!!photo.busy">{{'BTN_CANCEL'|translate}}</button>
+            <button type="button" class="photo-yes" ng-click="confirmPhotoRemoval(row)" ng-disabled="!!photo.busy">{{'PHOTO_COMMENT_YES'|translate}}</button>
+          </div>
+        </article>
+      </div>
+      <form class="photo-compose" ng-if="photo.content" ng-submit="sendPhotoComment()" novalidate>
+        <span class="photo-status" role="status" ng-if="photo.busy || photo.notice || (photo.error && photo.error !== 'PHOTO_LIKE_FAILED')"
+          ng-class="{'is-error': photo.error}">{{(photo.busy ? 'PHOTO_COMMENT_BUSY' : (photo.error || photo.notice))|translate}}</span>
+        <div class="photo-entry">
+          <textarea ng-model="photo.draft" ng-trim="false" rows="2" ng-keydown="photoComposerKey($event)"
+            ng-attr-aria-invalid="{{photoLength(photo.draft) > 400}}" aria-describedby="photo-limit"
+            aria-label="{{'PHOTO_COMMENT_FIELD'|translate}}" placeholder="{{'PHOTO_COMMENT_FIELD'|translate}}"></textarea>
+          <button type="submit" class="photo-send" ng-disabled="!!photo.busy || !photo.draft.trim() || photoLength(photo.draft)>400"
+            aria-label="{{'PHOTO_COMMENT_SUBMIT'|translate}}" aria-keyshortcuts="Control+Enter Meta+Enter">
+            <svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 3 18 9-18 9 3-9zm3 9h15"/></svg>
+          </button>
+        </div>
+        <small id="photo-limit" ng-class="{'is-error':photoLength(photo.draft)>400}">
+          <span ng-if="photoLength(photo.draft)>400" role="alert">{{'PHOTO_COMMENT_LENGTH'|translate}}</span>
+          {{photoLength(photo.draft)}} / 400
+        </small>
+      </form>
+    </section>
   </dialog>
 </section>

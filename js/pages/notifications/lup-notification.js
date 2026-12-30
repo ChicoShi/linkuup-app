@@ -16,6 +16,7 @@ angular.module('LUP').config(function($routeProvider) {
 	// Hook Service into view
 	$scope.UserSrvc = UserSrvc;
 	$scope.NotificationSrvc = NotificationSrvc;
+	$scope.FriendSrvc = FriendSrvc;
 	
 	// Hook services into model.
 	LUPNotification['$q'] = $q;
@@ -116,6 +117,8 @@ angular.module('LUP').config(function($routeProvider) {
 	/////////////////////
 	$scope.acceptFriendRequest = function(notification, deny) {
   if (!notification || !notification.friend || notification.working) return;
+  if (FriendSrvc.busy && FriendSrvc.busy[notification.friend.id()]) return;
+  if (notification.friend.JSON && (!notification.friend.JSON.relation_incoming || notification.friend.isFriend())) return;
   notification.working=true;
   var action=deny ? FriendSrvc.denyFriendRequest : FriendSrvc.acceptFriendRequest;
   return action(notification.friend).then(function(){return $scope.deleteNotification(notification);})
@@ -229,6 +232,8 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.deletedChat = function(chat) {
 		console.log('NotificationCtrl.deletedChat()', chat);
+		// Deleting an unopened thread can also remove messages absent from the cache.
+		return NotificationSrvc.queryUnreadNotificationCount().then($rootScope.updateNotificationCount);
 	};
 	
 	//////////////////////////////////
@@ -292,7 +297,6 @@ angular.module('LUP').config(function($routeProvider) {
 		console.log('NotificationCtrl.$on-lup-clear-cache()');
 		$scope.data.loadingChats = null;
 		$scope.data.notifications.reset();
-		ChatSrvc.reset();
 	});
 
 	$scope.init = function() {

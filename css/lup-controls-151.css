@@ -1,0 +1,275 @@
+/* Studio · Einstellungen und Lesefenster. Material hängt die Listen direkt an body. */
+:is(.place-settings-scroll, .place-settings-select, .gallery-viewer, .place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header), .studio-menu)) {
+  --ctl-base: var(--lup-night, #0d1d35);
+  --ctl-glass: #193450;
+  --ctl-text: #f2f8ff;
+  --ctl-sub: var(--lup-copy, #bfd2e7);
+  --ctl-ice: var(--lup-ice, #a7d6ff);
+  --ctl-ok: var(--lup-tide, #90ecd9);
+  --ctl-alert: #ffad98;
+  --ctl-edge: #a7d6ff35;
+  --ctl-panel: linear-gradient(155deg, var(--ctl-glass), var(--ctl-base) 76%);
+  --ctl-selected: var(--lup-choice, linear-gradient(115deg, #90ecd9, #a7d6ff));
+  --ctl-thread:
+    radial-gradient(circle at 23% 50%, var(--ctl-ice) 2px, transparent 2.8px),
+    radial-gradient(circle at 73% 50%, var(--ctl-ok) 2px, transparent 2.8px),
+    linear-gradient(90deg, transparent, var(--ctl-ice), var(--ctl-ok), transparent) center / 100% 1px no-repeat;
+}
+html[data-theme="light"] :is(.place-settings-scroll, .place-settings-select, .gallery-viewer, .place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header), .studio-menu)) {
+  --ctl-base: #f0f7ff;
+  --ctl-glass: #fff;
+  --ctl-text: #102b46;
+  --ctl-sub: #405b74;
+  --ctl-ice: #135c89;
+  --ctl-ok: #006659;
+  --ctl-alert: #a53320;
+  --ctl-edge: #26537342;
+}
+
+/* Eine durchgehende Fläche mit Trennlinien und einer Akzentspur. */
+.place-settings .place-settings-scroll {
+  background: radial-gradient(80% 34% at 90% 0, var(--ctl-glass), transparent), var(--ctl-base);
+}
+.place-settings .lup-settings-list {
+  --place-ink: var(--ctl-text);
+  --place-muted: var(--ctl-sub);
+  --place-accent: var(--ctl-ice);
+  --settings-blue: var(--lup-ice, #a7d6ff);
+  --settings-mint: var(--lup-tide, #90ecd9);
+  --settings-lilac: #aad7fa;
+  --settings-peach: #99dfdc;
+  --place-line: var(--ctl-edge);
+}
+html[data-theme="light"] .place-settings .settings-heading .place-eyebrow,
+.place-settings .lup-settings-list .place-settings-legal button {color: var(--ctl-ice);}
+.place-settings .lup-settings-list :is(.settings-heading p, .lup-settings-group-heading p, lup-accent-picker small, .lup-settings-profile-visibility small) {
+  color: var(--ctl-sub);
+  font-size: 13px;
+}
+.place-settings .place-settings-nav {
+  border-color: var(--ctl-edge);
+  background: var(--ctl-panel);
+  margin: 15px 0;
+}
+.place-settings .place-settings-nav button {color: var(--ctl-sub);}
+.place-settings .place-settings-nav button.is-selected {
+  background: linear-gradient(115deg, var(--settings-tone) 20%, var(--lup-ice, #a7d6ff));
+  color: #0d1d35;
+}
+.place-settings .lup-settings-group-heading small::after {
+  height: 9px;
+  opacity: .8;
+  background: var(--ctl-thread);
+}
+.place-settings lup-accent-picker {margin-bottom: 12px; color: var(--ctl-text);}
+.place-settings .lup-accent-options button {
+  min-height: 54px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--ctl-sub);
+}
+.place-settings .lup-accent-options button[aria-pressed=true] {
+  background: var(--ctl-glass);
+  color: var(--ctl-text);
+  border-color: var(--ctl-ice);
+}
+.place-settings .lup-settings-list .lup-setting-card {
+  margin: 0;
+  padding: 11px 1px;
+  border: 0;
+  border-top: 1px solid var(--ctl-edge);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.place-settings .lup-setting-card-heading {margin-bottom: 5px;}
+.place-settings .lup-setting-card .lup-setting-icon {background: none; width: 24px; flex-basis: 24px;}
+.place-settings .lup-setting-card .lup-setting-icon i {font-size: 21px;}
+.place-settings .lup-setting-input :is(input,textarea),
+.place-settings .lup-setting-value :is(md-select, .lup-setting-choice) {
+  color: var(--ctl-text);
+  background: color-mix(in srgb, var(--ctl-glass) 70%, var(--ctl-base));
+  border-color: var(--ctl-edge);
+  border-radius: 14px;
+}
+.place-settings .lup-setting-card-heading .lup-visibility-trigger {
+  background: transparent;
+  color: var(--ctl-ice);
+  border: none;
+  padding-inline: 5px;
+  font-size: 13px;
+}
+.place-settings .lup-setting-card-heading .lup-visibility-trigger:hover {background: var(--ctl-glass);}
+.place-settings .lup-setting-value md-switch.md-checked .md-bar {background: #257368;}
+.place-settings .lup-setting-value md-switch.md-checked .md-thumb {background: var(--lup-tide, #90ecd9);}
+.place-settings .lup-settings-profile-visibility {background: var(--ctl-panel); border-color: var(--ctl-edge);}
+.place-settings .lup-settings-profile-visibility .lup-visibility-trigger {color: var(--ctl-ice);}
+.place-settings .lup-settings-profile-visibility strong {color: var(--ctl-text);}
+.place-settings .lup-settings-list .place-setting-save.has-error {color: var(--ctl-alert);}
+.place-settings .lup-settings-list .lup-setting-card.has-error {border-color: var(--ctl-alert);}
+.place-settings .lup-settings-list .place-settings-legal button {font-size: 14px; min-width: 44px;}
+.place-settings .place-settings-legal > span {font-size: 12px;}
+@media (min-width: 600px) {
+  .place-settings .lup-accent-options button {flex-direction: row; gap: 12px; font-size: 14px;}
+  .place-settings .lup-setting-card:not(:has(.lup-setting-emoji-picker, textarea, .lup-field-limit)):not(.lup-setting-card--switch, .lup-setting-card--color) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 0 16px;
+    align-items: center;
+  }
+}
+html[data-theme="light"] .place-settings .lup-settings-list :is(.lup-setting-icon, .lup-visibility-trigger i, .lup-setting-choice i, .place-settings-nav button:not(.is-selected) i, .lup-field-limit) {
+  color: var(--ctl-ice);
+}
+html[data-theme="light"] .place-settings .lup-setting-input input {color-scheme: light;}
+
+/* Lichtlinie auf dem Fenster, unabhängig vom scrollbaren Inhalt. */
+.place-settings .lup-choice-dialog,
+body .md-dialog-container > md-dialog.place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header)),
+.md-select-menu-container.place-settings-select md-select-menu,
+.gallery-viewer .photo-discussion {
+  background: var(--ctl-panel);
+  color: var(--ctl-text);
+  border-color: var(--ctl-edge);
+  box-shadow: inset 0 0 0 1px var(--ctl-edge), 0 22px 56px #02081c66;
+}
+.place-settings .lup-choice-dialog::before,
+.md-dialog-container > .place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header))::before,
+.gallery-viewer .photo-discussion header::before,
+.place-settings-select md-select-menu::before {
+  content: "";
+  position: absolute;
+  inset: 3px 21% auto;
+  height: 7px;
+  pointer-events: none;
+  z-index: 1;
+  background: var(--ctl-thread);
+}
+.place-settings .lup-choice-sheet header span, .place-settings .lup-choice-sheet p i {color: var(--ctl-ice);}
+.place-settings .lup-choice-sheet p {color: var(--ctl-sub);}
+.place-settings .lup-choice-list button {background: transparent; color: var(--ctl-text);}
+.place-settings .lup-choice-list button i:first-child {color: var(--ctl-ice); background: transparent;}
+.place-settings .lup-choice-list button:disabled {background: transparent; color: var(--ctl-sub);}
+.place-settings .lup-choice-list button[aria-pressed=true],
+.md-select-menu-container.place-settings-select md-select-menu md-content md-option[selected] {
+  color: #0d1d35;
+  background: var(--ctl-selected);
+  font-weight: 600;
+}
+.md-select-menu-container.place-settings-select md-select-menu md-content md-option {color: var(--ctl-text);}
+.md-select-menu-container.place-settings-select md-option[selected]::after {color: inherit;}
+.place-settings-select md-select-menu {position: relative;}
+.place-settings-select md-select-menu md-content {padding-top: 13px;}
+.md-select-menu-container.place-settings-select md-select-menu md-content md-option:not([selected]):is(:focus,:hover),
+.place-settings .lup-choice-list button[aria-pressed=false]:enabled:hover {background: var(--ctl-edge);}
+.place-settings .lup-choice-close,
+.place-dialog:is(.control-sheet, .place-legal-dialog) .place-dialog-close {
+  border-radius: 50%;
+  color: var(--ctl-text);
+  background: var(--ctl-edge);
+}
+
+/* Gleiche Lesefläche für Hilfe, Profil, Chat und Rechtliches. */
+.place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header)) {
+  --lup-knopf: var(--ctl-selected);
+  --lup-knopf-tinte: #0d1d35;
+  --lup-rot: var(--ctl-alert);
+}
+.place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header)) :is(.place-dialog-header h2, .place-dialog-body h2, .place-dialog-body h3, .place-dialog-body strong, .md-title, .place-dialog-rating) {
+  color: var(--ctl-text);
+}
+.place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header)) :is(.place-dialog-body, .md-dialog-content-body, .place-dialog-note) {
+  color: var(--ctl-sub);
+}
+.place-dialog.place-legal-dialog .place-legal-document {
+  font: 400 15px/1.65 Roboto, Arial, sans-serif;
+  padding-inline: clamp(18px, 5vw, 36px);
+}
+.place-dialog.place-legal-dialog .place-dialog-header {
+  align-items: center;
+  padding: 14px 14px 10px clamp(18px, 5vw, 36px);
+  border-bottom: 1px solid var(--ctl-edge);
+}
+.place-dialog.place-legal-dialog .place-legal-document :is(h2,a) {color: var(--ctl-ice);}
+.place-dialog.place-legal-dialog .place-legal-document :is(td,th) {border-color: var(--ctl-edge);}
+.place-dialog.control-sheet .place-dialog-list button {
+  background: var(--ctl-edge);
+  color: var(--ctl-text);
+  border-radius: 17px;
+}
+.place-dialog.control-sheet .place-dialog-list :is(i,small) {color: var(--ctl-sub);}
+.place-dialog.control-sheet .place-dialog-list .is-main,
+.place-dialog.control-sheet .place-dialog-mark {
+  background: var(--ctl-selected);
+  color: #0d1d35;
+}
+.place-dialog.control-sheet .place-dialog-list .is-main :is(i,small) {color: inherit;}
+.place-dialog.control-sheet .place-qr-code {box-shadow: 0 0 0 5px var(--ctl-glass), 0 0 0 6px var(--ctl-ok);}
+.place-dialog.control-sheet .place-dialog-actions button:not(.place-dialog-primary) {
+  border-radius: 17px;
+  color: var(--ctl-text);
+  background: var(--ctl-edge);
+}
+.place-dialog.control-sheet .place-dialog-actions button.place-dialog-danger {
+  color: var(--ctl-alert);
+  background: color-mix(in srgb, var(--ctl-alert) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ctl-alert) 32%, transparent);
+}
+.place-dialog:is(.control-sheet, .is-message:has(> .place-dialog-header)) .place-dialog-actions button.place-dialog-primary {border-radius: 17px;}
+.gallery-viewer .photo-discussion header {position: relative; border-color: var(--ctl-edge);}
+.gallery-viewer .photo-discussion :is(.photo-quiet, .photo-compose small, .photo-icon) {color: var(--ctl-sub);}
+.gallery-viewer .photo-discussion :is(.photo-text strong, h2 span, .photo-quiet i) {color: var(--ctl-ice);}
+.gallery-viewer .photo-discussion :is(.photo-text p, .photo-quiet strong, .photo-entry textarea) {color: var(--ctl-text);}
+.gallery-viewer .photo-discussion .photo-entry {background: var(--ctl-glass); border-color: var(--ctl-edge);}
+.gallery-viewer .photo-discussion .photo-entry textarea::placeholder {color: var(--ctl-sub);}
+.gallery-viewer .photo-discussion .photo-send:enabled,
+.gallery-viewer .photo-actions .photo-comments-toggle[aria-expanded=true] {background: var(--ctl-selected); color: #0d1d35;}
+.gallery-viewer .photo-discussion .photo-status {color: var(--ctl-ok);}
+.gallery-viewer .photo-discussion .photo-confirm {
+  color: var(--ctl-text);
+  background: var(--ctl-glass);
+  box-shadow: inset 0 0 0 1px var(--ctl-edge);
+}
+.gallery-viewer .photo-discussion .photo-confirm button {color: var(--ctl-ice);}
+.gallery-viewer .photo-discussion :is(.photo-confirm .photo-yes, .photo-status.is-error) {color: var(--ctl-alert);}
+.gallery-viewer .photo-stage :is(.gallery-round, .gallery-count, .photo-comments-toggle) {
+  background: #193450ed;
+  color: #e4f3ff;
+  box-shadow: inset 0 0 0 1px #a7d6ff40;
+}
+.gallery-viewer .photo-stage .gallery-remove {background: #0d1d35; color: #ffad98;}
+
+/* Tastatur und kurze Orientierung. Bestehende Material-Sperre gegen Doppeltippen bleibt erhalten. */
+.place-settings .place-shell .lup-settings-list :is(button,input,textarea,md-select,md-switch):focus-visible,
+.place-dialog:is(.control-sheet,.place-legal-dialog,.is-message:has(> .place-dialog-header),.studio-menu) :is(button,a,md-dialog-content):focus-visible,
+.gallery-viewer .photo-discussion :is(button,textarea,.photo-discussion-list):focus-visible,
+.md-select-menu-container.place-settings-select md-select-menu md-content md-option:focus-visible {
+  outline: 2px solid var(--ctl-ice);
+  outline-offset: 2px;
+}
+.place-dialog.place-legal-dialog md-dialog-content:focus-visible,
+.gallery-viewer .photo-discussion .photo-discussion-list:focus-visible,
+.md-select-menu-container.place-settings-select md-select-menu md-content md-option:focus-visible {outline-offset: -3px;}
+.md-select-menu-container.place-settings-select md-select-menu md-content md-option[selected]:focus-visible {outline-color: #0d1d35;}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ctl-enter {
+    from {opacity: 0; transform: translateY(6px);}
+    to {opacity: 1; transform: none;}
+  }
+  .place-settings .lup-choice-dialog[open],
+  .gallery-viewer .photo-discussion,
+  .md-dialog-container > md-dialog:is(.control-sheet,.place-legal-dialog,.is-message:has(> .place-dialog-header),.studio-menu).md-transition-in:not(.md-transition-in-remove) {
+    animation: ctl-enter var(--lup-turn, 180ms) var(--lup-ease, ease-out) both;
+  }
+  .place-settings .lup-settings-group:not(.ng-hide) .lup-settings-group-heading small::after {animation: ctl-enter var(--lup-turn, 180ms) var(--lup-ease, ease-out);}
+  .place-settings .lup-settings-list button i {transition: transform var(--lup-turn, 180ms) var(--lup-ease, ease-out);}
+  .place-settings .lup-settings-list button:enabled:active i {transform: scale(.9);}
+}
+@media (prefers-reduced-motion: reduce) {
+  .place-settings .lup-settings-list md-switch :is(.md-thumb-container, .md-bar, .md-thumb),
+  .md-select-menu-container.place-settings-select, .place-settings-select md-select-menu,
+  .place-settings-select md-select-menu md-content, .place-settings-select md-option {
+    transition: none;
+    animation: none;
+  }
+}

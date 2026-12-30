@@ -9,7 +9,7 @@ angular.module('LUP').config(function($routeProvider) {
 	});
 }).controller('ProfileCtrl', function($scope, $routeParams, $translate, $q, $timeout, $location,
 	UserSrvc, LikeSrvc, FriendSrvc, GallerySrvc, CourseSrvc, CountrySrvc, TimezoneSrvc,
-	ConfigSrvc, ProfileSrvc, SettingsSrvc, WebsocketSrvc, ErrorSrvc, DialogSrvc, HelpSrvc, RenderSrvc) {
+	ConfigSrvc, ProfileSrvc, SettingsSrvc, WebsocketSrvc, ErrorSrvc, DialogSrvc, HelpSrvc, RenderSrvc, $injector) {
 	
 	$scope.data.title = 'TITLE_PROFILE';
 	
@@ -18,10 +18,8 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.CountrySrvc = CountrySrvc;
 	$scope.RenderSrvc = RenderSrvc;
 
-	// The legacy UniteGallery renderer is optional and has historically been
-	// fragile with changed image data. Open profiles on the stable About tab;
-	// load the gallery only after the user explicitly selects it.
-	$scope.data.selectedTab = 0;
+	// Ein Direktlink lädt die Galerie erst nach dem zugehörigen Profil.
+	$scope.data.selectedTab = $routeParams.tab === 'gallery' ? 1 : 0;
 	$scope.selectProfileTab = function(tab) { $scope.data.selectedTab=tab; return tab===1 ? $scope.showGallery() : $scope.loadInformation(); };
 	
 	$scope.galleryAPI = null; // gallery handle for unitegallery
@@ -35,6 +33,7 @@ angular.module('LUP').config(function($routeProvider) {
 	
 	$scope.data.profile = new GDO_Profile();
 	$scope.data.profileGroups = [];
+	$scope.data.profileStatus = '';
 	// The personal text remains the profile's first impression. Voluntary
 	// details live one deliberate interaction deeper, so a profile never reads
 	// like an account form on first open.
@@ -43,6 +42,13 @@ angular.module('LUP').config(function($routeProvider) {
 	// tabs prevents an empty-grid flash and needless websocket round trips.
 	$scope.data.galleryLoadedFor = null;
 	$scope.data.galleryImages = [];
+	$scope.data.galleryReady = false;
+	$scope.data.galleryLoading = false;
+	$scope.data.galleryReloadAfterLoad = false;
+	$scope.data.galleryError = null;
+	$scope.data.gallery = null;
+	$scope.data.galleryRequest = null;
+	$scope.data.user = null;
 	$scope.init = function() {
 		console.log('ProfileCtrl.init()', $routeParams.id);
 		if ($scope.data.authenticated) {
@@ -57,6 +63,7 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 	
 	$scope.loadedUser = function(user) {
+		if ($scope.$$destroyed || String(user.id()) !== String($routeParams.id)) { return; }
 		console.log('ProfileCtrl.loadedUser()', user);
 		if ($scope.data.galleryLoadedFor !== user.id()) {
 			$scope.data.galleryLoadedFor = null;
@@ -65,12 +72,15 @@ angular.module('LUP').config(function($routeProvider) {
 		}
 		$scope.data.user = user;
 		$scope.data.profileGroups = [];
+		$scope.data.profileStatus = '';
 		// The legacy help-read websocket command can reject on newer backends and
 		// surface an unhelpful "undefined" dialog. Profile loading must not depend
 		// on this optional onboarding hint.
-		if ($scope.data.selectedTab === 0) {
-			$scope.loadInformation();
+		if ($scope.data.selectedTab === 1 && (user.isMember() || user.isSelf())) {
+			return $scope.showGallery();
 		}
+		$scope.data.selectedTab = 0;
+		return $scope.loadInformation();
 	};
 
 	$scope.showHelp = function() {
@@ -87,19 +97,24 @@ angular.module('LUP').config(function($routeProvider) {
 		$scope.gotoQuery(user);
 	};
 
-	$scope.openProfileSettings = function(event) {
+	$scope.openProfileSettings = function(event, field) {
 		if (event) {
 			event.preventDefault();
 			event.stopPropagation();
 		}
 		// Use the local route directly. The generic delayed navigation can be
 		// swallowed by the surrounding legacy list item on this profile view.
+		SettingsSrvc.focusField = field === 'lup_status' ? field : 'about_me';
 		$location.path('/settings');
 	};
 
-	// An Up is intentionally a deliberate pull on the yellow profile marker,
-	// not another crowded action button. The server stays authoritative for the
-	// number; this state only locks the gesture until its request has settled.
+	// LikeSrvc behandelt auch Fehler intern. Nur ein tatsächlich gestiegener
+	// Profilzähler darf den Doppelpuls auslösen, nie die bloße Promise-Auflösung.
+	$scope.data.profileUpWorking = false;
+	$scope.tapProfileHeart = function() {
+		var user = $scope.data.user;
+		if (user) { return user.isSelf() ? $scope.profileOpenUps() : $scope.profilePullUp(); }
+	};
 	$scope.profilePullUp = function() {
 		var user = $scope.data.user;
 		if (!user || $scope.data.profileUpWorking) {
@@ -116,10 +131,19 @@ angular.module('LUP').config(function($routeProvider) {
 			return;
 		}
 		$scope.data.profileUpWorking = true;
-		LikeSrvc.likeUser(user).finally(function() {
+		var before = Number(user.likes());
+		var stop = $scope.$watch(function() { return Number(user.likes()); }, function(total) {
+			if (total <= before || !Number.isFinite(total) || $scope.data.user !== user) { return; }
+			stop();
+			$scope.profileHeartPulse = true;
+			$timeout(function() { $scope.profileHeartPulse = false; }, 620);
+		});
+		return LikeSrvc.likeUser(user).finally(function() {
+			// Das Profil wird vom Dienst erst nach der Up-Antwort nachgeladen.
+			$timeout(stop, 3000, false);
 			$timeout(function() {
-				$scope.data.profileUpWorking = false;
-			}, 440);
+				if (!$scope.$$destroyed) { $scope.data.profileUpWorking = false; }
+			}, 640);
 		})['catch']($scope.catchUnknown);
 	};
 	$scope.profilePullLocations = function() { return $scope.gotoUserCourse($scope.data.user); };
@@ -168,8 +192,8 @@ angular.module('LUP').config(function($routeProvider) {
 			canManage: available && !user.isSelf(),
 			isSelf: user.isSelf(),
 			isFriend: user.isFriend(),
-			outgoing: !!user.JSON.relation_pending,
-			incoming: !!user.JSON.relation_incoming,
+			outgoing: !user.isFriend() && !user.JSON.relation_incoming && !!user.JSON.relation_pending,
+			incoming: !user.isFriend() && !!user.JSON.relation_incoming,
 			// The dialog renders this state instead of making the visitor discover
 			// a private list through a failing navigation attempt.
 			friendsListState: 'checking',
@@ -180,6 +204,13 @@ angular.module('LUP').config(function($routeProvider) {
 			data.friendsListState = 'private';
 		});
 		return DialogSrvc.menu('js/pages/profile/lup-profile-friends-dialog.html', data).then(function(action) {
+			if (action !== 'view') {
+				if (FriendSrvc.busy && FriendSrvc.busy[user.id()]) return;
+				if (action === 'remove' && !user.isFriend()) return;
+				if (action !== 'remove' && user.isFriend()) return;
+				if ((action === 'accept' || action === 'deny') && !user.JSON.relation_incoming) return;
+				if (action === 'cancel' && (user.JSON.relation_incoming || !user.JSON.relation_pending)) return;
+			}
 			switch (action) {
 			case 'view': return $scope.gotoUserFriends(user, true);
 			case 'request':
@@ -268,10 +299,22 @@ angular.module('LUP').config(function($routeProvider) {
 	/////////////////////////
 	// --- Information --- //
 	/////////////////////////
+	var informationRequest = 0;
 	$scope.loadInformation = function() {
 		console.log('ProfileCtrl.loadInformation()');
-		return ProfileSrvc.withProfile($scope.data.user).then(
-				$scope.loadedInformation, ErrorSrvc.websocketError)['catch']($scope.catchUnknown);
+		var owner = $scope.data.user;
+		if (!owner || $scope.$$destroyed) { return; }
+		// Adjacent routes share data. A late reply must never populate the
+		// next portrait, even when the same profile was reopened.
+		var request = ++informationRequest;
+		function current() {
+			return !$scope.$$destroyed && request === informationRequest && $scope.data.user === owner;
+		}
+		return ProfileSrvc.withProfile(owner).then(function(profile) {
+			if (current()) { $scope.loadedInformation(profile); }
+		}, function(error) {
+			if (current()) { return ErrorSrvc.websocketError(error); }
+		})['catch']($scope.catchUnknown);
 	};
 	// The settings endpoint and the profile websocket are separate requests.
 	// During a backend rollout the websocket can still return an older field
@@ -279,8 +322,8 @@ angular.module('LUP').config(function($routeProvider) {
 	// Use that value only for the signed-in owner's own card; visitors continue
 	// to see exactly the server-filtered profile response.
 	$scope.ownSettingSnapshot = function(key, setting) {
-		var candidate = setting;
-		if (!candidate || candidate.name !== key) {
+		var candidate = setting && setting.name === key ? setting : null;
+		if (!candidate) {
 			var cache = SettingsSrvc.CACHE;
 			if (!cache) { return {present: false}; }
 			for (var moduleName in cache) {
@@ -350,7 +393,8 @@ angular.module('LUP').config(function($routeProvider) {
 		// rendered anonymous/empty cards and never revisited them.
 		if (!SettingsSrvc.CACHE) {
 			SettingsSrvc.withConfig().then(function() {
-				$scope.syncOwnProfileAbout($scope.data.profile);
+				if ($scope.$$destroyed || $scope.data.profile !== profile) { return; }
+				$scope.syncOwnProfileAbout(profile);
 				$scope.rebuildProfileGroups();
 			}, angular.noop)['catch']($scope.catchUnknown);
 		}
@@ -358,6 +402,20 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.rebuildProfileGroups = function() {
 		$scope.data.profileGroups = $scope.buildProfileGroups($scope.data.profile);
+		$scope.data.profileStatus = $scope.visibleProfileStatus($scope.data.profile);
+	};
+
+	// Visitors only get server-filtered profile text, never cached account values.
+	$scope.visibleProfileStatus = function(profile) {
+		var user = $scope.data.user;
+		if (!user || !profile || (profile.ERRORS || {}).lup_status) return '';
+		var own = user.isSelf();
+		var acl = (profile.ACL || {}).lup_status;
+		if (!own && (!profile.canGloballySee() || acl === 'acl_noone' || acl === 'acl_hidden')) return '';
+		var saved = own && $scope.ownSettingSnapshot('lup_status');
+		var value = saved && saved.present ? saved.value :
+			((profile.EMPTY || {}).lup_status ? '' : (profile.JSON || {}).lup_status);
+		return typeof value === 'string' ? value.trim() : '';
 	};
 
 	$scope.toggleProfileDetails = function() {
@@ -486,11 +544,13 @@ angular.module('LUP').config(function($routeProvider) {
 				// Older profile frames omit some optional facts; ProfileSrvc fills
 				// their enums with 0. That placeholder must not mask the owner's
 				// saved setting. Visitors never use this private settings fallback.
-				if (isOwnProfile && missingFactValue(value) && setting.options) {
+				if (key === 'lup_status') {
+					value = $scope.visibleProfileStatus(profile);
+				} else if (isOwnProfile && missingFactValue(value) && setting.options) {
 					value = setting.options.var !== undefined && setting.options.var !== null ? setting.options.var : setting.options.selected;
 					if (value && typeof value === 'object') { value = typeof value.id === 'function' ? value.id() : (value.id !== undefined ? value.id : (value.value !== undefined ? value.value : value.key)); }
 				}
-				if (isOwnProfile && missingFactValue(value) && setting.value !== undefined && setting.value !== null) {
+				if (key !== 'lup_status' && isOwnProfile && missingFactValue(value) && setting.value !== undefined && setting.value !== null) {
 					value = setting.value;
 					if (value && typeof value === 'object') { value = typeof value.id === 'function' ? value.id() : (value.id !== undefined ? value.id : (value.value !== undefined ? value.value : value.key)); }
 				}
@@ -733,6 +793,9 @@ angular.module('LUP').config(function($routeProvider) {
 	
 	$scope.showGallery = function(forceReload) {
 		console.log('GalleryCtrl.showGallery()');
+		var owner = $scope.data.user;
+		if (!owner || $scope.$$destroyed) { return; }
+		function current() { return !$scope.$$destroyed && $scope.data.user === owner; }
 		if ($scope.data.galleryLoading) {
 			// An upload can finish while the initial gallery request is still in
 			// flight. Remember the refresh instead of returning stale image data.
@@ -749,9 +812,11 @@ angular.module('LUP').config(function($routeProvider) {
 		$scope.data.galleryError = undefined;
 		// Keep the last rendered image grid visible until the replacement data is
 		// ready. Clearing it here made tab changes visibly stutter on phones.
-		$scope.data.galleryRequest = GallerySrvc.withGalleryForUser($scope.data.user).
-			then($scope.withGallery, $scope.galleryError).
+		$scope.data.galleryRequest = GallerySrvc.withGalleryForUser(owner).
+			then(function(gallery) { if (current()) { $scope.withGallery(gallery); } },
+				function(error) { if (current()) { $scope.galleryError(error); } }).
 			finally(function() {
+				if (!current()) { return; }
 				$scope.data.galleryLoading = false;
 				$scope.data.galleryRequest = null;
 				if ($scope.data.galleryReloadAfterLoad) {
@@ -759,7 +824,7 @@ angular.module('LUP').config(function($routeProvider) {
 					// Run this in the next digest turn so the finished request cannot
 					// be mistaken for the reload request.
 					$timeout(function() {
-						$scope.showGallery(true);
+						if (current()) { $scope.showGallery(true); }
 					}, 0, false);
 				}
 			});
@@ -768,7 +833,7 @@ angular.module('LUP').config(function($routeProvider) {
 	
 	$scope.galleryError = function(response) {
 		console.log('GalleryCtrl.galleryError()', response);
-		$scope.data.galleryError = response;
+		$scope.data.galleryError = response || true;
 	};
 
 	$scope.withGallery = function(gallery) {
@@ -826,38 +891,217 @@ angular.module('LUP').config(function($routeProvider) {
 		setTimeout($scope.$apply.bind($scope), 1);
 	};
 
+	// Nur das aktive Bild lädt Reaktionen. Texte und laufende Änderungen gehören
+	// jeweils einem Foto dieses Profils, nicht dem gemeinsam genutzten data-Objekt.
+	var social = $injector && $injector.has && $injector.has('GallerySocialSrvc')
+		? $injector.get('GallerySocialSrvc') : null;
+	$scope.photoSocialEnabled = !!social;
+	var photoStates = new Map();
+	var errors = {read:'PHOTO_SOCIAL_FAILED', like:'PHOTO_LIKE_FAILED', comment:'PHOTO_COMMENT_FAILED', remove:'PHOTO_REMOVE_FAILED'};
+	function selectedPhoto(state) {
+		var image = $scope.data.galleryImages[$scope.data.galleryIndex];
+		return !!(state && !$scope.$$destroyed && state === $scope.photo && image &&
+			$scope.data.user && $scope.data.user.id() === state.owner && image.id() === state.id);
+	}
+	function afterPaint(state, work) {
+		$timeout(function() {
+			var viewer = galleryViewer();
+			if (selectedPhoto(state) && viewer && viewer.open) { work(viewer); }
+		}, 0, false);
+	}
+	function focusPhotoControl(selector) {
+		afterPaint($scope.photo, function(viewer) {
+			var target = viewer.querySelector(selector);
+			if (target) { target.focus({preventScroll:true}); }
+		});
+	}
+	function validSocial(result) {
+		if (!result || typeof result.liked !== 'boolean' || !Number.isSafeInteger(result.likes) ||
+			result.likes < 0 || !Array.isArray(result.comments)) { return false; }
+		var ids = new Set();
+		return result.comments.every(function(row) {
+			if (!row || !Number.isSafeInteger(row.id) || ids.has(row.id)) { return false; }
+			ids.add(row.id);
+			return typeof row.author === 'string' && typeof row.text === 'string' && typeof row.own === 'boolean';
+		});
+	}
+	function photoRequest(state, action, arg) {
+		if (!social || !selectedPhoto(state) || state.busy) { return; }
+		state.busy = action;
+		state.error = state.notice = null;
+		state.pulse = false;
+		var draft = state.draft;
+		function failed() { state.error = errors[action]; }
+		var args = [state.owner, state.id];
+		if (action !== 'read') { args.push(arg); }
+		return $q.when().then(function() {
+			return social[action].apply(social, args);
+		}).then(function(result) {
+			if (!validSocial(result)) { failed(); return; }
+			state.content = result;
+			if (action === 'like') {
+				state.pulse = arg && result.liked;
+			}
+			if (action === 'comment') {
+				if (state.draft === draft) { state.draft = ''; }
+				state.notice = 'PHOTO_COMMENT_POSTED';
+				afterPaint(state, function(viewer) {
+					var list = viewer.querySelector('.photo-discussion-list');
+					if (list) { list.scrollTop = list.scrollHeight; }
+				});
+			}
+			if (action === 'remove') {
+				state.notice = 'PHOTO_COMMENT_REMOVED';
+				state.confirm = null;
+				if (selectedPhoto(state)) { focusPhotoControl('.photo-discussion-list'); }
+			}
+		}, failed).finally(function() { state.busy = null; });
+	}
+	$scope.loadPhotoSocial = function() {
+		var image = $scope.data.galleryImages[$scope.data.galleryIndex];
+		if (!social || !image || !$scope.data.user) { return; }
+		var owner = $scope.data.user.id(), id = image.id(), key = owner + ':' + id;
+		var state = photoStates.get(key);
+		if (!state) {
+			state = {owner:owner, id:id, draft:''};
+			photoStates.set(key, state);
+		}
+		$scope.photo = state;
+		state.confirm = null;
+		state.pulse = false;
+		afterPaint(state, function(viewer) {
+			var list = viewer.querySelector('.photo-discussion-list');
+			if (list) { list.scrollTop = 0; }
+		});
+		if (state.busy) { return; }
+		state.content = null;
+		return photoRequest(state, 'read');
+	};
+	$scope.togglePhotoLike = function() {
+		var state = $scope.photo;
+		if (state && state.content) { return photoRequest(state, 'like', !state.content.liked); }
+	};
+	$scope.photoInitial = function(name) { return Array.from(name.trim())[0] || ''; };
+	$scope.photoLength = function(text) { return Array.from(text || '').length; };
+	$scope.sendPhotoComment = function() {
+		var state = $scope.photo;
+		if (!state || !state.content || !state.draft.trim() || $scope.photoLength(state.draft) > 400) { return; }
+		return photoRequest(state, 'comment', state.draft.trim());
+	};
+	$scope.photoComposerKey = function(event) {
+		if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) {
+			event.preventDefault();
+			$scope.sendPhotoComment();
+		}
+	};
+	$scope.confirmPhotoRemoval = function(row) {
+		var state = $scope.photo;
+		if (!selectedPhoto(state) || state.busy || !state.content || !row.own ||
+			state.content.comments.indexOf(row) === -1) { return; }
+		if (state.confirm === row.id) { return photoRequest(state, 'remove', row.id); }
+		state.confirm = row.id;
+		focusPhotoControl('.photo-cancel');
+	};
+	$scope.cancelPhotoRemoval = function() {
+		var state = $scope.photo, id = state.confirm;
+		state.confirm = null;
+		focusPhotoControl('[data-photo-remove="' + id + '"]');
+	};
+	$scope.togglePhotoComments = function() {
+		$scope.commentsOpen = !$scope.commentsOpen;
+		$scope.photo.confirm = null;
+		focusPhotoControl($scope.commentsOpen ? '.photo-discussion-list' : '.photo-comments-toggle');
+	};
+	$scope.$on('$destroy', function() {
+		if ($scope.releaseGallery) { $scope.releaseGallery(); }
+		$scope.photo = null;
+		photoStates.clear();
+	});
+
 	/** Photo viewer: native scroll snapping gives swiping, the arrows only scroll the same track. */
 	$scope.data.galleryIndex = 0;
 	function galleryViewer() { return document.getElementById('lup-gallery-viewer'); }
-	$scope.openGalleryViewer = function(index) {
+	$scope.openGalleryViewer = function(index, event) {
 		var viewer = galleryViewer(), track = viewer && viewer.querySelector('.gallery-track');
-		if (!track || !viewer.showModal) { return; }
+		if (!track || !viewer.showModal || !$scope.data.galleryImages[index]) { return; }
 		$scope.data.galleryIndex = index;
+		if ($scope.photoSocialEnabled) {
+			$scope.commentsOpen = window.matchMedia('(min-width: 860px) and (min-height: 480px)').matches;
+			$scope.loadPhotoSocial();
+		}
 		if (!viewer.open) { viewer.showModal(); }
 		track.scrollLeft = index * track.clientWidth;
 		track.focus();
 		if (track.lupViewer) { return; }
 		track.lupViewer = true;
-		var width = track.clientWidth;
-		track.addEventListener('scroll', function() {
+		var width = track.clientWidth, opener = event && event.currentTarget;
+		function onScroll() {
 			// Turning the phone changes the width first. The old offset would then point at another photo.
-			if (track.clientWidth !== width) { return; }
-			var shown = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-			if (shown !== $scope.data.galleryIndex) { $scope.$evalAsync(function() { $scope.data.galleryIndex = shown; }); }
-		}, {passive: true});
-		new ResizeObserver(function() {
+			if (!viewer.open || !width || track.clientWidth !== width) { return; }
+			$scope.$evalAsync(function() {
+				if (!viewer.open || track.clientWidth !== width || $scope.$$destroyed) { return; }
+				var shown = Math.round(track.scrollLeft / width);
+				if ($scope.data.galleryImages[shown] && shown !== $scope.data.galleryIndex) {
+					$scope.data.galleryIndex = shown;
+					if ($scope.photoSocialEnabled) { $scope.loadPhotoSocial(); }
+				}
+			});
+		}
+		var observer = new ResizeObserver(function() {
 			if (!track.clientWidth || track.clientWidth === width) { return; }
 			width = track.clientWidth;
 			track.scrollLeft = $scope.data.galleryIndex * width;
-		}).observe(track);
-		track.addEventListener('keydown', function(event) {
+		});
+		observer.observe(track);
+		// Native Abbruchereignisse funktionieren auch nach dem Deaktivieren
+		// eines Pfeils am Rand der Galerie und beim Zurück-Befehl auf dem Handy.
+		function cancel(event) {
+			if (!$scope.commentsOpen || !$scope.photo) { return; }
+			event.preventDefault();
+			$scope.$evalAsync(function() {
+				if ($scope.photo.confirm != null) { $scope.cancelPhotoRemoval(); }
+				else { $scope.togglePhotoComments(); }
+			});
+		}
+		function onKey(event) {
+			if (event.defaultPrevented || event.isComposing) { return; }
+			if (event.target && /INPUT|TEXTAREA/.test(event.target.tagName)) { return; }
 			var step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
 			if (step) { event.preventDefault(); $scope.stepGallery(step); }
-		});
+		}
+		var keys = viewer.addEventListener ? viewer : track;
+		track.addEventListener('scroll', onScroll, {passive:true});
+		keys.addEventListener('keydown', onKey);
+		function cleanup() {
+			observer.disconnect();
+			track.removeEventListener('scroll', onScroll);
+			keys.removeEventListener('keydown', onKey);
+			viewer.removeEventListener('close', closed);
+			viewer.removeEventListener('cancel', cancel);
+			track.lupViewer = false;
+			$scope.releaseGallery = null;
+		}
+		function closed() {
+			if (viewer.open) { return; }
+			cleanup();
+			if (opener && opener.isConnected && document.activeElement === document.body) { opener.focus({preventScroll:true}); }
+			$scope.$evalAsync(function() {
+				if (!viewer.open) { $scope.photo = null; $scope.commentsOpen = false; }
+			});
+		}
+		if (viewer.addEventListener) {
+			$scope.releaseGallery = cleanup;
+			viewer.addEventListener('close', closed);
+			viewer.addEventListener('cancel', cancel);
+		}
 	};
 	$scope.stepGallery = function(step) {
 		var viewer = galleryViewer(), track = viewer && viewer.querySelector('.gallery-track');
-		if (track) { track.scrollBy({left: step * track.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+		if (!track) { return; }
+		if (document.activeElement && document.activeElement.matches('.is-prev,.is-next')) {
+			track.focus({preventScroll:true});
+		}
+		track.scrollBy({left: step * track.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 	};
 	$scope.closeGalleryViewer = function() { var viewer = galleryViewer(); if (viewer && viewer.open) { viewer.close(); } };
 	$scope.deleteShownGalleryImage = function() {
@@ -930,10 +1174,11 @@ angular.module('LUP').config(function($routeProvider) {
 			return;
 		}
 		if (user.isSelf()) {
-			return DialogSrvc.confirm('js/pages/profile/lup-profile-cuddle-menu-dialog.html', {
-				showQRCode: $scope.showQRCode,
-				showCuddles: $scope.gotoCuddles.bind($scope, user),
-			});
+			return DialogSrvc.menu('js/pages/profile/lup-profile-cuddle-menu-dialog.html', {}).then(function(action) {
+				if ($scope.$$destroyed || user !== $scope.data.user) return;
+				if (action === 'history') return $scope.gotoCuddles(user);
+				if (action === 'qr') return $scope.showQRCode().catch(angular.noop);
+			}, angular.noop);
 		}
 		return $scope.gotoCuddles(user);
 	};
@@ -980,7 +1225,10 @@ angular.module('LUP').directive('lupPullAction', function($timeout) {
 				}
 				var accepted = pull >= threshold;
 				pointerId = null;
-				if (accepted) {
+				if (event && event.type === 'pointercancel') {
+					setPull(0);
+				}
+				else if (accepted) {
 					// Complete the physical pull before the spring-back animation so the
 					// visible cord reaches its latch even if the finger stopped early.
 					setPull(maximum);
@@ -1005,6 +1253,9 @@ angular.module('LUP').directive('lupPullAction', function($timeout) {
 				if (scope.data.profileUpWorking || event.button > 0) {
 					return;
 				}
+				// preventDefault below suppresses normal pointer focus. Restore it
+				// before the dialog records which control to return to on Escape.
+				if (node.focus) node.focus({preventScroll:true});
 				pointerId = event.pointerId;
 				pointerInteraction = true;
 				startY = event.clientY;

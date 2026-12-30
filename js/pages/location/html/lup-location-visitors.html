@@ -1,20 +1,63 @@
-<section class="place-people" in-view="$inview&&visitorsVisible()" in-view-options="{considerPageVisibility:true}">
+<section class="place-people guests-view">
  <div class="place-content">
-  <header class="place-panel-heading"><div><span class="place-eyebrow">{{(visitorActionsAvailable()?'PLACE_SAME_PLACE':'PLACE_PEOPLE_PREVIEW_LABEL')|translate}}</span><h2>{{'PLACE_PEOPLE'|translate}}</h2><p>{{(visitorActionsAvailable()?'PLACE_PEOPLE_TOGETHER':'PLACE_PEOPLE_PREVIEW')|translate}}</p></div><span class="place-people-count" aria-label="{{'PLACE_GUEST_COUNT'|translate:{count:visitorCount()} }}"><i class="material-icons" aria-hidden="true">people_outline</i>{{visitorCount()}}</span></header>
-  <div class="place-visitor-mode" ng-class="{'is-here':visitorActionsAvailable()}" role="status"><i class="material-icons" aria-hidden="true">{{visitorActionsAvailable()?'location_on':'lock_outline'}}</i><span>{{(visitorActionsAvailable()?'PLACE_PEOPLE_CONNECTED':'PLACE_PEOPLE_READONLY')|translate}}</span></div>
+  <header class="guest-heading">
+   <h2>{{'PLACE_PEOPLE'|translate}}</h2>
+   <span class="place-people-count" role="status" aria-atomic="true">
+    <b>{{visitorCount()}}</b> {{(visitorCount() === 1 ? 'GUESTS_ONE' : 'GUESTS_MANY')|translate}}
+   </span>
+  </header>
+  <lup-room-signal ng-if="data.selectedTab === 2 && visitorActionsAvailable()" room="data.room"></lup-room-signal>
+  <div class="place-visitor-mode" ng-if="!visitorActionsAvailable()" role="status">
+   <i class="material-icons" aria-hidden="true">lock_outline</i>
+   <span>{{'GUESTS_READONLY'|translate}}</span>
+  </div>
   <div class="place-people-list">
-   <section class="place-empty" ng-if="!visitorCount()"><span class="place-empty-mark"><i class="material-icons" aria-hidden="true">people_outline</i></span><h3>{{'PLACE_PEOPLE_EMPTY'|translate}}</h3><p>{{'ONLINE_EMPTY_SUBTITLE'|translate}}</p></section>
-   <article class="place-person" ng-class="{'is-self':user.isSelf(),'is-interactive':canContactVisitor(user),'has-incoming':visitorFriendState(user)==='incoming'}" ng-repeat="user in sortedVisitors() track by user.id()">
-    <button class="place-person-profile" type="button" ng-click="openVisitorProfile(user)" ng-disabled="!canContactVisitor(user)" aria-label="{{'PLACE_GUEST_PROFILE'|translate:{name:user.displayName()} }}"><span class="place-person-face"><lup-avatar ng-user="user"></lup-avatar></span><span class="place-person-name"><strong>{{user.displayName()}}</strong><small>{{'ONLINE_VISITOR_HERE'|translate}}</small></span><em ng-if="user.isSelf()">{{'PLACE_YOU'|translate}}</em></button>
-    <div class="place-person-actions" ng-if="canContactVisitor(user)">
-     <button type="button" class="place-person-chat" ng-click="openVisitorChat(user)" ng-disabled="!canContactVisitor(user)" aria-label="{{'PLACE_GUEST_MESSAGE'|translate:{name:user.displayName()} }}"><i class="material-icons" aria-hidden="true">chat_bubble_outline</i><span>{{'PLACE_GUEST_MESSAGE_SHORT'|translate}}</span></button>
-     <button type="button" class="place-person-friend" ng-class="'is-'+visitorFriendState(user)" ng-if="user.isMember() && data.user.isMember()" ng-click="changeVisitorFriend(user)" ng-disabled="!canContactVisitor(user) || visitorActionPending[user.id()]" aria-label="{{ ('PLACE_GUEST_FRIEND_'+visitorFriendState(user))|translate }}">
-      <i class="material-icons" aria-hidden="true">{{ {'new':'person_add_alt_1','pending':'schedule','incoming':'person_add_alt_1','friend':'how_to_reg'}[visitorFriendState(user)] }}</i><span>{{ ('PLACE_GUEST_SHORT_'+visitorFriendState(user))|translate }}</span>
+   <section class="place-empty" ng-if="!visitorCount()">
+    <span class="place-empty-mark"><i class="material-icons" aria-hidden="true">people_outline</i></span>
+    <h3>{{'PLACE_PEOPLE_EMPTY'|translate}}</h3>
+    <p>{{'PLACE_PEOPLE_COPY'|translate}}</p>
+   </section>
+   <article class="place-person" ng-repeat="user in sortedVisitors() track by user.id()"
+            ng-class="{'is-self':user.isSelf(),'is-interactive':canContactVisitor(user),'has-incoming':canContactVisitor(user) && user.isMember() && data.user.isMember() && visitorFriendState(user)==='incoming'}">
+    <button class="place-person-profile" type="button" ng-click="openVisitorProfile(user)" ng-disabled="!canContactVisitor(user)"
+            ng-attr-aria-label="{{canContactVisitor(user) ? ('PLACE_GUEST_PROFILE'|translate:{name:user.displayName()}) : undefined}}"
+            ng-attr-aria-describedby="{{canContactVisitor(user) ? 'guest-state-'+user.id() : undefined}}">
+     <span class="place-person-face"><lup-avatar ng-user="user"></lup-avatar></span>
+     <span class="place-person-name">
+      <strong title="{{user.displayName()}}" dir="auto">{{user.displayName()}}</strong>
+      <small id="guest-state-{{user.id()}}" ng-class="canContactVisitor(user) && user.isMember() && data.user.isMember() ? 'guest-state-'+visitorFriendState(user) : ''">
+       {{(user.isSelf() ? 'PLACE_YOU' : (canContactVisitor(user) && user.isMember() && data.user.isMember() ?
+          {'new':'GUESTS_HERE','pending':'PLACE_GUEST_SHORT_pending','incoming':'GUESTS_INCOMING','friend':'PLACE_GUEST_SHORT_friend'}[visitorFriendState(user)] : 'GUESTS_HERE'))|translate}}
+      </small>
+     </span>
+    </button>
+    <div class="place-person-actions" ng-if="canContactVisitor(user)" aria-busy="{{!!visitorActionPending[user.id()]}}">
+     <button type="button" class="place-person-chat" ng-click="openVisitorChat(user)" ng-disabled="!canContactVisitor(user)"
+             title="{{'PLACE_GUEST_MESSAGE'|translate:{name:user.displayName()} }}" aria-label="{{'PLACE_GUEST_MESSAGE'|translate:{name:user.displayName()} }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-6l-6 3v-4a4 4 0 0 1-2-3V8a4 4 0 0 1 4-4Z M8 9h8 M8 13h5"/></svg>
+      <span>{{'GUESTS_MESSAGE'|translate}}</span>
      </button>
-     <button type="button" class="place-person-decline" ng-if="visitorFriendState(user)==='incoming' && user.isMember() && data.user.isMember()" ng-click="changeVisitorFriend(user,'decline')" ng-disabled="!canContactVisitor(user) || visitorActionPending[user.id()]" aria-label="{{'PLACE_GUEST_DECLINE'|translate}}"><i class="material-icons" aria-hidden="true">close</i><md-tooltip>{{'PLACE_GUEST_DECLINE'|translate}}</md-tooltip></button>
+     <button type="button" class="place-person-friend" ng-class="'is-'+visitorFriendState(user)" ng-if="user.isMember() && data.user.isMember()"
+             ng-click="changeVisitorFriend(user)" ng-disabled="!canContactVisitor(user) || visitorActionPending[user.id()] || FriendSrvc.busy[user.id()]"
+             aria-label="{{('PLACE_GUEST_FRIEND_'+visitorFriendState(user))|translate}} · {{user.displayName()}}"
+             title="{{('PLACE_GUEST_FRIEND_'+visitorFriendState(user))|translate}}">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ng-switch="visitorFriendState(user)">
+       <path ng-switch-when="incoming" d="m5 12 4.5 4.5L19 7"/>
+       <path ng-switch-when="pending" d="M4 10a8.5 8.5 0 1 1 2 8 M4 4v6h6 M12 8v4l3 2"/>
+       <path ng-switch-when="friend" d="M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7ZM2.5 20a6.5 6 0 0 1 13 0M16 10h6"/>
+       <path ng-switch-default d="M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7ZM2.5 20a6.5 6 0 0 1 13 0M16 10h6m-3-3v6"/>
+      </svg>
+      <span>{{('GUESTS_ACTION_'+visitorFriendState(user))|translate}}</span>
+     </button>
+     <button type="button" class="place-person-decline" ng-if="visitorFriendState(user)==='incoming' && user.isMember() && data.user.isMember()"
+             ng-click="changeVisitorFriend(user,'decline')" ng-disabled="!canContactVisitor(user) || visitorActionPending[user.id()] || FriendSrvc.busy[user.id()]"
+             title="{{'PLACE_GUEST_DECLINE'|translate}}" aria-label="{{'PLACE_GUEST_DECLINE'|translate}} · {{user.displayName()}}">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      <span>{{'GUESTS_DECLINE'|translate}}</span>
+     </button>
     </div>
    </article>
   </div>
-  <p class="place-footnote"><i class="material-icons" aria-hidden="true">visibility</i>{{'PLACE_VISIBLE_PEOPLE'|translate}}</p>
+  <p class="place-footnote" ng-if="visitorCount()"><i class="material-icons" aria-hidden="true">visibility</i>{{'PLACE_VISIBLE_PEOPLE'|translate}}</p>
  </div>
 </section>

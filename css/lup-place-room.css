@@ -25,10 +25,10 @@
 .lup-place .place-status-dot.is-quiet {background:#aaa6bd;}
 /* Actual Material tabs retain keyboard navigation and disabled semantics. */
 .location-page.lup-place md-tabs.place-tabs {display:flex;flex:1 1 0; flex-direction:column;min-height:0;overflow:hidden;background:transparent;}
-.location-page.lup-place md-tabs.place-tabs > md-tabs-wrapper {flex:0 0 50px; height:50px;margin:2px 20px 8px;padding:4px; border:1px solid var(--place-line); border-radius:17px;background:#0c0e1c80;box-shadow:none;}
-.location-page.lup-place md-tabs.place-tabs md-tabs-canvas,.location-page.lup-place md-tabs.place-tabs md-pagination-wrapper {height:42px;}
+.location-page.lup-place md-tabs.place-tabs > md-tabs-wrapper {flex:0 0 54px; height:54px;margin:2px 20px 8px;padding:4px; border:1px solid var(--place-line); border-radius:17px;background:#0c0e1c80;box-shadow:none;}
+.location-page.lup-place md-tabs.place-tabs md-tabs-canvas,.location-page.lup-place md-tabs.place-tabs md-pagination-wrapper {height:44px;}
 .location-page.lup-place md-tabs.place-tabs md-pagination-wrapper {display:flex; width:100%;}
-.location-page.lup-place md-tabs.place-tabs md-tab-item {display:flex;justify-content:center;align-items:center;flex:1 1 0;min-width:0;max-width:none;height:42px;min-height:42px;margin:0;padding:0 4px;border:0;border-radius:12px;background:transparent;color:var(--place-muted);text-transform:none;letter-spacing:0;font-size:12px;line-height:1;box-shadow:none;}
+.location-page.lup-place md-tabs.place-tabs md-tab-item {display:flex;justify-content:center;align-items:center;flex:1 1 0;min-width:0;max-width:none;height:44px;min-height:44px;margin:0;padding:0 4px;border:0;border-radius:12px;background:transparent;color:var(--place-muted);text-transform:none;letter-spacing:0;font-size:12px;line-height:1;box-shadow:none;}
 .location-page.lup-place md-tabs.place-tabs md-tab-item::before,.location-page.lup-place md-tabs.place-tabs md-tab-item::after,.location-page.lup-place md-tabs.place-tabs .md-tab-label::before,.location-page.lup-place md-tabs.place-tabs .md-tab-label::after {display:none;content:none;}
 .location-page.lup-place md-tabs.place-tabs md-tab-item.md-active {background:#9bcfff;color:#162b42;box-shadow:none;}
 .location-page.lup-place md-tabs.place-tabs md-tab-item[disabled] {opacity:.42;}
@@ -325,7 +325,20 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
 .lup-place .place-event-links button span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 .lup-place .place-event-accept {display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:1px solid #9edeca30;border-radius:13px;background:#9edeca10;color:#a8e5cf;cursor:pointer;}
 .lup-place .place-query-body {display:flex;flex:1 1 0;min-height:0;overflow:hidden;}
-.location-page.lup-place .place-private-chat {width:100%;}
+.location-page.lup-place .place-private-chat {width:100%;position:relative;min-height:0;}
+/* A short thread rests just above the composer. Long threads grow upward
+   without reversing message order or hiding the oldest line. */
+.lup-place .place-message-stack {display:flex;flex-direction:column;min-height:100%;}
+.location-page.lup-place .place-message-stack > .place-message {flex:none;}
+.location-page.lup-place .place-message-stack > .place-message:first-child {margin-top:auto;}
+.location-page.lup-place .place-message-stack > .place-message:last-child {margin-bottom:0;}
+/* A landscape keyboard can leave less height than the toolbar, tabs and
+   composer combined. Keep the conversation and input reachable together. */
+html.lup-short-keyboard .location-page.lup-place:has(.place-composer input:focus) .place-topbar,
+html.lup-short-keyboard .location-page.lup-place:has(.place-composer input:focus) md-tabs.place-tabs > md-tabs-wrapper,
+html.lup-short-keyboard .location-page.lup-place .location-chat-surface lup-room-signal {display:none;}
+html.lup-short-keyboard .location-page.lup-place .place-chat .chatbottom.place-composer {min-height:54px;padding-block:4px;}
+html.lup-short-keyboard .location-page.lup-place .place-chat .place-messages {padding-block:6px;}
 @media(max-width:360px) {
  .lup-place .place-friend {flex-wrap:wrap;padding:12px;}
  .lup-place .place-friend-actions {margin-left:auto;}
@@ -336,62 +349,228 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
 @media(min-width:960px) {.lup-place .place-inbox-switch {width:430px;margin:10px auto 4px;box-sizing:border-box;}.lup-place .place-events-heading {padding-left:32px;padding-right:32px;}.lup-place .place-event-list .md-virtual-repeat-offsetter {padding:0 32px;}}
 /* Settings: four practical sections, readable controls and explicit save state. */
 .place-settings .place-settings-scroll {flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9bcfff40 transparent;}
-.place-settings .lup-settings-list {width:100%;max-width:780px;margin:0 auto;padding:24px 20px 36px;box-sizing:border-box;color:var(--place-ink);}
-.place-settings .place-settings-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:24px 0;padding:5px;border:1px solid var(--place-line);border-radius:19px;background:#0e192b;}
-.place-settings .place-settings-nav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:68px;margin:0;padding:10px 2px;border:0;border-radius:14px;background:transparent;color:var(--place-muted);font:500 11px/1.25 Roboto,Arial,sans-serif;cursor:pointer;}
-.place-settings .place-settings-nav button i {font-size:21px;}
-.place-settings .place-settings-nav button.is-selected {color:#d7ecff;background:#9bcfff16;box-shadow:inset 0 0 0 1px #9bcfff18;}
+.lup-place.place-settings .place-shell::before {opacity:.32;}
+.lup-place.place-settings .place-shell::after {display:none;}
+.place-settings .lup-settings-list {
+ --settings-blue:#afe1ff;--settings-mint:#95e4d7;--settings-lilac:#ccbaff;--settings-peach:#ffb79b;
+ width:100%;max-width:760px;margin:0 auto;padding:14px 16px 36px;box-sizing:border-box;color:var(--place-ink);
+}
+.place-settings .settings-heading {
+ display:grid;grid-template-columns:1fr 30%;align-items:center;gap:8px;
+}
+.place-settings .settings-heading .place-eyebrow {display:flex;align-items:center;gap:7px;margin:0 0 6px;}
+.place-settings .settings-heading .place-eyebrow i {font-size:17px;}
+.place-settings .settings-heading h1 {
+ margin:0;font:500 clamp(20px,5.9vw,32px)/1.16 Ubuntu,Roboto,sans-serif;letter-spacing:-.04em;
+ overflow-wrap:anywhere;text-wrap:balance;
+}
+.place-settings .settings-skyline {display:block;justify-self:end;width:100%;max-width:174px;}
+.place-settings .settings-heading p {grid-column:1/-1;margin:0;color:#bdcce2;font:400 12px/1.5 Roboto,Arial,sans-serif;text-wrap:balance;}
+.place-settings .place-settings-nav {
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:16px 0;
+ padding:5px;border:1px solid #b2ccff30;border-radius:20px;background:#101b32;
+ box-shadow:inset 0 1px 0 #ffffff0f,0 6px 20px #07102133;
+}
+.place-settings .place-settings-nav button {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ min-width:0;min-height:64px;margin:0;padding:7px 2px;border:0;border-radius:15px;
+ background:transparent;color:#c9d9f0;font:500 11px/1.25 Roboto,Arial,sans-serif;cursor:pointer;
+ overflow-wrap:anywhere;text-wrap:balance;
+}
+.place-settings .place-settings-nav button i {font-size:22px;color:var(--settings-tone);}
+.place-settings .settings-section-identity {--settings-tone:var(--settings-blue);}
+.place-settings .settings-section-local {--settings-tone:var(--settings-mint);}
+.place-settings .settings-section-privacy {--settings-tone:var(--settings-lilac);}
+.place-settings .settings-section-contact {--settings-tone:var(--settings-peach);}
+.place-settings .place-settings-nav button.is-selected {
+ color:#101e3d;background:var(--settings-tone,var(--settings-blue));
+ background:linear-gradient(145deg,var(--settings-tone,var(--settings-blue)) 20%,#b4baff);
+ box-shadow:inset 0 1px 1px #fff9,0 3px 8px #030e243d;
+}
+.place-settings .place-settings-nav button.is-selected i {color:inherit;}
 .place-settings .lup-settings-group {display:block;padding:0;margin:0;border:0;background:transparent;}
-.place-settings .lup-settings-group-heading {margin:24px 0 16px;}
-.place-settings .lup-settings-group-heading small {font:500 19px/1.3 Ubuntu,Roboto,Arial,sans-serif;color:var(--place-ink);}
-.place-settings .lup-settings-group-heading p {margin:7px 0 0;font-size:12px;line-height:1.7;color:var(--place-muted);}
-.place-settings .lup-setting-card {position:relative;display:block;margin:10px 0;padding:18px;border:1px solid var(--place-line);border-radius:19px;background:#18253b;box-shadow:none;}
-.place-settings .lup-setting-card-heading {display:flex;align-items:center;gap:11px;min-width:0;margin:0 0 15px;}
-.place-settings .lup-setting-icon {display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:1px solid #9bcfff14;border-radius:11px;color:#accef0;background:#9bcfff07;}
+.place-settings .lup-settings-group-heading {margin:18px 0 12px;}
+.place-settings .lup-settings-group-heading small {display:flex;align-items:center;gap:12px;font:500 19px/1.3 Ubuntu,Roboto,Arial,sans-serif;color:var(--place-ink);}
+.place-settings .lup-settings-group-heading small::after {content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--settings-tone),transparent);opacity:.28;}
+.place-settings .lup-settings-group-heading p {margin:4px 0 0;font-size:12px;line-height:1.5;color:#becde4;}
+.place-settings .lup-settings-list .lup-setting-card {
+ position:relative;margin:9px 0;padding:10px 12px 12px;border:1px solid #c0d8ff29;border-radius:20px;
+ background:linear-gradient(123deg,#263858ed,#1a2942f5 75%);
+ box-shadow:inset 0 1px 0 #ffffff0d,0 6px 18px #08132626;
+}
+.place-settings .lup-setting-card-heading {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0;margin:0 0 7px;}
+.place-settings .lup-setting-icon {
+ display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:11px;
+ color:var(--settings-tone,#bce0ff);background:#c9ddff17;background:color-mix(in srgb,currentColor 12%,transparent);
+}
 .place-settings .lup-setting-icon i {font-size:18px;}
-.place-settings .lup-setting-card-heading h3 {margin:0;color:var(--place-ink);font:500 14px/1.4 Roboto,Arial,sans-serif;}
-.place-settings .lup-setting-card-heading p {margin:4px 0 0;font-size:11px;line-height:1.6;color:var(--place-muted);}
+.place-settings .lup-setting-card-heading h3 {flex:1 1 72px;max-width:100%;margin:0;overflow-wrap:break-word;color:var(--place-ink);font:500 15px/1.4 Roboto,Arial,sans-serif;}
+.place-settings .lup-setting-value ng-form {display:block;min-width:0;}
 .place-settings .lup-setting-value {display:block;min-width:0;}
 .place-settings .lup-setting-value md-select {display:block;box-sizing:border-box;min-width:0;width:100%;margin:0;padding:0 12px;min-height:48px;border:1px solid #ffffff1d;border-radius:12px;background:#101c30;color:var(--place-ink);}
 .place-settings .lup-setting-value .md-select-value {min-height:46px;box-sizing:border-box;border:0;color:var(--place-ink);font-size:16px;}
 .place-settings .lup-setting-value .md-select-icon {color:var(--place-accent);}
 .place-settings .lup-setting-input {display:block;margin:0;padding:0;min-width:0;width:100%;}
 .place-settings .lup-setting-input input,.place-settings .lup-setting-input textarea {display:block;box-sizing:border-box;width:100%;height:auto;min-height:48px;max-width:100%;padding:12px;margin:0;border:1px solid #ffffff1d;border-radius:12px;background:#101c30;color:var(--place-ink);font:400 16px/1.55 Roboto,Arial,sans-serif;caret-color:var(--place-accent);color-scheme:dark;}
-.place-settings .lup-setting-input textarea {min-height:130px;resize:vertical;}
+.place-settings .lup-setting-input textarea {min-height:86px;resize:vertical;}
 .place-settings .lup-setting-input .md-errors-spacer {display:none;}
-.place-settings .lup-setting-input input[type=color] {width:64px;padding:5px;cursor:pointer;}
-.place-settings .lup-setting-card--switch {display:grid;grid-template-columns:minmax(0,1fr) 48px;column-gap:10px;align-items:center;}
-.place-settings .lup-setting-card--switch .lup-setting-card-heading {margin:0;}
-.place-settings .lup-setting-card--switch .lup-setting-visibility,.place-settings .lup-setting-card--switch .place-setting-save {grid-column:1/-1;}
-.place-settings .lup-setting-value md-switch {display:flex;align-items:center;justify-content:center;margin:0;min-height:44px;}
-.place-settings .lup-setting-value md-switch.md-checked .md-bar {background:#9bcfff55;}
-.place-settings .lup-setting-value md-switch.md-checked .md-thumb {background:var(--place-accent);}
-.place-settings .lup-setting-visibility {display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--place-line);}
-.place-settings .lup-setting-visibility > span {display:flex;align-items:center;gap:7px;color:var(--place-muted);font-size:11px;}
-.place-settings .lup-setting-visibility > span i {font-size:16px;}
-.place-settings .lup-setting-visibility-choice {flex:1 1 140px;min-width:0;}
-.place-settings .lup-visibility-trigger {display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:8px 11px;border:1px solid #ffffff16;border-radius:11px;background:#152238;color:#cee1f3;font:400 12px Roboto,Arial,sans-serif;text-align:left;cursor:pointer;}
-.place-settings .lup-visibility-trigger i {font-size:19px;}
-.place-settings .lup-visibility-menu {position:static;display:flex;flex-direction:column;gap:3px;max-height:260px;overflow-y:auto;margin:6px 0 0;padding:5px;border:1px solid #9bcfff26;border-radius:12px;background:#122036;box-shadow:none;}
-.place-settings .lup-visibility-menu button {min-height:44px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#c2d0e1;text-align:left;font:400 12px Roboto,Arial,sans-serif;cursor:pointer;}
-.place-settings .lup-visibility-menu button.is-selected {background:#9bcfff19;color:#d7ecff;}
-.place-settings button:disabled {opacity:.42;cursor:default;}
-.place-settings .lup-settings-profile-visibility {margin:16px 0 24px;padding:18px;border:1px solid #9bcfff27;border-radius:19px;background:#9bcfff07;}
-.place-settings .settings-visibility-heading {display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;}
-.place-settings .settings-visibility-heading > i {font-size:21px;color:var(--place-accent);}
-.place-settings .settings-visibility-heading strong {display:block;font-size:14px;font-weight:500;}
-.place-settings .settings-visibility-heading small {display:block;margin-top:6px;font-size:12px;line-height:1.7;color:var(--place-muted);}
-.place-settings .lup-setting-emoji-picker {display:flex;flex-wrap:wrap;gap:3px;margin-top:10px;}
-.place-settings .lup-setting-emoji-picker button {display:grid;place-items:center;width:36px;min-height:44px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;font-size:18px;cursor:pointer;}
+.place-settings .lup-setting-input input[type=color] {width:46px;padding:4px;cursor:pointer;}
+
+.place-settings :is(.lup-setting-card--switch,.lup-setting-card--color) {
+ display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;
+}
+.place-settings :is(.lup-setting-card--switch,.lup-setting-card--color) .lup-setting-card-heading {margin:0;}
+.place-settings .place-setting-save {grid-column:1/-1;}
+.place-settings .lup-setting-value md-switch {
+ display:flex;align-items:center;justify-content:center;width:50px;min-height:44px;margin:0;border-radius:16px;
+}
+.place-settings .lup-setting-card--switch .lup-setting-value:first-child {grid-column:1/-1;}
+.place-settings .lup-setting-card--switch .lup-setting-value:first-child md-switch {width:100%;gap:8px;}
+.place-settings .lup-setting-card--switch .lup-setting-value:first-child .md-label {
+ order:-1;flex:1;min-width:0;margin:0;white-space:normal;
+}
+.place-settings .lup-toggle-label {
+ display:flex;align-items:center;gap:8px;font:500 15px/1.4 Roboto,Arial,sans-serif;
+ color:var(--place-ink);overflow-wrap:anywhere;cursor:pointer;
+}
+.place-settings .lup-setting-value md-switch .md-bar {background:#788ca9;}
+.place-settings .lup-setting-value md-switch.md-checked .md-bar {background:#618dca;}
+.place-settings .lup-setting-value md-switch.md-checked .md-thumb {background:var(--settings-tone,#bce0ff);}
+
+/* Inline audience button and single-choice fields share one modal picker. */
+.place-settings :is(.lup-visibility-trigger,.lup-setting-choice) {
+ display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;
+ padding:6px 11px;border:1px solid #ffffff26;border-radius:12px;background:#101c30;color:#eef6ff;
+ font:500 14px/1.35 Roboto,Arial,sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer;
+}
+.place-settings :is(.lup-visibility-trigger,.lup-setting-choice) i {flex:none;font-size:20px;color:var(--settings-tone,#bfe2ff);}
+.place-settings :is(.lup-visibility-trigger,.lup-setting-choice) i:last-child {margin-left:auto;}
+.place-settings .lup-setting-card-heading .lup-visibility-trigger {
+ margin-left:auto;gap:5px;padding:5px 8px;background:#b4ceff12;border-color:#bad7ff35;border-radius:16px;
+ color:#d5e7ff;font-size:12px;
+}
+.place-settings .lup-setting-card-heading .lup-visibility-trigger i {font-size:17px;}
+.place-settings .lup-setting-choice {width:100%;font-size:16px;font-weight:400;}
+.place-settings .lup-settings-profile-visibility {
+ position:relative;margin:12px 0;padding:11px 13px;border:1px solid #bba8ff55;border-radius:19px;
+ background:linear-gradient(112deg,#3b3662,#212d4b);
+}
+.place-settings .lup-settings-profile-visibility .lup-visibility-trigger {
+ width:100%;gap:11px;padding:0;border:0;background:transparent;color:#e3ddff;border-radius:10px;
+}
+.place-settings .lup-settings-profile-visibility .lup-visibility-trigger i:first-child {
+ display:grid;place-items:center;width:38px;height:38px;background:#c9b3ff20;border-radius:13px;
+}
+.place-settings .lup-settings-profile-visibility strong {display:block;color:white;font-size:15px;}
+.place-settings .lup-settings-profile-visibility small {display:block;margin-top:5px;color:#cdd5ed;font:400 12px/1.45 Roboto,Arial,sans-serif;}
+
+.place-settings .lup-choice-dialog {
+ position:fixed;inset:0;width:min(394px,calc(100vw - 24px));max-width:none;box-sizing:border-box;
+ max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);margin:auto;padding:0;overflow:hidden;
+ color:#f5f8ff;background:linear-gradient(145deg,#2c4068,#17243f 70%);border:1px solid #bed8ff4d;
+ border-radius:24px;box-shadow:0 24px 70px #03081699,inset 0 1px 0 #ffffff17;
+}
+.place-settings .lup-choice-dialog::backdrop {background:#050c1bbd;backdrop-filter:blur(6px);}
+.place-settings .lup-choice-sheet {
+ display:flex;flex-direction:column;max-height:inherit;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
+ padding:16px;gap:12px;
+}
+.place-settings .lup-choice-sheet header {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.place-settings .lup-choice-sheet header span {
+ color:#b5dbff;font:600 10px/1.4 Roboto,Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;
+}
+.place-settings .lup-choice-sheet h2 {margin:4px 0 0;font:500 22px/1.2 Ubuntu,Roboto,sans-serif;overflow-wrap:anywhere;}
+.place-settings .lup-choice-close {
+ display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;
+ background:#dcebff18;color:#e6eeff;cursor:pointer;
+}
+.place-settings .lup-choice-list {
+ display:flex;flex-direction:column;gap:5px;min-height:54px;padding:4px;margin:-4px;
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b6cdf459 transparent;
+}
+.place-settings .lup-choice-list button {
+ display:flex;align-items:center;gap:11px;flex:none;min-height:49px;padding:7px 12px 7px 9px;
+ border:1px solid transparent;border-radius:15px;background:#0a193865;color:#e7f2ff;
+ font:500 15px/1.35 Roboto,Arial,sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer;
+}
+.place-settings .lup-choice-list button i {font-size:19px;}
+.place-settings .lup-choice-list button i:first-child {
+ display:grid;place-items:center;flex:none;width:32px;height:32px;background:#cae2ff14;border-radius:10px;color:#b9daff;
+}
+.place-settings .lup-choice-list button i:last-child {margin-left:auto;}
+.place-settings .lup-choice-list button[aria-pressed=true] {
+ color:#101e3d;background:linear-gradient(112deg,#b4e5ff,#c8bcff);border-color:#e4edff99;
+}
+.place-settings .lup-choice-list button[aria-pressed=true] i:first-child {background:#233c7219;color:inherit;}
+.place-settings .lup-choice-list button[aria-pressed=true] i:last-child {font-size:23px;}
+.place-settings .lup-choice-list button:disabled {background:#172438;color:#a8bbd4;opacity:1;cursor:default;}
+.place-settings .lup-choice-sheet p {
+ display:flex;align-items:center;gap:8px;margin:0;color:#c1d4ef;font:400 12px/1.45 Roboto,Arial,sans-serif;
+}
+.place-settings .lup-choice-sheet p i {font-size:17px;color:#bfbdff;}
+.place-settings .lup-setting-card.has-error {border-color:#ffa2ac;}
+@media (max-height:440px) {
+ .place-settings .lup-choice-sheet {padding:10px 14px;gap:8px;}
+ .place-settings .lup-choice-sheet h2 {font-size:18px;margin:0;}
+ .place-settings .lup-choice-list button {min-height:44px;padding-block:5px;}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .place-settings .lup-choice-dialog[open] {animation:lup-choice-in .16s ease-out;}
+ @keyframes lup-choice-in {from {opacity:0;transform:translateY(8px) scale(.98);} to {opacity:1;transform:none;}}
+}
+.place-settings .lup-setting-emoji-picker {display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;}
+.place-settings .lup-setting-emoji-picker button {display:grid;place-items:center;flex:1 1 28px;max-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;font-size:18px;cursor:pointer;}
 .place-settings .lup-setting-emoji-picker button:hover {background:#ffffff0c;}
 .place-settings .place-setting-save {display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--place-mint);}
 .place-settings .place-setting-save i {font-size:15px;}
-.place-settings .place-setting-save.has-error {color:#eaaabb;}
+.place-settings .place-setting-save.has-error {color:#ffb6ba;font-size:13px;}
+/* Keep the accessible status in the card without shifting the next tap target. */
+.place-settings .place-setting-save:not(.has-error) {
+ position:absolute;top:-4px;left:-4px;justify-content:center;width:20px;height:20px;margin:0;
+ color:#112d32;background:#9be6d6;border:2px solid #17243f;border-radius:50%;pointer-events:none;
+}
+.place-settings .place-setting-save:not(.has-error) span {
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;
+}
 .place-settings .place-settings-legal {margin:28px 0 0;padding:22px 0 0;border-top:1px solid var(--place-line);}
 .place-settings .place-settings-legal > span {color:var(--place-muted);font-size:10px;letter-spacing:.02em;}
 .place-settings .place-settings-legal > div {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;}
 .place-settings .place-settings-legal button {min-height:44px;padding:8px 0;border:0;background:transparent;color:#bad4eb;font:400 12px Roboto,Arial,sans-serif;cursor:pointer;}
-.place-settings .country-flag {display:inline-block;width:20px;height:15px;margin-right:7px;background-size:cover;background-position:center;vertical-align:middle;}
+/* CountrySrvc positions the flags on a 32 × 24 pixel grid. Scale the cell together with its image. */
+.place-settings .country-flag,.md-select-menu-container.place-settings-select md-option .country-flag {
+ display:inline-block;width:32px;height:24px;margin:0 4px 0 -4px;border:0;border-radius:4px;
+ background-size:832px 624px;transform:scale(.75);vertical-align:middle;
+}
+.place-settings .country-flag:not([style*="background-image"]),
+.md-select-menu-container.place-settings-select md-option .country-flag:not([style*="background-image"]) {display:none;}
+.place-settings .place-shell :is(button,input,textarea,md-select,md-switch):focus-visible {
+ outline:2px solid #fff;outline-offset:2px;
+}
+.place-settings .lup-setting-card:focus-within {border-color:#b3cfff99;}
+@media (hover:hover) {
+ .place-settings .place-settings-nav button:not(.is-selected):hover,
+ .place-settings .lup-choice-list button[aria-pressed=false]:enabled:hover,
+ .place-settings .lup-choice-close:hover,.place-settings .lup-setting-choice:hover,
+ .place-settings .lup-visibility-trigger:enabled:hover {background:#354a70;color:white;}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .place-settings .place-settings-nav button,.place-settings .lup-visibility-trigger,
+ .place-settings .lup-setting-card {transition:background-color .16s ease,border-color .16s ease;}
+}
+@media (prefers-reduced-motion:reduce) {
+ .place-settings .lup-setting-value md-switch :is(.md-thumb-container,.md-thumb,.md-bar),
+ .place-settings .place-shell :is(button,md-select,input,textarea) {transition:none;animation:none;}
+}
+@media (min-width:640px) {
+ .place-settings .settings-heading {grid-template-columns:1fr 170px;row-gap:6px;}
+ .place-settings .settings-skyline {grid-row:1/3;grid-column:2;}
+ .place-settings .settings-heading p {grid-column:1;font-size:13px;}
+ .place-settings .place-settings-nav button {flex-direction:row;gap:8px;min-height:50px;font-size:13px;}
+ .place-settings .lup-setting-card:not(:has(.lup-visibility-trigger,.lup-setting-emoji-picker,textarea)):not(.lup-setting-card--switch,.lup-setting-card--color) {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 14px;
+ }
+ .place-settings .lup-setting-card:not(:has(.lup-visibility-trigger,.lup-setting-emoji-picker,textarea)) .lup-setting-card-heading {margin:0;}
+}
 /* Legal reading sheet: calm hierarchy, persistent close, no consent implied. */
 /* A slow, low-contrast route gives the two room views a shared atmosphere.
    It never captures taps or moves any text; hidden Material panels do not animate. */
@@ -399,8 +578,9 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
 /* One atmosphere belongs to the complete shell, not each Material tab. */
 .lup-place .place-ambient-route {display:none;}
 @media (max-width:359px) {
- .place-settings .lup-settings-list {padding:18px 14px 28px;}
- .place-settings .lup-setting-card {padding:14px;}
+ .place-settings .lup-settings-list {padding:12px 10px 28px;}
+ .place-settings .lup-settings-list .lup-setting-card {padding:9px;}
+ .place-settings .lup-setting-card--color .lup-setting-icon {display:none;}
  .place-settings .place-settings-nav button {font-size:10px;}
 }
 
@@ -432,3 +612,8 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
 /* Keep the menu in its usual location before publication, with a quiet state. */
 .place-tool.place-menu-entry.is-unpublished {color:#9aadc0;background:#142337;border:1px dashed #3b5065;box-shadow:none;}
 .place-tool.place-menu-entry.is-unpublished:hover,.place-tool.place-menu-entry.is-unpublished:focus-visible {color:#d9e6f2;border-color:#8ca5bc;}
+.place-settings .lup-field-limit {
+ display:flex;gap:6px;align-items:center;margin:0 0 8px;color:#d9e7ff;
+ font:400 12px/1.35 Roboto,Arial,sans-serif;overflow-wrap:anywhere;
+}
+.place-settings .lup-field-limit i {font-size:15px;color:var(--settings-tone);}

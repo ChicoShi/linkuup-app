@@ -34,7 +34,7 @@
 
 	  <md-list-item class="md-1-line nav-private-messages" ng-click="gotoMessages()" ng-if="data.ownUser.isAuthed()">
 	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4Z"/></svg>
-			<p>{{'TITLE_PRIVATE_MESSAGES'|translate}}</p><span class="nav-count is-new" ng-if="data.pmCount>0">{{data.pmCount}}</span>
+			<p>{{'TITLE_PRIVATE_MESSAGES'|translate}}</p><b class="nav-count is-new pm-badge" ng-if="data.pmCount>0" aria-label="{{'PLACE_UNREAD'|translate}} {{data.pmCount}}">{{data.pmCount>99 ? '99+' : data.pmCount}}</b>
 	  </md-list-item>
 	  
       <md-list-item class="md-1-line nav-events" ng-click="gotoNotification()" ng-if="data.ownUser.isAuthed()">
@@ -48,9 +48,14 @@
 
 	  <md-subheader class="md-no-sticky sidebar-section-title" ng-if="data.ownUser.isAuthed()">{{'SIDEBAR_MANAGE'|translate}}</md-subheader>
 
-	  <md-list-item class="md-1-line nav-settings" ng-click="gotoSettings()" ng-if="data.ownUser.isAuthed()">
-	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/></svg>
-		<p>{{'TITLE_SETTINGS'|translate}}</p>
+	  <md-list-item class="md-1-line nav-settings" ng-click="gotoSettings()" ng-if="data.ownUser.isAuthed()"
+	    aria-label="{{'TITLE_SETTINGS'|translate}}" ng-attr-aria-current="{{data.title === 'TITLE_SETTINGS' ? 'page' : undefined}}">
+	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+	      <path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h5m4 0h9"/>
+	      <circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/>
+	    </svg>
+	    <p aria-hidden="true">{{'TITLE_SETTINGS'|translate}} <small>{{'SETTINGS_SECTION_IDENTITY'|translate}} · {{'SETTINGS_SECTION_PRIVACY'|translate}}</small></p>
+	    <i class="material-icons" aria-hidden="true">chevron_right</i>
 	  </md-list-item>
 
 
@@ -125,6 +130,7 @@
 	  </md-list-item>
 
     </md-list>
+  <lup-horizon></lup-horizon>
   <p class="sidebar-credit">{{'SIDEBAR_MAP_CREDIT'|translate}}</p>
   </md-content>
 </md-sidenav>

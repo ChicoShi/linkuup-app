@@ -2,12 +2,12 @@
    and the existing pull gestures. Facts stay still and aligned. */
 .profile-journal .user-profile-page {overflow-y:auto;overflow-x:hidden;min-height:0;}
 .profile-journal .profile-portrait {position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:18px;margin:0;padding:32px 20px 20px;text-align:center;}
-.profile-journal .profile-portrait-image {position:relative;display:grid;place-items:center;width:132px;height:132px;flex:none;}
-.profile-journal .profile-avatar-upload {position:relative;display:block;width:132px;height:132px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;}
+.profile-journal .profile-portrait-image {position:relative;display:grid;place-items:center;width:144px;height:144px;flex:none;}
+.profile-journal .profile-avatar-upload {position:relative;display:block;width:144px;height:144px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;}
 .profile-journal .profile-avatar-upload:focus-visible {outline:2px solid #a9dfff;outline-offset:5px;}
 .profile-journal .profile-portrait-image::before {content:'';position:absolute;inset:-9px;border:1px solid #9edbff2b;border-radius:50%;box-shadow:0 0 30px #65c9ea12;pointer-events:none;}
 .profile-journal .profile-portrait-image::after {content:'';position:absolute;inset:-9px;border:1px solid transparent;border-top-color:#b7eaff9c;border-radius:50%;animation:lup-profile-orbit 22s linear infinite;pointer-events:none;}
-.profile-journal .profile-portrait .large-avatar {box-sizing:border-box;position:relative;display:block;width:132px;height:132px;margin:0;padding:0;border:2px solid #c9eaff50;border-radius:50%;background:#1d3247;box-shadow:0 12px 32px #020b1b40;animation:none;}
+.profile-journal .profile-portrait .large-avatar {box-sizing:border-box;position:relative;display:block;width:144px;height:144px;margin:0;padding:0;border:2px solid #c9eaff50;border-radius:50%;background:#1d3247;box-shadow:0 12px 32px #020b1b40;animation:none;}
 .profile-journal .profile-portrait .large-avatar .img,.profile-journal .profile-portrait .large-avatar span {box-sizing:border-box;inset:0;width:100%;height:100%;border-radius:inherit;background-position:center;}
 .profile-journal .profile-portrait .large-avatar::after {display:none;}
 .profile-journal .profile-portrait-identity h2 {margin:0;color:#f1f8ff;font:600 23px/1.25 Ubuntu,Roboto,sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere;}

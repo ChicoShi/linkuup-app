@@ -198,7 +198,34 @@ md-input-container .md-input, input, textarea {
 .login .login-credentials md-input-container > label { padding-left: 3px; color: #bdb5d4; font-size: 12px; font-weight: 650; }
 .login .login-credentials input[type=text], .login .login-credentials input[type=password] { color: #f8f7ff; font-size: 16px; }
 .login .login-credentials md-input-container.md-input-focused { border-bottom-color:rgba(214,207,243,.38); box-shadow:none; }.login .login-credentials input:focus, .login .login-credentials input:focus-visible { outline:0; box-shadow:none; }
-.login .login-credentials md-input-container .md-input { position:relative; top:25px; line-height:24px; }
+.login .login-credentials md-input-container { --login-input-top:25px; }
+.login .login-credentials md-input-container .md-input { position:relative; top:var(--login-input-top); line-height:24px; }
+.login .login-credentials .login-password { position:relative; }
+.login .login-credentials .login-password .md-input { padding-inline-end:52px; }
+.login-password-toggle {
+  position:absolute;
+  top:calc(var(--login-input-top) + 2px);
+  inset-inline-end:7px;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:#bce9ff;
+  cursor:pointer;
+}
+.login-password-toggle:hover { background:rgba(146,211,250,.12); }
+.login-password-toggle .material-icons { font-size:21px; }
+.login .tos-line { position:relative; }
+.login .tos-line #cbx { position:absolute; width:1px; height:1px; margin:0; clip-path:inset(50%); }
+.login .tos-line .check { width:24px; height:24px; }
+.login .tos-line #cbx:focus-visible + .check,
+.login .lup-tos-line a:focus-visible,
+.login .login-password-toggle:focus-visible,
+.login .auth-legal button:focus-visible { outline:2px solid #9bdfff; outline-offset:3px; border-radius:5px; }
 
 /* Login refresh: a distinct LinkUUp arrival screen, not a generic form. */
 .login { min-height:100%; background:radial-gradient(circle at 50% -10%,rgba(142,111,255,.28),transparent 42%),linear-gradient(155deg,#10111d 0%,#191a2b 48%,#10131e 100%); }.login > md-content { width:min(100%,820px); max-width:none; min-height:var(--lup-viewport-height,100dvh); background:transparent; box-shadow:none; }
@@ -7900,6 +7927,8 @@ md-backdrop.md-dialog-backdrop { z-index:10010; }
 
 /* The sign-up route is one short decision, not a long form.  Keep its mobile
    composition inside a single phone screen while retaining comfortable taps. */
+.guest-page.auth-shell, .guest-page .auth-canvas, .guest-page .auth-hero-copy { min-width:0; max-width:100%; }
+.guest-page .login-brand-claim { max-width:30ch; white-space:normal; overflow-wrap:anywhere; }
 .register-page .auth-hero-copy { max-width:468px; }
 .register-page .login-brand-claim { max-width:292px; white-space:normal; }
 .register-page .auth-canvas { isolation:isolate; background:#0b1020; }

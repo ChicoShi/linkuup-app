@@ -10,10 +10,10 @@
       <div class="profile-about-kicker" aria-hidden="true"><i class="material-icons">person_outline</i><span>{{'PROFILE_ABOUT_KICKER'|translate}}</span></div>
       <div class="profile-about-route" aria-hidden="true"><span></span><b></b><em></em><i class="material-icons">location_on</i></div>
       <p class="profile-about-me" ng-if="data.profile.displayAbout()">{{data.profile.displayAbout()}}</p>
-      <div class="profile-about-empty" ng-if="!data.profile.displayAbout()">
-        <p>{{ 'PROFILE_ABOUT_EMPTY' | translate }}</p>
+      <div class="profile-about-empty" ng-if="!data.profile.displayAbout() || data.user.isSelf()">
+        <p ng-if="!data.profile.displayAbout()">{{ 'PROFILE_ABOUT_EMPTY' | translate }}</p>
         <button type="button" ng-if="data.user.isSelf()" ng-click="openProfileSettings($event)">
-          <i class="material-icons" aria-hidden="true">edit</i>{{ 'PROFILE_ABOUT_EDIT' | translate }}
+          <i class="material-icons" aria-hidden="true">edit</i>{{ (data.profile.displayAbout() ? 'PROFILE_ABOUT_CHANGE' : 'PROFILE_ABOUT_EDIT') | translate }}
         </button>
       </div>
     </md-list-item-text>

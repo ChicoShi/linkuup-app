@@ -35,3 +35,36 @@ test('closed host sheet does not poll and resumes on reopening',async()=>{
  const {x}=fixture();x.hostVisible=false;await x.tick();assert.equal(x.calls,0);
  x.hostVisible=true;await x.tick();assert.equal(x.calls,1);
 });
+
+test('conversation updates only its log, with no background redraw and no response after the window changes',async()=>{
+ const {x}=fixture();
+ const form={dataset:{order:'n'}};
+ let current=form;
+ x.dialog.open=true;
+ x.dialog.querySelector=()=>current;
+ const updates=[];
+ x.paintConversation=(target,order)=>updates.push([target,order.id]);
+ x.api=async()=>({orders:[{id:'n',messages:[]}]});
+ await x.tick();
+ assert.deepEqual(updates,[[form,'n']]);
+ assert.equal(x.renders,0);
+ let finish;
+ x.api=()=>new Promise(resolve=>{finish=resolve});
+ const pending=x.tick();
+ current={dataset:{order:'n'}};
+ finish({orders:[{id:'n',messages:[]}]});
+ await pending;
+ assert.equal(updates.length,1);
+ assert.equal(x.renders,0);
+});
+
+test('loss of order access closes an open conversation without showing further messages',async()=>{
+ const {x}=fixture(),form={dataset:{order:'a'}};
+ x.dialog.open=true;
+ x.dialog.querySelector=()=>form;
+ x.dialog.close=()=>{x.dialog.open=false};
+ x.api=async()=>({orders:[]});
+ await x.tick();
+ assert.equal(x.dialog.open,false);
+ assert.equal(x.renders,0);
+});

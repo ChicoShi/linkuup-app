@@ -119,3 +119,58 @@ test('Ups reject mismatched/truncated responses and cannot repaint a page after 
  state.values=[2,7,5];const pending=s.init();s.handlers.$destroy();s.data.upConnections=['new page'];await pending;
  assert.deepEqual(s.data.upConnections,['new page']);
 });
+
+test('Status und Biografie werden unabhängig aktualisiert, auch beim Leeren', () => {
+ const s=scope();
+ const settings={CACHE:{LinkUUp:{lup_status:{options:{var:'  Am See  '}}}}};
+ setup('js/pages/profile/lup-profile.js','ProfileCtrl',{$scope:s,SettingsSrvc:settings});
+ const card={JSON:{about_me:'Kurzprofil',lup_status:'alt'},ERRORS:{}};
+ s.data.user=user(1);
+ s.syncOwnProfileAbout(card,{name:'lup_status',options:{var:'neuer Status'}});
+ assert.equal(card.JSON.about_me,'Kurzprofil');
+ assert.equal(s.visibleProfileStatus(card),'Am See');
+ settings.CACHE.LinkUUp.lup_status.options.var='';
+ assert.equal(s.visibleProfileStatus(card),'');
+ settings.CACHE.LinkUUp.lup_status.options.var='neu';
+ card.ERRORS.lup_status='denied';
+ assert.equal(s.visibleProfileStatus(card),'');
+});
+
+test('Beim Profilwechsel werden keine privaten Statuswerte aus dem Cache sichtbar', () => {
+ const s=scope(),settings={CACHE:{LinkUUp:{lup_status:{options:{var:'privat'}}}}};
+ setup('js/pages/profile/lup-profile.js','ProfileCtrl',{$scope:s,SettingsSrvc:settings});
+ s.data.user=user(2); s.data.user.JSON.lup_status='alt';
+ const card={JSON:{},canGloballySee:()=>true};
+ assert.equal(s.visibleProfileStatus(card),'');
+ card.JSON.lup_status='Besuch';
+ assert.equal(s.visibleProfileStatus(card),'Besuch');
+ for(const acl of ['acl_hidden','acl_noone']){
+  card.ACL={lup_status:acl};
+  assert.equal(s.visibleProfileStatus(card),'');
+ }
+ card.ACL={};card.EMPTY={lup_status:true};
+ assert.equal(s.visibleProfileStatus(card),'');
+ card.EMPTY={};card.canGloballySee=()=>false;
+ assert.equal(s.visibleProfileStatus(card),'');
+});
+
+test('High Fives unterscheiden Ausfall und leere Liste und ignorieren verspätete Antworten', async () => {
+ const s=scope(),u=user(1);
+ let n=0,finish;
+ setup('js/pages/cuddles/lup-cuddles.js','CuddlesCtrl',{
+  $scope:s,$routeParams:{id:1},UserSrvc:{withUser:()=>Promise.resolve(u)},
+  CuddleSrvc:{getUserCuddles(){
+   if(++n===1)return Promise.reject('offline');
+   if(n===2)return Promise.resolve({hasMore:()=>false});
+   return new Promise(resolve=>{finish=resolve;});
+  }}
+ },{GWF_User:{ghost:()=>null},console:{log(){},warn(){}}});
+ const loading=s.init();s.init();
+ assert.equal(s.data.cuddlesLoading,true);
+ await loading;assert.equal(n,1);assert.equal(s.data.cuddlesError,true);
+ await s.init();assert.equal(s.data.cuddlesError,false);assert.equal(s.data.cuddlesLoading,false);
+ const last=s.init();await Promise.resolve();s.handlers.$destroy();
+ s.data.cuddles=['other'];
+ finish({hasMore:()=>{throw Error('must not parse')}});await last;
+ assert.deepEqual(s.data.cuddles,['other']);
+});
