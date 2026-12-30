@@ -796,6 +796,7 @@ angular.module('LUP').config(function($routeProvider) {
 		if (user.JSON.relation_incoming) return 'incoming';
 		return user.JSON.relation_pending ? 'pending' : 'new';
 	};
+	var visitorTapWindow = 350;
 	$scope.visitorActionPending = {};
 	$scope.changeVisitorFriend = function(user, action) {
 		if (!$scope.canContactVisitor(user) || !user.isMember() ||
@@ -804,9 +805,21 @@ angular.module('LUP').config(function($routeProvider) {
 		var methods = {new:'addFriend', pending:'cancelFriendRequest', incoming:'acceptFriendRequest', friend:'removeFriend'};
 		if (action === 'decline' && state !== 'incoming') return;
 		var method = action === 'decline' ? 'denyFriendRequest' : methods[state];
-		$scope.visitorActionPending[user.id()] = true;
+		var id = user.id(), started = Date.now();
+		$scope.visitorActionPending[id] = true;
+		function release() { delete $scope.visitorActionPending[id]; }
 		return FriendSrvc[method](user, function() {return $scope.canContactVisitor(user);})
-			.finally(function() {delete $scope.visitorActionPending[user.id()];})
+			.finally(function() {
+				// A fast reply can put the inverse action under the second tap.
+				var remaining = visitorTapWindow - Math.max(0, Date.now() - started);
+				if (!disposed && remaining > 0 &&
+					((state === 'new' && user.JSON.relation_pending) ||
+					 (state === 'pending' && !user.JSON.relation_pending))) {
+					$timeout(release, remaining);
+				} else {
+					release();
+				}
+			})
 			['catch']($scope.catchUnknown);
 	};
 
