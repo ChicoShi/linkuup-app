@@ -230,15 +230,16 @@ html body .profile-page.profile-journal .profile-section-nav button.active :is(s
  background:var(--bio-wash);border:1px solid var(--rail-edge);border-radius:16px;
  padding:7px 12px;color:var(--shore-sub);
 }
-.profile-page.profile-journal .profile-bio {
- box-sizing:border-box;width:min(720px,100%);margin:0 auto;padding:10px 20px 14px;
+.profile-page.profile-journal .profile-bio,
+.profile-journal .profile-facts-panel .profile-facts {
+ box-sizing:border-box;width:min(760px,100%);margin:0 auto;padding:0 20px;
 }
+.profile-page.profile-journal .profile-bio {padding-block:16px 20px}
 .profile-page.profile-journal .profile-bio .profile-about-me {
  margin:0;font:400 15px/1.5 Roboto,sans-serif;color:var(--shore-text);
  white-space:pre-wrap;overflow-wrap:anywhere;
 }
 .profile-page.profile-journal #profile-about-panel > ng-include > md-content p {color:var(--shore-sub);margin:0}
-.profile-journal .profile-facts-panel .profile-facts {margin:0 auto;padding:0 20px}
 .profile-journal .profile-facts-panel .profile-fact-group {margin-bottom:13px}
 .profile-journal .profile-facts-panel .profile-fact-group-heading {margin:0;min-height:28px;color:var(--shore-sub)}
 .profile-journal .profile-fact-grid .profile-fact {
@@ -262,6 +263,7 @@ html[data-theme=light] .profile-journal .profile-facts-panel .profile-fact--lit 
  outline:2px solid var(--ink-action);outline-offset:-2px;
 }
 @media (max-width:359px) {
+ .profile-page.profile-journal .profile-bio,
  .profile-journal .profile-facts-panel .profile-facts {padding-inline:13px}
 }
 
