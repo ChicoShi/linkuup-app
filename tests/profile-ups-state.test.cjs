@@ -100,6 +100,28 @@ test('Unset account basics do not light up as completed profile facts',()=>{
   assert.equal(field.visible,false);assert.equal(field.value,undefined);assert.equal(s.renderProfileSetting(field),'');
  }
 });
+test('Profile status appears only above the actions, even with an incomplete catalogue',()=>{
+ const s=profile(true);
+ s.data.profile={JSON:{lup_status:'Am See',lup_city:'Bremen'}};
+ s.rebuildProfileGroups();
+ const fields=s.data.profileGroups.flatMap(group=>group.fields);
+ assert.equal(s.data.profileStatus,'Am See');
+ assert.equal(fields.some(f=>f.key==='lup_status'),false);
+ assert.equal(fields.find(f=>f.key==='lup_city').value,'Bremen');
+});
+test('Colour preview uses only a visible six-digit colour',()=>{
+ const s=scope();
+ setup('js/pages/profile/lup-profile.js','ProfileCtrl',{$scope:s,SettingsSrvc:{CACHE:{User:{color:{}}}}});
+ s.data.user=user(2);
+ const colour=(value,flags={})=>s.buildProfileGroups({JSON:{color:value},...flags}).flatMap(g=>g.fields).find(f=>f.key==='color');
+ assert.equal(colour('#a7BCff').swatch,'#a7BCff');
+ for(const flags of [{EMPTY:{color:true}},{ERRORS:{color:'denied'}},{ACL:{color:'acl_noone'}}]){
+  assert.equal(colour('#a7bcff',flags).swatch,undefined);
+ }
+ for(const value of ['#12', ['#a7bcff'], 'red', '#a7bcff;background:none']){
+  assert.equal(colour(value).swatch,undefined);
+ }
+});
 function likesSetup(){
  const s=scope(),state={calls:0,fail:false,values:[2,7,3,8,5]},users=new Map([1,2,7,8].map(id=>[id,user(id)]));
  setup('js/pages/likes/lup-likes.js','LikesCtrl',{$scope:s,$routeParams:{id:2},$q:q,UserSrvc:{withUser:async id=>users.get(id)},LikeSrvc:{getLikeList:()=>{state.calls++;return state.fail?Promise.reject('denied'):Promise.resolve(packet(state.values.slice()))}}});

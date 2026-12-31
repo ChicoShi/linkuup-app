@@ -159,6 +159,8 @@
 }
 .guests-view .place-person-actions .place-person-chat {--room-ink:#9bdcfe;--room-disc:linear-gradient(145deg,#69ceff30,#5db8ff12);}
 .guests-view .place-person-friend.is-new {--room-ink:#d1c6ff;--room-disc:linear-gradient(145deg,#aa89fc3d,#9472eb18);}
+.guests-view .place-person-friend.is-friend {--room-ink:#a3ebd7;--room-disc:linear-gradient(145deg,#6fe2bf30,#3fae9612);}
+.guests-view .place-person-friend.is-pending {--room-ink:#ffda99;}
 .guests-view .place-person-friend.is-incoming {--room-ink:#103034;--room-disc:linear-gradient(145deg,#acfbeb,#61dfc2);}
 .guests-view .place-person-decline {--room-ink:#ffb4bc;--room-disc:linear-gradient(145deg,#f9808c26,#ff76830d);}
 .guests-view .place-person-actions button span {display:none;}
@@ -167,6 +169,37 @@
   stroke-linejoin:round;stroke-linecap:round;
 }
 .guests-view .place-person-actions .is-incoming svg {stroke-width:2.3;}
+/* Keep the same strokes mounted. Only confirmed relationship changes move them. */
+.guests-view .place-person-actions .guest-bond {width:22px;height:22px;stroke-width:1.9;}
+.guests-view .guest-bond :is(g,path) {transform-box:view-box;transform-origin:12px 12px;}
+.guests-view .bond-dial {transform:translate(-3.4px,-4.65px) scale(.425);}
+.guests-view .bond-hands {transform:translate(6.7px,-2px);}
+.guests-view .bond-accept,
+.guests-view .bond-recall {opacity:0;transform:rotate(38deg) scale(.5);}
+.guests-view .is-pending .bond-join,
+.guests-view .is-pending .bond-shoulders,
+.guests-view .is-incoming :is(.bond-dial,.bond-shoulders,.bond-hands) {opacity:0;}
+.guests-view .is-pending .bond-shoulders {transform:translateY(-3px) scale(.55);}
+.guests-view .is-incoming .bond-accept,
+.guests-view .is-pending .bond-recall {opacity:1;transform:none;}
+.guests-view .is-pending :is(.bond-dial,.bond-hands) {transform:none;}
+.guests-view .is-pending .bond-hour {transform:rotate(32deg) translateX(1.95px) scaleX(.59);}
+.guests-view .is-pending .bond-minute {transform:translateY(-2.15px) scaleY(.65);}
+.guests-view .is-friend .bond-minute {opacity:0;transform:scaleY(0);}
+.guests-view .place-person-friend::after {
+  content:"";position:absolute;inset:3px;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(145deg,#583f33,#342c32);box-shadow:inset 0 0 0 1px #ffcd7a59;
+  transform:scale(.7);opacity:0;
+}
+.guests-view .place-person-friend.is-pending::after {transform:none;opacity:1;}
+@media (prefers-reduced-motion:no-preference) {
+  .guests-view .place-person-friend::after,
+  .guests-view .guest-bond :is(.bond-dial,.bond-hands,.bond-hour,.bond-minute,.bond-accept,.bond-recall,.bond-shoulders) {
+    transition:transform 340ms cubic-bezier(.22,.82,.22,1.12),opacity 145ms ease;
+  }
+  .guests-view .bond-join {transition:opacity 140ms ease;}
+  .guests-view .is-pending .bond-recall {transition-delay:65ms;}
+}
 .guests-view .place-people-list button:focus-visible {outline:2px solid #a3edff;outline-offset:1px;}
 .guests-view .place-people-list .place-person-actions button:disabled {opacity:.55;}
 @media (max-width:354px) {
@@ -185,6 +218,11 @@
   }
   .guests-view .place-person-actions button span {display:inline;}
   .guests-view .place-person-actions button svg {width:18px;height:18px;}
+  /* The longer withdraw label must not displace the chat action. */
+  .location-page.lup-place .guests-view .place-person .place-person-actions .place-person-friend {
+    display:grid;grid-template-columns:20px 1fr;width:11em;
+  }
+  .guests-view .place-person-actions .guest-bond {width:20px;height:20px;}
 }
 @media (prefers-reduced-motion:no-preference) and (hover:hover) {
   .guests-view .place-person-actions button:hover:not(:disabled) {filter:brightness(1.25);}

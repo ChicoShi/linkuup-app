@@ -13,6 +13,7 @@ angular.module('LUP').config(function($routeProvider) {
 		ChatSrvc, NotificationSrvc, HelpSrvc, DialogSrvc, FriendSrvc) {
 	var swipeInterval = null;
 	var destroyed = false;
+	var cacheVersion = 0;
 	// Hook Service into view
 	$scope.UserSrvc = UserSrvc;
 	$scope.NotificationSrvc = NotificationSrvc;
@@ -272,12 +273,6 @@ angular.module('LUP').config(function($routeProvider) {
 	/////////////////////////////////
 	// --- Notification delete --- //
 	/////////////////////////////////
-	$scope.deleteNotificationIndex = function(index) {
-		console.log('NotificationCtrl.deleteNotificationIndex()', index, $scope.data.notifications.items);
-		var lupNotification = $scope.data.notifications.items[index];
-		return $scope.deleteNotification(lupNotification);
-	};
-
 	$scope.deleteNotification = function(lupNotification) {
 		console.log('NotificationCtrl.deleteNotification()', lupNotification);
 		return NotificationSrvc.deleteNotification(lupNotification).then(
@@ -296,6 +291,8 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.$on('lup-clear-cache', function() {
 		console.log('NotificationCtrl.$on-lup-clear-cache()');
 		$scope.data.loadingChats = null;
+		cacheVersion++;
+		cancelSwipe();
 		$scope.data.notifications.reset();
 	});
 
@@ -305,7 +302,9 @@ angular.module('LUP').config(function($routeProvider) {
 			
 			$scope.data.user = GWF_USER; // TODO: make it data.me in root controller	
 			
-//			$scope.data.notifications.reset();
+//			cacheVersion++;
+		cancelSwipe();
+		$scope.data.notifications.reset();
 			$scope.data.notifications.items = NotificationSrvc.SORTED;
 			
 			HelpSrvc.showHelp('notifications', $translate.instant('HELP_NOTIFICATIONS'));
@@ -335,6 +334,7 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 	$scope.$on('$destroy', function() {
 		destroyed = true;
+		cancelSwipe();
 		clearInterval(swipeInterval);
 		$('#lup-notification-list .lup-swipeable, #lup-notification-list .md-virtual-repeat-scroller').off('.placeEvents');
 	});
@@ -344,89 +344,106 @@ angular.module('LUP').config(function($routeProvider) {
 	///////////////////
 	// --- Swipe --- //
 	///////////////////
-	$scope.swipeStart = null;
-	$scope.swipeDelete = -1;
+	var swipe = null;
+	var deleting = new Set();
+
+	// Virtual rows can be reused before the gesture crosses the threshold.
+	function rowID(row) {
+		var index = $(row).attr('data-index');
+		var item = $scope.data.notifications.items[index];
+		var id = item && Number(item.id());
+		return Number.isSafeInteger(id) && id > 0 &&
+			String(id) === $(row).attr('data-notification-id') ? id : null;
+	}
+
+	function restore(row) {
+		$(row).css('left', 0).css('opacity', '1.0');
+	}
+
+	function endSwipe() {
+		if (!swipe) { return; }
+		if (swipe.document) {
+			swipe.document.removeEventListener('touchstart', cancelSwipe, true);
+		}
+		swipe = null;
+	}
+
+	function cancelSwipe() {
+		if (swipe) { restore(swipe.row); }
+		endSwipe();
+	}
+
+	function swipePoint(e) {
+		if (!e.changedTouches) { return e.touches ? null : e; }
+		if (!e.touches || e.touches.length !== 1 || e.changedTouches.length !== 1) { return null; }
+		var point = e.changedTouches[0];
+		return point.identifier != null && point.identifier === e.touches[0].identifier ? point : null;
+	}
+
 	$scope.initSwipeHandlers = function() {
 		if (destroyed) { return; }
-		
-		$('#lup-notification-list .md-virtual-repeat-scroller').off('scroll.placeEvents').on('scroll.placeEvents', function(event){
+		$('#lup-notification-list .md-virtual-repeat-scroller').off('scroll.placeEvents').on('scroll.placeEvents', function(){
 			NotificationSrvc.notificationScrollTop = $(this).scrollTop();
 		});
-
-		$('#lup-notification-list .lup-swipeable').off('.placeEvents').on('touchstart.placeEvents mousedown.placeEvents', function(evt){
-//			console.log('NotificationCtrl$touchstart()', evt);
-			$(this).css('left', 0);
-			var x = evt.originalEvent.changedTouches ? evt.originalEvent.changedTouches[0].clientX : evt.originalEvent.clientX;
-			$scope.swipeStart = x;
-			$scope.swipeStartY = evt.originalEvent.changedTouches ? evt.originalEvent.changedTouches[0].clientY : evt.originalEvent.clientY;
-			var id = $(this).attr('data-index');
-			$scope.swipeDelete = id;
+		var rows = $('#lup-notification-list .lup-swipeable').off('.placeEvents');
+		rows.on('touchstart.placeEvents mousedown.placeEvents', function(evt) {
+			cancelSwipe();
+			var id = rowID(this);
+			if (!id || deleting.has(id) || !$scope.data.authenticated) { return; }
+			var e = evt.originalEvent;
+			var point = swipePoint(e);
+			if (!point || (!e.changedTouches && e.button !== 0)) { return; }
+			swipe = {id: id, row: this, x: point.clientX, y: point.clientY,
+				finger: e.changedTouches ? point.identifier : null};
+			// A second finger can land outside the list and lift before the next move.
+			if (e.changedTouches && this.ownerDocument) {
+				swipe.document = this.ownerDocument;
+				swipe.document.addEventListener('touchstart', cancelSwipe, true);
+			}
 		});
-		$('#lup-notification-list .lup-swipeable').on('touchend.placeEvents mouseup.placeEvents touchcancel.placeEvents', function(evt){
-//			console.log('NotificationCtrl$touchend()', evt);
-			$scope.swipeStart = null;
-			$scope.swipeDelete = null;
-			$('.lup-swipeable').css('left', 0);
-		});
-		$('#lup-notification-list .lup-swipeable').on('touchmove.placeEvents mousemove.placeEvents', function(evt){
-//			console.log('NotificationCtrl$touchmove()', evt);
-			if ($scope.swipeStart === null) {
-				return;
+		rows.on('touchend.placeEvents mouseup.placeEvents touchcancel.placeEvents', cancelSwipe);
+		rows.on('touchmove.placeEvents mousemove.placeEvents', function(evt) {
+			if (!swipe) { return; }
+			var e = evt.originalEvent;
+			var point = swipePoint(e);
+			if (!point || (e.changedTouches ? point.identifier !== swipe.finger :
+				swipe.finger !== null || e.buttons !== 1)) { return cancelSwipe(); }
+			var left = point.clientX - swipe.x;
+			if (this !== swipe.row || rowID(this) !== swipe.id ||
+				Math.abs(point.clientY - swipe.y) > Math.abs(left)) {
+				return cancelSwipe();
 			}
-
-			var x = evt.originalEvent.changedTouches ? evt.originalEvent.changedTouches[0].clientX : evt.originalEvent.clientX;
-			var left = x - $scope.swipeStart;
-			var y = evt.originalEvent.changedTouches ? evt.originalEvent.changedTouches[0].clientY : evt.originalEvent.clientY;
-			if (Math.abs(y - $scope.swipeStartY) > Math.abs(left)) { $scope.swipeStart = null; return; }
-			if (Math.abs(left) > 5) {
-				$(this).css('left', left);
+			if (Math.abs(left) > 5) { $(this).css('left', left); }
+			if (Math.abs(left) > 128) {
+				var id = swipe.id;
+				endSwipe();
+				animateDeletion(id, this, left);
 			}
-			if ($scope.swipeStart !== null) {
-				if (Math.abs(left) > 128) {
-					$scope.swipeStart = null;
-					var id = $(this).attr('data-index');
-					if ($scope.swipeDelete === id) {
-						$scope.swipeStart = null;
-						$scope.swipeDelete = null;
-						$('.lup-swipeable').css('left', 0);
-						$scope.animateDeletion(id, this, left);
-					}
-				}
-			}
-			
-			// Changed item.... scrolling
-//			var id = $(this).attr('data-index');
-//			console.log(id, $scope.swipeDelete);
-//			if ($scope.swipeDelete !== id) {
-//				$scope.swipeStart = null;
-//				$scope.swipeDelete = null;
-//				$('.lup-swipeable').css('left', 0);
-//			}
 		});
 	};
-	
-	$scope.animateDeletion = function(id, listItem, left) {
-		console.log('NotificationCtrl.animateDeletion()', id, listItem, left);
 
-		// Animate, then delete
-		var completed = function() {
-			var that = this;
-			$scope.deleteNotificationIndex(id).then(function(){
-				$(that).css('left', 0).css('opacity', '1.0');
-				$scope.swipeDelete = -1;
-			})['catch']($scope.catchUnknown);
-		};
-		
-		// Direction
-		var mul = left > 0 ? 1 : -1;
-		
-		// Animate, then delete
-		$(listItem).animate({
-			left: mul * 320,
-			opacity: '0.0',
-		}, 250, 'swing', completed);
-	};
-	
+	function animateDeletion(id, row, left) {
+		var version = cacheVersion;
+		deleting.add(id);
+		function finish() {
+			deleting.delete(id);
+			restore(row);
+		}
+		$(row).animate({left: left > 0 ? 320 : -320, opacity: '0.0'}, 250, 'swing', function() {
+			// A new event may now occupy the old index. Never delete by position.
+			if (destroyed || cacheVersion !== version || !$scope.data.authenticated ||
+				$scope.data.activeTab3 !== 1) { return finish(); }
+			var matches = $scope.data.notifications.items.filter(function(item) {
+				return item && Number(item.id()) === id;
+			});
+			if (matches.length !== 1 || matches[0].working ||
+				NotificationSrvc.SORTED.indexOf(matches[0]) < 0) {
+				return finish();
+			}
+			$scope.deleteNotification(matches[0]).finally(finish);
+		});
+	}
+
 	////////////////////////////////////////
 	// --- Notification comment popup --- //
 	////////////////////////////////////////
