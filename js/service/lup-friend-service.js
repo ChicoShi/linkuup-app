@@ -88,7 +88,12 @@ service('FriendSrvc', function($q, WebsocketSrvc, ErrorSrvc, DialogSrvc, UserSrv
 		};
 		DialogSrvc.confirm(dialogURL, dialogData).then(
 				function() {
-					if (canProceed && !canProceed()) return defer.resolve(null);
+					// A second confirmation must settle its own promise, even while
+					// another operation already owns this user's websocket request.
+					if (FriendSrvc.busy[friend.id()] || (canProceed && !canProceed()) ||
+						(friend.isFriend && !friend.isFriend())) {
+						return defer.resolve(null);
+					}
 					return FriendSrvc.reallyRemoveFriend(friend, defer);
 				},
 				defer.reject.bind(defer));

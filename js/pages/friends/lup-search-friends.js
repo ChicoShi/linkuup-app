@@ -3,16 +3,20 @@ angular.module('LUP').controller('SearchFriendsCtrl', function($scope,
 		UserSrvc, FriendSrvc) {
 	$scope.FriendSrvc = FriendSrvc;
 	
+	var searchVersion = 0;
+	$scope.$on('$destroy', function() { searchVersion++; });
 	$scope.data.friendsearch = '';
 	$scope.data.friendsearchusers = [];
 	
 	$scope.searchFriends = function(query) {
-		console.log('SearchFriendsCtrl.searchFriends()', query);
+		var version = ++searchVersion;
 		$scope.data.friendsearchusers = [];
 		if (query) {
 			UserSrvc.searchUsers(query).then(function(users) {
-				if ($scope.data.friendsearch === query) { $scope.gotNewFriends(users); }
-			}, $scope.gotNewFriendsError)['catch']($scope.catchUnknown);
+				if (version === searchVersion && $scope.data.friendsearch === query) { $scope.gotNewFriends(users); }
+			}, function(error) {
+				if (version === searchVersion) { $scope.gotNewFriendsError(error); }
+			})['catch']($scope.catchUnknown);
 		}
 	};
 	

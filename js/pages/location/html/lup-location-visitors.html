@@ -41,11 +41,18 @@
              ng-click="changeVisitorFriend(user)" ng-disabled="!canContactVisitor(user) || visitorActionPending[user.id()] || FriendSrvc.busy[user.id()]"
              aria-label="{{('PLACE_GUEST_FRIEND_'+visitorFriendState(user))|translate}} · {{user.displayName()}}"
              title="{{('PLACE_GUEST_FRIEND_'+visitorFriendState(user))|translate}}">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ng-switch="visitorFriendState(user)">
-       <path ng-switch-when="incoming" d="m5 12 4.5 4.5L19 7"/>
-       <path ng-switch-when="pending" d="M4 10a8.5 8.5 0 1 1 2 8 M4 4v6h6 M12 8v4l3 2"/>
-       <path ng-switch-when="friend" d="M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7ZM2.5 20a6.5 6 0 0 1 13 0M16 10h6"/>
-       <path ng-switch-default d="M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7ZM2.5 20a6.5 6 0 0 1 13 0M16 10h6m-3-3v6"/>
+      <svg class="guest-bond" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+       <path class="bond-shoulders" d="M2 20a6.6 5.9 0 0 1 13.2 0"/>
+       <g class="bond-dial">
+        <path vector-effect="non-scaling-stroke" d="M3.55 10.4a8.6 8.6 0 1 1 2.02 7.3"/>
+        <path vector-effect="non-scaling-stroke" class="bond-join" d="M5.57 17.7a8.6 8.6 0 0 1-2.02-7.3"/>
+       </g>
+       <path class="bond-recall" d="M3 5.4 3.55 10.4 8.5 9.7"/>
+       <g class="bond-hands">
+        <path class="bond-hour" d="M8.7 12h6.6"/>
+        <path class="bond-minute" d="M12 8.7v6.6"/>
+       </g>
+       <path class="bond-accept" d="m5 12 4.5 4.5L19 7"/>
       </svg>
       <span>{{('GUESTS_ACTION_'+visitorFriendState(user))|translate}}</span>
      </button>
