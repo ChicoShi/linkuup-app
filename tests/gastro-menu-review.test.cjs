@@ -12,3 +12,12 @@ test('admin menu workspace has audit but no order table or balance',()=>{
 test('card publication available before tables; order publication remains blocked',()=>{
  const c={state:{venue:{name:'Bar'},menuReady:true,menu:[{available:true}],tablesReady:false,tableCount:20,orderingEnabled:false,menuPublished:false},esc};const html=fn('setup','board',c)();assert.match(html,/<button id="publish-menu" >Karte sichtbar machen/);assert.match(html,/<button id="publish" class="primary" disabled>/);
 });
+test('hidden guest menu retains access to receipts and distinguishes publication from an empty search',()=>{
+ const ctx={state:{venue:{name:'Test'},menuPublished:false,orderingEnabled:false},tab:'menu',table:'',esc,locationNotice:()=>'',myOrders:()=>'<article>Beleg</article>'};
+ const guest=fn('guest','orderProgress',ctx);
+ assert.match(guest(),/id="refresh-menu"/);
+ assert.doesNotMatch(guest(),/menu-query|keine passenden Artikel/i);
+ ctx.tab='orders';
+ assert.match(guest(),/<article>Beleg/);
+ assert.doesNotMatch(guest(),/refresh-menu/);
+});

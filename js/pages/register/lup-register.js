@@ -23,10 +23,7 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.ConfigSrvc = ConfigSrvc;
 	
 	$scope.init = function() {
-//		if ($scope.data.authenticated) {
-			console.log('RegisterCtrl.init()');
-			$scope.data.tosLine = AuthSrvc.tosLine();
-//		}
+		$scope.data.tosLine = AuthSrvc.tosLine().replace(/<a /g, '<a href="" ');
 	};
 	
 	$scope.captchaUrl = function() {
@@ -78,5 +75,6 @@ angular.module('LUP').config(function($routeProvider) {
 	// --- Events --- //
 	////////////////////
 	$scope.$on('lup-inited', $scope.init);
+	$scope.$on('$translateChangeSuccess', $scope.init);
 	$scope.$on('$viewContentLoaded', $scope.init);
 });

@@ -9,7 +9,8 @@ header('Expires: 0');
 /* Keep a deployable cache marker in tracked code.  The local PHP config is
  * intentionally ignored by git, so a view repair must not depend on a local
  * version bump to reach browsers after a pull request is deployed. */
-$v = sprintf("?v=%s-glas-fenster20261225", LUPConfig::$VERSION);
+$lupBuild = LUPConfig::$VERSION . '-linkuup-chat-1230c';
+$v = '?v=' . $lupBuild;
 $min = LUPConfig::$MIN;
 $publicBase = 'https://app.www.linkuup.de';
 $shareImage = "{$publicBase}/images/lup-wapp-icon.png";
@@ -23,7 +24,7 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
 <head>
   <meta charset="utf-8" />
 	<meta name="google" content="notranslate" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>LinkUUp – Zusammen unterwegs</title>
   <meta name="description" content="LinkUUp bringt Menschen, Orte und gemeinsame Erlebnisse zusammen." />
   <meta name="application-name" content="LinkUUp" />
@@ -108,7 +109,16 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <link rel="stylesheet" href="css/lup-place-atmosphere.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-glass-frame.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-glas.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-view-stability.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-dialog-studio.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-room-presence.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-dialogs.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-controls-151.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-continuity.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-horizon.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-day.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-waterfront.css<?=$v?>">
+  <script src="js/lup-horizon.js<?=$v?>"></script>
 
 </head>
 
@@ -124,7 +134,7 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   </div>
 
 <script type="text/javascript">
-window.LUP_BUILD = <?=json_encode(LUPConfig::$VERSION . '-glas-fenster20261225')?>;
+window.LUP_BUILD = <?=json_encode($lupBuild)?>;
 window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
 </script>
 
@@ -161,6 +171,7 @@ window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
   <script src="js/util/gwf-debug.js<?=$v?>"></script>
   <script src="js/util/gwf-string-util.js<?=$v?>"></script>
 	<script src="js/util/lup-viewport.js<?=$v?>"></script>
+	<script src="js/util/lup-chat-tail.js<?=$v?>"></script>
 
   <script src="js/model/gdo-profile.js<?=$v?>"></script>
   <script src="js/model/lup-comment.js<?=$v?>"></script>
@@ -185,6 +196,8 @@ window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
   <script src="js/effects/lup-effect.js<?=$v?>"></script>
   <script src="js/directives/compile.js<?=$v?>"></script>
   <script src="js/directives/lup-avatar.js<?=$v?>"></script>
+  <script src="js/directives/lup-room-signal.js<?=$v?>"></script>
+  <script src="js/directives/lup-accent-picker.js<?=$v?>"></script>
   <script src="js/directives/lup-message-state.js<?=$v?>"></script>
   <script src="js/directives/ng-enter.js<?=$v?>"></script>
   <script src="js/directives/ng-file-select.js<?=$v?>"></script>

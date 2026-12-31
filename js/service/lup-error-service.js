@@ -4,12 +4,16 @@ angular.module('LUP')
 	
 	var ErrorSrvc = this;
 	ErrorSrvc.isProximityError = function(text) {
-		// Websocket releases have returned this restriction both as a translation
-		// and as the symbolic server key. Keep the recognition deliberately broad
-		// so a locale change cannot fall back to the legacy browser-looking alert.
-		return /err_user_not_near|(?:nicht|not).{0,56}(?:n[aä]he|near)/i.test(String(text || ''));
+		// A missing GPS fix can mention nearby places in a second sentence.
+		// Only a negated proximity statement belongs in the encounter dialog.
+		return /\berr_user_not_near\b|\bnicht\s+(?:mehr\s+)?(?:in\s+(?:\w+\s+){0,3}n[äa]he|nah(?:e)?(?:\s+genug)?)\b|\bnot\s+(?:close\s+enough|near(?:by)?)\b/i.test(String(text || ''));
 	};
 	ErrorSrvc.showProximityError = function() {
+		// A late encounter error must not cover sign-in. The server still
+		// validates every encounter. GPS and credential errors stay visible.
+		if (/^#!?\/(?:login|guest-login|signup|recovery)(?:[?/#]|$)/.test(window.location && window.location.hash)) {
+			return $q.resolve();
+		}
 		return DialogSrvc.confirm('js/dialogs/lup-proximity-dialog.html', {}).catch(function() {});
 	};
 

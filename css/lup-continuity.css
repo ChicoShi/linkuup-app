@@ -1,0 +1,144 @@
+/* One visual vocabulary for discovery, people, rooms and personal settings.
+   The user's accent and the distinct Up / destructive colors are independent. */
+:root {
+  --lup-tide: #90ecd9;
+  --lup-ice: #a7d6ff;
+  --lup-choice: linear-gradient(115deg,var(--lup-tide),var(--lup-ice));
+  --lup-turn: 180ms;
+  --lup-ease: cubic-bezier(.2,.72,.24,1);
+  --lup-night: #0d1d35;
+  --lup-copy: #bfd2e7;
+  --lup-bay: radial-gradient(ellipse at 87% 13%,#21476a80,transparent 58%),
+    radial-gradient(ellipse at 0% 50%,#283a7459,transparent 69%),
+    linear-gradient(173deg,#12213a,#0c172d 76%);
+}
+
+/* Paint the stage before route templates and avatars are available. */
+body:has(> ng-view), body > :is(ng-view,[ng-view]) { background-color:var(--lup-night); }
+.lup-place { --place-muted:var(--lup-copy); --place-mint:var(--lup-tide); }
+.lup-place .place-shell,
+.profile-journal.profile-page .user-profile-page,
+.navigator-view > md-content.greybg { background:var(--lup-bay); }
+.lup-place .place-shell::before {
+  opacity:.22;
+  mask-image:linear-gradient(to bottom,#000,transparent 46%,#000);
+}
+.lup-place.place-settings .place-shell::before { opacity:.15; }
+.lup-place:is(.place-inbox,.place-friends) .place-social-heading {
+  isolation:isolate;
+  padding-top:clamp(8px,2vh,18px);
+}
+.lup-place:is(.place-inbox,.place-friends) .place-social-heading::before {
+  position:absolute;
+  z-index:-1;
+  inset:-16px -12px auto auto;
+  width:min(87%,410px);
+  height:118px;
+  margin:0;
+  pointer-events:none;
+  background:url(../images/lup-room-light.svg) no-repeat center / 100% 100%;
+  mask-image:linear-gradient(100deg,transparent 18%,#000 92%);
+  opacity:.58;
+}
+.lup-place :is(.place-social-heading,.settings-heading) .place-eyebrow {color:var(--lup-tide);}
+.lup-place :is(.place-inbox-panel,.place-content) :is(.place-thread,.place-event-card,.place-friend) {
+  background:linear-gradient(130deg,#203958ec,#12213ad9);
+  border:1px solid #a7d6ff30;
+  border-radius:18px;
+  box-shadow:inset 0 1px #effaff0a;
+}
+.lup-place .place-inbox-panel :is(.place-thread.is-unread,.lup-notification-unread .place-event-card) {
+  background:linear-gradient(110deg,#214358f2,#193452ea);
+  border-color:#90ecd957;
+}
+.lup-place .place-private-chat .place-bubble {background:#162e4a;}
+.lup-place .place-private-chat .lup-own-msg .place-bubble {background:#21435c;}
+
+/* A short mint-to-ice line joins the two visual endpoints of each page.
+   Only the line and title move. Fixed overlays, focus, chat and scroll stay put. */
+body :is(md-toolbar.lup-top-bar.place-topbar .md-toolbar-tools,.navigator-view .nav-topbar)::after {
+  content:"";
+  display:block;
+  position:absolute;
+  pointer-events:none;
+  inset:auto 8% 0;
+  height:1px;
+  opacity:.35;
+  background:linear-gradient(90deg,transparent,var(--lup-tide) 27%,var(--lup-ice) 65%,transparent);
+  transform-origin:30% center;
+}
+.lup-top-bar.place-topbar .md-toolbar-tools {position:relative;}
+.navigator-view header.nav-topbar {position:relative;}
+.lup-place .place-inbox-switch,
+.location-page.lup-place md-tabs.place-tabs > md-tabs-wrapper {
+  background:#07142796;
+  border-color:#a7d6ff30;
+}
+.profile-page.profile-journal .profile-section-nav {
+  width:min(calc(100% - 40px),720px);
+  padding:4px;
+  border-radius:17px;
+  gap:4px;
+  border:1px solid #a7d6ff30;
+  background:#07142796;
+}
+.profile-page.profile-journal .profile-section-nav button {
+  color:var(--lup-copy);
+  height:44px;
+  border-radius:12px;
+}
+.profile-page.profile-journal .profile-section-nav button::before,
+.profile-page.profile-journal .profile-section-nav button::after {display:none;}
+.lup-place .place-inbox-switch button.active,
+.profile-page.profile-journal .profile-section-nav button.active,
+.location-page.lup-place md-tabs.place-tabs md-tab-item.md-active {
+  background:var(--lup-choice);
+  color:var(--lup-night);
+  box-shadow:inset 0 1px #ffffff42;
+}
+.profile-page.profile-journal .profile-section-nav button .material-icons {
+  color:inherit;
+  text-shadow:none;
+}
+.lup-place .place-inbox-panel.ng-leave,
+.profile-body [role="tabpanel"]:is(.ng-leave,.ng-hide-add) {display:none;pointer-events:none;}
+
+@media (prefers-reduced-motion:no-preference) {
+  :is(md-toolbar.lup-top-bar.place-topbar .md-toolbar-tools,.navigator-view .nav-topbar)::after {
+    animation:lup-route-line 340ms var(--lup-ease);
+  }
+  .lup-place :is(.place-social-heading,.settings-heading,.place-voices-intro),
+  .navigator-view .nav-location-search,
+  .location-page.lup-place .place-tabs md-tab-content.md-active .guest-heading {
+    animation:lup-route-title var(--lup-turn) var(--lup-ease);
+  }
+  .place-inbox-panel:not(.ng-leave), .profile-body [role="tabpanel"]:not(.ng-hide),
+  .location-page.lup-place .place-tabs md-tab-content.md-active > div {
+    animation:lup-route-panel var(--lup-turn) var(--lup-ease);
+  }
+  .lup-place .place-inbox-switch button, .profile-page.profile-journal .profile-section-nav button,
+  .place-topbar .md-toolbar-tools .place-icon-button,.navigator-view .nav-topbar-control {
+    transition:background-color .14s var(--lup-ease),box-shadow .14s var(--lup-ease);
+  }
+}
+@keyframes lup-route-line {from {transform:scaleX(.14);opacity:.88;}}
+@keyframes lup-route-title {from {transform:translate3d(0,4px,0);opacity:.82;}}
+@keyframes lup-route-panel {from {opacity:.85;}}
+@media (forced-colors:active) {
+  .lup-place .place-inbox-switch button.active,.profile-journal .profile-section-nav button.active,
+  .location-page.lup-place md-tabs.place-tabs md-tab-item.md-active {outline:2px solid Highlight;outline-offset:-3px;}
+}
+
+/* Reserve the same row for empty, filled and focused credential labels. */
+.login.auth-shell .auth-panel .login-credentials md-input-container > label:not(.md-container-ignore) {
+  top:3px;
+  bottom:auto;
+  transform:none;
+  transition:color .14s ease;
+  line-height:15px;
+  max-width:100%;
+}
+@media (prefers-reduced-motion:reduce) {
+  .login.auth-shell .auth-panel .login-credentials md-input-container > label:not(.md-container-ignore),
+  .profile-page.profile-journal .profile-section-nav button {transition:none;}
+}

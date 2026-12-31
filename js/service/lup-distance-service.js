@@ -15,23 +15,32 @@ angular.module('LUP').service('DistanceSrvc', function($mdDialog, ConfigSrvc, Er
 	DistanceDialogController.$inject = ['$scope', '$mdDialog'];
 	function DistanceDialogController($scope, $mdDialog) {
 		$scope.data = {meters: 100, creditsPerKM: ConfigSrvc.toleranceCreditsKM(), buying: false};
-		$scope.cancel = function() { $mdDialog.cancel(); };
+		$scope.rangeMeters = $scope.data.meters;
+		$scope.cancel = function() { if (!$scope.data.buying) $mdDialog.cancel(); };
+		$scope.validMeters = function() {
+			return Number.isInteger($scope.data.meters) && $scope.data.meters >= 1 && $scope.data.meters <= 1000;
+		};
 		$scope.cost = function() {
-			var meters = Math.max(1, Math.min(1000, Math.round(Number($scope.data.meters) || 1)));
+			if (!$scope.validMeters()) return null;
+			var meters = $scope.data.meters;
 			// Match the server rule exactly: no fractional Credits and never undercharge.
 			return Math.ceil(meters * $scope.data.creditsPerKM / 1000);
 		};
-		$scope.update = function() {
-			$scope.data.meters = Math.max(1, Math.min(1000, Math.round(Number($scope.data.meters) || 1)));
+		$scope.update = function(meters) {
+			if ($scope.data.buying) return;
+			if (meters !== undefined) $scope.data.meters = meters;
+			if ($scope.validMeters()) $scope.rangeMeters = $scope.data.meters;
 		};
 		$scope.buy = function() {
-			$scope.update();
+			if ($scope.data.buying || !$scope.validMeters()) { return; }
+			var meters = $scope.data.meters;
+			var cost = $scope.cost();
 			$scope.data.buying = true;
-			var request = new GWS_Message().cmd(0x1168).sync().write16($scope.data.meters);
+			var request = new GWS_Message().cmd(0x1168).sync().write16(meters);
 			return WebsocketSrvc.sendBinary(request).then(function(reply) {
 				var credits = reply.read32(), boost = reply.readFloat();
 				window.GWF_USER.update({user_credits: credits});
-				$mdDialog.hide({meters: $scope.data.meters, credits: $scope.cost(), boost: boost});
+				$mdDialog.hide({meters: meters, credits: cost, boost: boost});
 			}, function(error) {
 				$scope.data.buying = false;
 				return ErrorSrvc.websocketError(error);

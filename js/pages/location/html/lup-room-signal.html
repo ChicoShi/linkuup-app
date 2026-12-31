@@ -1,0 +1,14 @@
+<div class="room-ribbon" ng-class="{'has-signal':signal.length}">
+ <div class="room-faces" aria-hidden="true">
+  <span ng-repeat="face in faces track by face.id()" ng-class="{'room-dock':signal[0].join && signal[0].person.id() === face.id()}"><lup-avatar ng-user="face"></lup-avatar></span>
+  <span ng-if="count > 5" class="room-extra">+{{count-5}}</span>
+ </div>
+ <div class="room-arrivals" role="status" aria-atomic="true">
+  <span ng-repeat="change in signal" class="room-change" ng-class="change.join ? 'arriving' : 'departing'">
+   <span class="room-flight" aria-hidden="true"><lup-avatar ng-user="change.person"></lup-avatar><i class="room-spark" ng-if="!change.join"></i></span>
+   <bdi>{{change.person.displayName()}}</bdi>
+   <span>{{(change.join ? 'ROOM_SIGNAL_JOIN' : 'ROOM_SIGNAL_PART')|translate}}</span>
+  </span>
+ </div>
+ <span class="room-idle" ng-if="compact && !signal.length">{{count}} {{(count === 1 ? 'GUESTS_ONE' : 'GUESTS_MANY')|translate}}</span>
+</div>

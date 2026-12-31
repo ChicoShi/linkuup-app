@@ -1,0 +1,42 @@
+/* Keep a departing route out of layout while Angular finishes its teardown.
+   The production shell uses an element, the local preview uses the attribute. */
+body > ng-view.ng-leave,
+body > [ng-view].ng-leave {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  display: none;
+}
+.profile-journal .profile-portrait > .profile-portrait-image.ng-leave {
+  display: none;
+}
+
+.lup-avatar > .lup-avatar-placeholder {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #324b70, #192945);
+  color: #b6d6f4;
+}
+.lup-avatar > .lup-avatar-placeholder[hidden] { display: none; }
+.lup-avatar > .lup-avatar-placeholder svg { width: 65%; height: 65%; }
+.lup-avatar.md-avatar > img.img {
+  display: block;
+  object-fit: cover;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Never show controls from two different images during an Angular leave. */
+.gallery-viewer .photo-stage .photo-actions.ng-leave,
+.gallery-viewer .photo-stage .photo-actions > .ng-leave,
+.gallery-viewer .photo-discussion.ng-leave {
+  display:none;
+  pointer-events:none;
+}
+
+/* A leaving view can keep its own display from the layout host. Its fixed
+   descendants and Material's visible active tab must not paint over the next. */
+body > :is(ng-view,[ng-view]).ng-leave > :is(.lup-place,.navigator-view,.profile-page,.auth-shell) {
+  display:none;
+  pointer-events:none;
+}

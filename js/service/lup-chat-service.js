@@ -13,7 +13,8 @@ angular.module('LUP').service('ChatSrvc', function($rootScope, $q,
 	// Small, live event summary shown above a room conversation. Keep only the
 	// newest relevant event of each type; full history remains in the chat.
 	ChatSrvc.EVENTS = {shout: null, join: null};
-	ChatSrvc.UNREAD = 0;
+	// Null until the first server count. Unopened threads only have metadata.
+	ChatSrvc.UNREAD = null;
 	ChatSrvc.CHATS_LOADED = false;
 	ChatSrvc.CHATS_LOADING = null;
 
@@ -91,10 +92,15 @@ angular.module('LUP').service('ChatSrvc', function($rootScope, $q,
 	
 	ChatSrvc.sendMessage = function(room, message) {
 		console.log('ChatSrvc.sendMessage()', room, message);
-		var gwsMessage = new GWS_Message().cmd(0x1107);
+		// The server replies to the sender separately from the room broadcast.
+		// Hold the draft until that reply arrives and render the echo exactly once.
+		var gwsMessage = new GWS_Message().cmd(0x1107).sync();
 		gwsMessage.write32(room.id());
 		gwsMessage.writeString(message);
-		return WebsocketSrvc.sendBinary(gwsMessage);
+		return WebsocketSrvc.sendBinary(gwsMessage).then(function(reply) {
+			if (!reply || reply.readCmd() !== 0x1107) { return $q.reject('err_websocket_connection'); }
+			$rootScope.$broadcast('gws-ws-message', reply);
+		});
 	};
 
 	/** Send a paid broadcast without pretending the sender joined every room. */
@@ -194,18 +200,27 @@ angular.module('LUP').service('ChatSrvc', function($rootScope, $q,
 		console.log('ChatSrvc.reset()');
 		ChatSrvc.QUERIES = [];
 		ChatSrvc.MESSAGES = {};
+		ChatSrvc.UNREAD = null;
 		ChatSrvc.loadingState = null;
 		ChatSrvc.CHATS_LOADED = false;
 		ChatSrvc.CHATS_LOADING = null;
 	};
 	
+	ChatSrvc.receiveQuery = function(message) {
+		var thread = ChatSrvc.forMessage(message);
+		if (ChatSrvc.UNREAD !== null && thread.messages.indexOf(message) < 0 && !message.readMyself()) {
+			ChatSrvc.UNREAD++;
+		}
+		thread.addNewMessage(message);
+	};
+
 	ChatSrvc.unreadMessages = function() {
+		if (ChatSrvc.UNREAD !== null) return ChatSrvc.UNREAD;
 		var count = 0;
 		for (var i in ChatSrvc.QUERIES) {
 			var query = ChatSrvc.QUERIES[i];
 			count += query.unreadCount();
 		}
-		ChatSrvc.UNREAD = count;
 		console.log('ChatSrvc.unreadMessages()', count);
 		return count;
 	};
@@ -213,11 +228,15 @@ angular.module('LUP').service('ChatSrvc', function($rootScope, $q,
 	ChatSrvc.parseQueryMessageRead = function(gwsMessage) {
 		console.log('ChatSrvc.parseQueryMessageRead()', gwsMessage);
 		var msgId = gwsMessage.read32();
-		var message = ChatSrvc.getMessage(msgId);
+		var message = ChatSrvc.MESSAGES[msgId];
 		if (message) {
+			var wasUnread = !message.readMyself();
 			message.JSON.lupqm_delivered = gwsMessage.read32();
 			message.JSON.lupqm_read = gwsMessage.read32();
 			message.JSON.lupqm_ack = gwsMessage.read8();
+			if (ChatSrvc.UNREAD !== null && wasUnread && message.isRead() && ChatSrvc.forThreadId(message.threadId())) {
+				ChatSrvc.UNREAD = Math.max(0, ChatSrvc.UNREAD - 1);
+			}
 			message.pending = false;
 		}
 		return message;
@@ -235,6 +254,8 @@ angular.module('LUP').service('ChatSrvc', function($rootScope, $q,
 					var message = ChatSrvc.parseQueryMessageRead(gwsMessage);
 					$rootScope.updateNotificationCount();
 					return message;
+				})['finally'](function() {
+					queryMessage.pending = false;
 				});
 	};
 	
@@ -319,6 +340,7 @@ angular.module('LUP').service('ChatSrvc', function($rootScope, $q,
 				thread.addMessage(ChatSrvc.loadMessage(response));
 			}
 			thread.loading = null;
+			$rootScope.updateNotificationCount();
 			return thread;
 		}, function(error) {
 			thread.loading = null;
@@ -340,7 +362,11 @@ angular.module('LUP').service('ChatSrvc', function($rootScope, $q,
 		var numDeleted = gwsMessage.read32();
 		var index = ChatSrvc.QUERIES.indexOf(chat);
 		if (index > -1) {
+			if (ChatSrvc.UNREAD !== null) {
+				ChatSrvc.UNREAD = Math.max(0, ChatSrvc.UNREAD - chat.unreadCount());
+			}
 			ChatSrvc.QUERIES.splice(index, 1);
+			$rootScope.updateNotificationCount();
 		}
 		ErrorSrvc.showMessage(t('MSG_CHAT_DELETED', {amount:numDeleted}));
 		return gwsMessage;

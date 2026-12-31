@@ -8,9 +8,24 @@ angular.module('LUP').config(function($routeProvider) {
 		},
 	});
 ;
-}).controller('SettingsCtrl', function($scope, $rootScope, $q, $translate, SettingsSrvc, CountrySrvc, TimezoneSrvc, GDTRendererSrvc, ErrorSrvc) {
+}).controller('SettingsCtrl', function($scope, $rootScope, $q, $translate, SettingsSrvc, CountrySrvc, TimezoneSrvc, GDTRendererSrvc, ErrorSrvc, $timeout, $document) {
 
 	$scope.data.title = 'TITLE_SETTINGS';
+	var focusField = SettingsSrvc.focusField;
+	SettingsSrvc.focusField = null;
+	$scope.focusProfileSetting = function(setting) {
+		var key = setting.name;
+		if ((key !== 'lup_status' && key !== 'about_me') || focusField !== key) return;
+		focusField = null;
+		$timeout(function() {
+			if ($scope.$$destroyed || $scope.data.settingsSection !== 'identity') return;
+			var field = $document[0].querySelector('.place-settings [data-setting="' + key + '"] :is(input,textarea)');
+			if (field) {
+				field.focus({preventScroll:true});
+				field.scrollIntoView({block:'center'});
+			}
+		}, 0, false);
+	};
 	$scope.data.groups = [];
 	$scope.data.settingsSection = 'identity';
 	const ACLS = ['acl_all', 'acl_guests', 'acl_members', 'acl_friend_friends', 'acl_friends', 'acl_noone'];
@@ -127,24 +142,22 @@ angular.module('LUP').config(function($routeProvider) {
 		return icons[setting && setting.name] || 'tune';
 	};
 
-	$scope.isDateSetting = function(setting) {
-		return $scope.inputType(setting) === 'date';
-	};
-
-	$scope.enumLabel = function(value) {
-		return value;
-	};
+	// ngModel requires a Date even for a time without a calendar date.
+	function inputValue(setting, value) {
+		var result = GDTRendererSrvc.valueForSetting(setting, value);
+		if ($scope.inputType(setting) === 'time' && typeof result === 'string') {
+			var time = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(result);
+			if (time) { return new Date(1970, 0, 1, +time[1], +time[2], +(time[3] || 0)); }
+		}
+		return result;
+	}
 
 	$scope.data.countries = CountrySrvc.CACHE || [];
 	$scope.data.timezones = TimezoneSrvc.options();
-	// LinkUUp deliberately ships these six UI languages. Language ISO codes do
-	// not always map to a country, hence the explicit flag mapping for English.
+	// Nur Sprachen mit eigener Datei in locale/ anbieten.
 	$scope.data.languages = [
 		{id: 'en', text: 'English', flag: 'gb'},
 		{id: 'de', text: 'Deutsch', flag: 'de'},
-		{id: 'it', text: 'Italiano', flag: 'it'},
-		{id: 'fr', text: 'Français', flag: 'fr'},
-		{id: 'es', text: 'Español', flag: 'es'},
 		{id: 'ko', text: '한국어', flag: 'kr'},
 	];
 
@@ -215,14 +228,17 @@ angular.module('LUP').config(function($routeProvider) {
 		return setting.acl === null ? [] : ACLS;
 	};
 
-	$scope.aclAllowed = function(setting, relation) {
+	$scope.profileLimit = function(relation) {
 		var profile = SettingsSrvc.setting('profile_visibility');
-		var profileRelation = profile && profile.options && (profile.options.var || profile.options.selected);
-		var profileRank = ACLS.indexOf(profileRelation);
+		var limit = profile && profile.options && (profile.options.var || profile.options.selected);
+		var profileRank = ACLS.indexOf(limit);
 		var relationRank = ACLS.indexOf(relation);
-		return profileRank < 0 || relationRank < 0 || relationRank >= profileRank || setting.acl === relation;
+		return relationRank >= 0 && profileRank > relationRank ? limit : null;
 	};
-	
+	$scope.aclAllowed = function(setting, relation) {
+		return !$scope.profileLimit(relation) || setting.acl === relation;
+	};
+
 	$scope.settingsLoading = false;
 	$scope.canLoadSettings = function() {
 		// A route change briefly resets data.authenticated while the root
@@ -271,7 +287,7 @@ angular.module('LUP').config(function($routeProvider) {
 						setting.renderer = GDTRendererSrvc.forSetting(setting);
 						var selected = setting.options.var !== undefined && setting.options.var !== null ? setting.options.var : setting.options.selected;
 						setting.value = selected && typeof selected === 'object' ? (typeof selected.id === 'function' ? selected.id() : (selected.id !== undefined ? selected.id : (selected.value !== undefined ? selected.value : selected))) : selected;
-						setting.value = GDTRendererSrvc.valueForSetting(setting, setting.value);
+						setting.value = inputValue(setting, setting.value);
 						if (setting.renderer.source === 'enum' && !setting.options.notNull && (setting.value === null || setting.value === '')) {
 							setting.value = '0';
 						}
@@ -341,9 +357,11 @@ angular.module('LUP').config(function($routeProvider) {
 		setting.saveFailed = false;
 		setting.saving = true;
 		SettingsSrvc.changeSetting(setting, savedValue, savedACL, visibilityOnly).then(function() {
-			setting.saved = true;
-			if (setting.value === savedValue) { setting.initialValue = savedValue; }
-			if (setting.acl === savedACL) { setting.initialACL = savedACL; }
+			// Bei A → B → A ist B nach der ersten Antwort der bestätigte Stand.
+			// Die wartende Änderung muss sich mit diesem Stand vergleichen.
+			if (!visibilityOnly) { setting.initialValue = savedValue; }
+			setting.initialACL = savedACL;
+			setting.saved = setting.value === setting.initialValue && setting.acl === setting.initialACL;
 			if (!visibilityOnly && setting.module === 'Language' && setting.name === 'language') {
 				return SettingsSrvc.useLanguage(savedValue).then(function() {
 					return $rootScope.applyLanguage(savedValue, true);
@@ -351,6 +369,7 @@ angular.module('LUP').config(function($routeProvider) {
 			}
 		}, function(gwsMessage) {
 			setting.saveFailed = true;
+			if ($scope.choice && $scope.choice.setting === setting) { $scope.dismissChoice(); }
 			// Do not overwrite text that was entered after this request started.
 			if (setting.value === savedValue) { setting.value = setting.initialValue; }
 			if (setting.acl === savedACL) { setting.acl = setting.initialACL; }
@@ -378,34 +397,102 @@ angular.module('LUP').config(function($routeProvider) {
 		return setting && (setting.acl || setting.initialACL) || 'acl_all';
 	};
 
-	$scope.toggleVisibility = function(setting, event) {
-		if (event) { event.preventDefault(); event.stopPropagation(); }
-		if (!setting || setting.saving) { return; }
-		setting.visibilityOpen = !setting.visibilityOpen;
+	const AUDIENCE_ICONS = {
+		acl_all:'public', acl_guests:'person_outline', acl_members:'badge',
+		acl_friend_friends:'groups', acl_friends:'people_outline', acl_noone:'lock_outline', acl_hidden:'lock_outline'
+	};
+	$scope.choiceIcon = function(value) {
+		return AUDIENCE_ICONS[value] || 'radio_button_unchecked';
+	};
+	$scope.isAudienceValue = function(value) {
+		return !!AUDIENCE_ICONS[value];
+	};
+	$scope.choiceLabel = function(value) {
+		if (value === 'acl_hidden') { return 'SETTINGS_AUDIENCE_HIDDEN'; }
+		return value == null || value === '' || value === '0' ? 'PLEASE_SELECT' : value;
 	};
 
-	$scope.selectVisibility = function(setting, relation, event) {
-		if (event) { event.preventDefault(); event.stopPropagation(); }
-		if (!setting || setting.saving || !relation || !$scope.aclAllowed(setting, relation)) { return; }
-		setting.acl = relation;
-		setting.visibilityOpen = false;
-		$scope.changeVisibility(setting);
+	// A field ACL, the profile setting and ordinary enum values have different
+	// permission rules and wire formats, even when they use identical labels.
+	function valuesFor(setting, kind) {
+		if (kind === 'field' || kind === 'profile') { return $scope.aclChoices(setting); }
+		var options = setting.options;
+		var values = Object.values(options.enumValues).map(String).filter(function(value) {
+			return value !== 'acl_hidden';
+		});
+		if (!options.notNull && values.indexOf('0') < 0) { values.unshift('0'); }
+		return values;
+	}
+
+	var dialog, opener;
+	$scope.openChoice = function(setting, kind, event) {
+		if (!setting || $scope.choice || (kind === 'field' && setting.acl == null)) { return; }
+		dialog = document.getElementById('lup-settings-choice');
+		opener = event.currentTarget;
+		var current = kind === 'field' ? $scope.visibilityLabel(setting) : setting.value;
+		var options = valuesFor(setting, kind).map(function(value) {
+			return {value:value, selected:String(current) === value,
+				locked:kind === 'field' && !$scope.aclAllowed(setting, value)};
+		});
+		var choice = $scope.choice = {
+			setting:setting, kind:kind, options:options,
+			title:kind === 'profile' ? 'SETTINGS_PROFILE_AUDIENCE' : setting.displayLabel,
+			limited:options.some(function(option) { return option.locked; })
+		};
+		// Let ng-repeat render first. The native modal keeps the rest of the
+		// page inert, including keyboard navigation and the desktop sidebar.
+		$timeout(function() {
+			if ($scope.choice !== choice || !dialog.isConnected) { return; }
+			dialog.oncancel = function(e) {
+				e.preventDefault();
+				$scope.$evalAsync($scope.dismissChoice);
+			};
+			dialog.showModal();
+			var selected = dialog.querySelector('[aria-pressed="true"]:enabled');
+			if (selected) { selected.focus(); }
+		}, 0, false);
 	};
 
-	$scope.toggleProfileVisibility = function(event) {
-		if (event) { event.preventDefault(); event.stopPropagation(); }
-		var setting = $scope.data.profileVisibility;
-		if (!setting || setting.saving) { return; }
-		setting.visibilityOpen = !setting.visibilityOpen;
+	$scope.dismissChoice = function() {
+		if (!dialog) { return; }
+		dialog.oncancel = null;
+		if (dialog.open) { dialog.close(); }
+		if (opener.isConnected) { opener.focus({preventScroll:true}); }
+		$scope.choice = dialog = opener = null;
+	};
+	$scope.$on('$destroy', $scope.dismissChoice);
+
+	$scope.moveChoiceFocus = function(event) {
+		var buttons = event.currentTarget.querySelectorAll('button:enabled');
+		if (!buttons.length) { return; }
+		var current = Array.prototype.indexOf.call(buttons, event.target);
+		var next;
+		switch (event.key) {
+			case 'ArrowDown': next = (current + 1) % buttons.length; break;
+			case 'ArrowUp': next = (current + buttons.length - 1) % buttons.length; break;
+			case 'Home': next = 0; break;
+			case 'End': next = buttons.length - 1; break;
+			default: return;
+		}
+		event.preventDefault();
+		buttons[next].focus();
 	};
 
-	$scope.selectProfileVisibility = function(relation, event) {
-		if (event) { event.preventDefault(); event.stopPropagation(); }
-		var setting = $scope.data.profileVisibility;
-		if (!setting || setting.saving || !relation) { return; }
-		setting.value = relation;
-		setting.visibilityOpen = false;
-		$scope.changeSetting(setting);
+	$scope.chooseOption = function(option) {
+		var choice = $scope.choice;
+		if (!choice || choice.setting.saving || choice.options.indexOf(option) < 0 || option.locked) { return; }
+		var setting = choice.setting;
+		var value = option.value;
+		if (choice.kind === 'field' && !$scope.aclAllowed(setting, value)) { return; }
+		$scope.dismissChoice();
+		if (option.selected) { return; }
+		if (choice.kind === 'field') {
+			setting.acl = value;
+			$scope.changeVisibility(setting);
+		} else {
+			setting.value = value;
+			$scope.changeSetting(setting);
+		}
 	};
 
 	/* Native date/time controls do not consistently emit a useful blur event on

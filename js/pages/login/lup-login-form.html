@@ -6,14 +6,21 @@
   <md-input-container class="md-icon-float md-block">
     <label translate="LOGIN_FIELD"></label>
 <!--   <md-icon md-svg-src="img/icons/ic_person_24px.svg" class="name"></md-icon> -->
-    <input ng-model="data.email" type="text">
+    <input ng-model="data.email" type="text" autocomplete="username">
     <div layout="column" class="error">{{data.errors.login}}</div>
   </md-input-container>
 
-  <md-input-container class="md-icon-float md-block">
+  <md-input-container class="md-icon-float md-block login-password">
     <label translate="PASSWORD"></label>
-<!--   <md-icon md-svg-src="img/icons/ic_person_24px.svg" class="name"></md-icon> -->
-    <input ng-model="data.password" type="password">
+    <input id="login-password" ng-model="data.password" type="password"
+           ng-attr-type="{{data.passwordVisible ? 'text' : 'password'}}"
+           ng-trim="false" autocomplete="current-password">
+    <button type="button" class="login-password-toggle" aria-controls="login-password"
+            ng-click="data.passwordVisible = !data.passwordVisible"
+            aria-label="{{(data.passwordVisible ? 'LOGIN_HIDE_PASSWORD' : 'LOGIN_SHOW_PASSWORD') | translate}}"
+            title="{{(data.passwordVisible ? 'LOGIN_HIDE_PASSWORD' : 'LOGIN_SHOW_PASSWORD') | translate}}">
+      <i class="material-icons" aria-hidden="true">{{data.passwordVisible ? 'visibility_off' : 'visibility'}}</i>
+    </button>
     <div class="error">{{data.errors.password}}</div>
   </md-input-container>
 

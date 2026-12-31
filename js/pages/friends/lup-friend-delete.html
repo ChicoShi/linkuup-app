@@ -1,7 +1,32 @@
-<md-dialog class="place-dialog" aria-label="{{'FRIEND_DELETE_TITLE'|translate}}">
-  <header class="place-dialog-header"><h2>{{'FRIEND_DELETE_TITLE'|translate}}</h2><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
-  <md-dialog-content><div class="place-dialog-body">
-    <p translate="FRIEND_DELETE_COPY" translate-values="{friend:data.friend.displayName()}"></p>
-  </div></md-dialog-content>
-  <footer class="place-dialog-actions"><button type="button" ng-click="cancel()">{{'FRIEND_DELETE_KEEP'|translate}}</button><button type="button" class="place-dialog-danger" ng-click="ok()">{{'FRIEND_DELETE_CONFIRM'|translate}}</button></footer>
+<md-dialog class="place-dialog friend-sheet studio-dialog studio-delete" aria-label="{{'FRIEND_DELETE_TITLE'|translate}}" aria-describedby="studio-remove-copy">
+  <header class="place-dialog-header studio-head">
+    <span class="studio-label"><svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M10 7.6 12.6 5a4.6 4.6 0 0 1 6.5 6.5L16.6 14m-9.2-4-2.5 2.5a4.6 4.6 0 0 0 6.5 6.5l2.6-2.6M9 15l6-6"/></svg>{{'PROFILE_FRIENDS_MENU_TITLE'|translate}}</span>
+    <button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}">
+      <svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </header>
+  <md-dialog-content>
+    <div class="place-dialog-body studio-body">
+      <div class="studio-portrait" aria-hidden="true">
+        <svg class="studio-orbit" viewBox="0 0 280 88" fill="none" focusable="false">
+          <path d="M2 57C61 31 88 87 160 60S234 22 278 36M14 37c54-21 100 48 164 21s77-6 91 0"/>
+          <circle cx="68" cy="50" r="2.3"/><circle cx="222" cy="33" r="2.3"/>
+          <path class="studio-star" d="M87 18q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7Zm110 39q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z"/>
+        </svg>
+        <span class="studio-face"><lup-avatar ng-user="data.friend"></lup-avatar></span>
+      </div>
+      <h2>{{'FRIEND_DELETE_TITLE'|translate}}</h2>
+      <p id="studio-remove-copy">{{ 'FRIEND_DELETE_COPY' | translate:{friend:data.friend.displayName()} }}</p>
+      <div class="studio-options">
+        <button type="button" class="studio-action studio-primary" ng-click="cancel()" md-autofocus>
+          <svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 5 3.5 10.5 9 16m-5-5.5h10a6 6 0 0 1 6 6V19"/></svg>
+          <span>{{'FRIEND_DELETE_KEEP'|translate}}</span>
+        </button>
+        <button type="button" class="studio-action studio-danger place-dialog-danger" ng-click="ok()">
+          <svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="m8 10-2.8 2.8a4.2 4.2 0 1 0 6 6L14 16m2-2 2.8-2.8a4.2 4.2 0 1 0-6-6L10 8M3.3 3.3l17.4 17.4"/></svg>
+          <span>{{'FRIEND_DELETE_CONFIRM'|translate}}</span>
+        </button>
+      </div>
+    </div>
+  </md-dialog-content>
 </md-dialog>

@@ -1,0 +1,320 @@
+/* Ausschließlich die vier Personen- und QR-Fenster sowie ihre QR-Auslöser. */
+body .md-dialog-container > md-dialog.place-dialog.studio-dialog {
+	--studio-pad: clamp(16px, 5.4vw, 26px);
+	--studio-ice: #a7e7fa;
+	--studio-mint: #91f0db;
+	--studio-muted: #aec4dc;
+	width: min(394px, calc(100vw - 28px));
+	max-height: calc(var(--lup-viewport-height, 100dvh) - 24px);
+	background:
+		radial-gradient(ellipse 75% 48% at 50% 12%, #21456494, transparent),
+		linear-gradient(155deg, #172f4a, #0d1d35 56%, #0c192e) padding-box,
+		linear-gradient(138deg, #a4edf98c, #669ed232 32%, #82bad248 80%, #b4e8ff72) border-box;
+	border: 1px solid transparent;
+	border-radius: 30px;
+	box-shadow: 0 24px 70px #020a1a99, inset 0 1px 1px #d4f6ff18;
+	color: #f2f8ff;
+	font-family: Ubuntu, Roboto, sans-serif;
+}
+.studio-dialog .studio-head {
+	align-items: center;
+	gap: 12px;
+	padding: 12px 13px 0 var(--studio-pad);
+	position: relative;
+}
+.studio-dialog .studio-head::before {
+	content: "";
+	position: absolute;
+	left: 26%;
+	right: 26%;
+	top: 0;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, #b0f8ff, transparent);
+	box-shadow: 0 2px 13px #86e4ff55;
+}
+.studio-dialog .studio-label {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	color: var(--studio-ice);
+}
+.studio-dialog.studio-qr .studio-label {
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: -.025em;
+	text-transform: none;
+	color: #eefaff;
+}
+.studio-dialog .studio-icon,
+:is(.lup-place,.navigator-view) .studio-trigger .studio-icon {
+	flex: none;
+	display: block;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.studio-dialog .studio-label .studio-icon {color: var(--studio-mint);}
+.studio-dialog .studio-head .place-dialog-close {
+	width: 44px;
+	height: 44px;
+	box-sizing: border-box;
+	background: #0c1a316e;
+	border: 1px solid #b1def325;
+	border-radius: 50%;
+	color: #dfedff;
+}
+body .md-dialog-container .studio-dialog md-dialog-content {
+	mask-image: none;
+	-webkit-mask-image: none;
+}
+.studio-dialog .place-dialog-body.studio-body {
+	padding: 5px var(--studio-pad) var(--studio-pad);
+	text-align: center;
+}
+.studio-dialog .studio-body h2 {
+	margin: 8px auto 0;
+	padding: 0;
+	font: 500 clamp(21px, 5.9vw, 25px)/1.18 Ubuntu, Roboto, sans-serif;
+	letter-spacing: -.028em;
+	text-wrap: balance;
+	color: #f5fbff;
+}
+.studio-dialog .studio-body p {
+	max-width: 31ch;
+	margin: 10px auto 0;
+	font-size: 14.5px;
+	line-height: 1.55;
+	color: #bcd0e5;
+	text-wrap: pretty;
+}
+.studio-dialog .studio-portrait {
+	position: relative;
+	display: grid;
+	place-items: center;
+	height: 92px;
+}
+.studio-dialog .studio-orbit {
+	position: absolute;
+	width: 100%;
+	max-width: 300px;
+	height: 100%;
+	pointer-events: none;
+	stroke: #90e7fa55;
+	stroke-width: .8;
+}
+.studio-dialog .studio-orbit circle {fill: #9adeff; stroke: #c9fcff40; stroke-width: 4;}
+.studio-dialog .studio-star {fill: #aff5e5; stroke: none;}
+.studio-dialog .studio-face {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 82px;
+	height: 82px;
+	border-radius: 50%;
+	background: linear-gradient(140deg, #c0ffff, #68cbe8 27%, #344e77 60%, #8df0d2);
+	box-shadow: 0 7px 20px #020e235e, 0 0 0 6px #87dbff0d;
+}
+.studio-dialog .studio-face::before {
+	content: "";
+	position: absolute;
+	inset: 2px;
+	border-radius: 50%;
+	background: #0f233e;
+}
+.studio-dialog .studio-body .lup-avatar {
+	position: relative;
+	display: inline-block;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+	flex: none;
+}
+.studio-dialog .studio-body .lup-avatar > :is(.img, span) {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border-radius: inherit;
+	object-fit: cover;
+	background-size: cover;
+	background-position: center;
+}
+.studio-dialog .studio-face .lup-avatar {width: 72px; height: 72px;}
+.studio-dialog .studio-options {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 10px;
+	margin-top: 23px;
+}
+.studio-dialog .studio-options .studio-action {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 13px;
+	box-sizing: border-box;
+	min-height: 55px;
+	padding: 12px 17px;
+	margin: 0;
+	border-radius: 17px;
+	border: 1px solid #a1ccef27;
+	background: linear-gradient(135deg, #233954, #182d49);
+	color: #e6f4ff;
+	font: 500 15px/1.35 Ubuntu, Roboto, sans-serif;
+	text-align: left;
+	cursor: pointer;
+}
+.studio-dialog .studio-action > span {min-width: 0; overflow-wrap: anywhere;}
+.studio-dialog .studio-action small {display: block; color: var(--studio-muted);}
+.studio-dialog .studio-action:disabled {opacity: .68; cursor: default;}
+.studio-dialog .studio-action .studio-icon:last-child {margin-left: auto; color: var(--studio-ice);}
+.studio-dialog .studio-options .studio-primary {
+	color: #062b36;
+	background: linear-gradient(115deg, #aaf2da 0%, #82e4de 55%, #90dbf3);
+	box-shadow: inset 0 1px 1px #ffffff90, 0 5px 16px #2bc1ca15;
+	font-weight: 700;
+}
+.studio-dialog .studio-primary .studio-icon {stroke-width: 2.2;}
+.studio-dialog .studio-options .studio-danger {
+	color: #ffb3af;
+	background: #f58b8c0c;
+	border-color: #ffafa729;
+}
+.studio-dialog.studio-delete .studio-options .studio-action {
+	justify-content: center;
+	text-align: center;
+	gap: 10px;
+	padding-inline: 10px;
+}
+.studio-dialog.studio-delete .studio-body h2 {max-width: 16ch;}
+.studio-dialog.studio-delete .studio-danger {min-height: 50px; border-color: transparent; background: transparent;}
+
+/* Eigene Eckmarken liegen außerhalb des weißen Scanbereichs. */
+.studio-dialog.studio-qr .studio-body h2 {margin-top: 2px;}
+.studio-dialog .studio-owner {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	margin: 9px 0 0;
+	color: #d3e6f6;
+	font-size: 15px;
+	font-weight: 500;
+}
+.studio-dialog .studio-owner .lup-avatar {width: 28px; height: 28px;}
+.studio-dialog .studio-owner .studio-icon {color: var(--studio-mint); width: 18px; height: 18px;}
+.studio-dialog .studio-owner span {min-width: 0;}
+.studio-dialog .studio-body .studio-code {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: min(234px, 100% - 24px, max(172px, 35dvh));
+	aspect-ratio: 1;
+	padding: 17px;
+	margin: 26px auto 25px;
+	border-radius: 19px;
+	background: white;
+	box-shadow: 0 0 0 7px #183651, 0 0 0 8px #8cd9ec26, 0 12px 32px #000b1d70;
+	text-decoration: none;
+}
+.studio-dialog .studio-code::after {
+	content: "";
+	position: absolute;
+	inset: -9px;
+	border-radius: 28px;
+	border: 2px solid #96f2dc;
+	pointer-events: none;
+	clip-path: polygon(0 0, 17% 0, 17% 17%, 83% 17%, 83% 0, 100% 0, 100% 17%, 83% 17%, 83% 83%, 100% 83%, 100% 100%, 83% 100%, 83% 83%, 17% 83%, 17% 100%, 0 100%, 0 83%, 17% 83%, 17% 17%, 0 17%);
+}
+.studio-dialog .studio-code img.qrcode {width: 100%; height: auto; object-fit: contain; image-rendering: pixelated;}
+.studio-dialog .studio-body .studio-code.is-unavailable {
+	aspect-ratio: auto;
+	min-height: 100px;
+	background: #193550;
+	color: #f3fbff;
+}
+.studio-dialog .studio-code.is-unavailable img {display: none;}
+.studio-dialog .studio-body .studio-open {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: 44px;
+	padding: 0 14px;
+	margin-top: 10px;
+	border-radius: 16px;
+	color: var(--studio-mint);
+	font-size: 15px;
+	font-weight: 500;
+	text-decoration: none;
+}
+.studio-dialog .studio-open .studio-icon {width: 18px; height: 18px;}
+.navigator-view.nearby .nav-actions > .nav-qr.studio-trigger,
+.lup-place .place-search-row .studio-trigger,
+.lup-place .place-tools .studio-trigger {
+	position: relative;
+	box-sizing: border-box;
+	min-height: 46px;
+	border-radius: 15px;
+	background: linear-gradient(145deg, #214661, #152e4c);
+	border: 1px solid #75dddb5c;
+	box-shadow: inset 0 1px 1px #c9f8ff36, 0 3px 8px #04112821;
+	color: #d8f6ff;
+	font-weight: 500;
+	cursor: pointer;
+}
+:is(.lup-place,.navigator-view) .studio-trigger .studio-icon {color: #96f2dc; width: 22px; height: 22px;}
+.lup-place .place-search-row .studio-trigger {height: 50px; flex-basis: 50px;}
+.lup-place .place-search-row .studio-trigger .studio-icon {width: 26px; height: 26px;}
+.studio-dialog :is(a, button):focus-visible,
+:is(.lup-place,.navigator-view) button.studio-trigger:focus-visible {outline: 2px solid #c8efff; outline-offset: 3px;}
+@media (max-height: 610px) {
+	.studio-dialog .studio-head {padding-top: 7px;}
+	.studio-dialog .studio-portrait {height: 78px;}
+	.studio-dialog .studio-face {width: 72px; height: 72px;}
+	.studio-dialog .studio-face .lup-avatar {width: 62px; height: 62px;}
+	.studio-dialog .studio-options {margin-top: 16px;}
+	.studio-dialog .studio-body .studio-open {margin-top: 4px;}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.studio-dialog .studio-icon, :is(.lup-place,.navigator-view) .studio-trigger .studio-icon {transition: transform 190ms ease-out;}
+	.studio-dialog .studio-action:enabled:active .studio-icon,
+	.lup-place .studio-trigger:active .studio-icon {transform: scale(.88);}
+	.studio-dialog .studio-open:hover .studio-icon {transform: translate(2px, -2px);}
+}
+@media (prefers-reduced-motion: reduce) {
+	.place-dialog.studio-dialog :is(button, a), .lup-place .place-tools .studio-trigger {transition: none;}
+	.place-dialog.studio-dialog :is(button, a):not(:disabled):active, .lup-place .place-tools .studio-trigger:active {transform: none;}
+}
+
+/* Im Querformat bleiben der Scanbereich und sein Ziel zusammen sichtbar. */
+@media (min-width: 580px) and (max-height: 440px) {
+	body .md-dialog-container > md-dialog.place-dialog.studio-qr {width: min(568px, 100vw - 28px);}
+	.studio-qr .place-dialog-body.studio-body {
+		display: grid;
+		grid-template-columns: 196px minmax(0, 1fr);
+		grid-template-rows: auto auto auto auto;
+		align-items: center;
+		align-content: center;
+		column-gap: 18px;
+		padding: 12px 20px 19px;
+	}
+	.studio-dialog.studio-qr .studio-body .studio-code {
+		grid-column: 1;
+		grid-row: 1 / 5;
+		width: 172px;
+		margin: 10px auto;
+		padding: 12px;
+	}
+	.studio-qr .studio-body > :not(.studio-code) {grid-column: 2;}
+	.studio-qr .studio-body h2 {font-size: 21px;}
+	.studio-qr .studio-body p {font-size: 14px; margin-top: 6px;}
+	.studio-qr .studio-body .studio-owner {margin-top: 4px;}
+}

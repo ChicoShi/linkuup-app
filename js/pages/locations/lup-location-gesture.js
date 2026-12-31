@@ -25,19 +25,26 @@
   var surface=rail.closest('.navigator-view').querySelector('md-content.greybg');
   var field=surface.querySelector('.profile-ambient-map');
   var cards=[],frame=0,dead=false,sceneWidth=0;
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 850" preserveAspectRatio="none">'+
-   '<defs><linearGradient id="base" x2=".3" y2="1"><stop stop-color="#15243b"/><stop offset="1" stop-color="#101a2b"/></linearGradient>'+
-   '<radialGradient id="light"><stop stop-color="#62c7ed" stop-opacity=".17"/><stop offset="1" stop-color="#62c7ed" stop-opacity="0"/></radialGradient></defs>'+
+  // Both layers use the same paths. CSS switches palette without remeasuring on scroll.
+  function scene(sky,water,glow,line) {
+   var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 850" preserveAspectRatio="none">'+
+   '<defs><linearGradient id="base" x2=".3" y2="1"><stop stop-color="' + sky + '"/><stop offset="1" stop-color="' + water + '"/></linearGradient>'+
+   '<radialGradient id="light"><stop stop-color="' + glow + '" stop-opacity=".17"/><stop offset="1" stop-color="' + glow + '" stop-opacity="0"/></radialGradient></defs>'+
    '<path fill="url(#base)" d="M0 0h400v850H0z"/><ellipse cx="70" cy="490" rx="205" ry="220" fill="url(#light)"/>'+
    '<ellipse cx="400" cy="720" rx="220" ry="210" fill="url(#light)"/>'+
-   '<g fill="none" stroke="#93c7e4" stroke-width=".8" stroke-opacity=".19">'+
+   '<g fill="none" stroke="' + line + '" stroke-width=".8" stroke-opacity=".19">'+
    '<path d="M-60 420C75 287 150 536 460 260M-70 454C160 343 173 644 470 486M-60 726C160 547 287 829 455 644"/>'+
    '</g>'+
    '</svg>';
+   return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+  }
   var sceneEpoch=performance.now();
-  var image='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+  var night=scene('#15243b','#101a2b','#62c7ed','#93c7e4');
+  var day=scene('#f7fcff','#e1f4f9','#70cbbc','#307db0');
   var world=function() {
-   var el=document.createElement('span');el.className='nav-lens-world';el.style.backgroundImage=image;
+   var el=document.createElement('span');el.className='nav-lens-world';
+   el.style.setProperty('--lens-night',night);
+   el.style.setProperty('--lens-day',day);
    [29000,37000,43000].forEach(function(duration,i){
     var signal=document.createElement('span');signal.className='nav-lens-signal nav-lens-signal-'+i;
     signal.style.animationDuration=duration+'ms';
