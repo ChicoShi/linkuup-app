@@ -50,7 +50,10 @@ test('A swipe can only target the unique notification selected at gesture start'
         types.NotificationCtrl(scope,{},Promise,{instant(){}},{websocketMaybeJSONError(){}},{},{},{},{},{},service,{},{},{});
         scope.data.notifications.items=service.SORTED;
         scope.initSwipeHandlers();
-        const touch=(x,y)=>({originalEvent:{changedTouches:[{clientX:x,clientY:y}]}});
+        const touch=(x,y)=>{
+            const point={identifier:0,clientX:x,clientY:y};
+            return {originalEvent:{touches:[point],changedTouches:[point]}};
+        };
         handlers.touchstart.call(row,touch(0,0));
         if (change==='before') service.SORTED.unshift(note(40));
         if (change==='rebound') attrs['data-notification-id']='40';
@@ -71,6 +74,57 @@ test('A swipe can only target the unique notification selected at gesture start'
         assert.deepEqual(sent,['none','after','error'].includes(change)?[30]:[],change);
         if (complete) {assert.equal(style.left,0); assert.equal(Number(style.opacity),1);}
     }
+});
+
+test('A swipe belongs to one finger, even when the second touch lands outside the row', async () => {
+    const handlers={}, sent=[], listeners=new Set();
+    const row={
+        ownerDocument:{
+            addEventListener(type,fn) {if (type==='touchstart') listeners.add(fn);},
+            removeEventListener(type,fn) {if (type==='touchstart') listeners.delete(fn);}
+        },
+        off() {return this;},
+        on(keys,fn) {for (const key of keys.split(' ')) handlers[key.split('.')[0]]=fn; return this;},
+        attr(key) {return key==='data-index'?'0':'30';},
+        css() {return this;}, animate(props,ms,easing,done) {done();}
+    };
+    const {scope,types,events}=setup(['pages/notifications/lup-notification'], {$:()=>row});
+    const service={SORTED:[{id:()=>30}],deleteNotification(n) {sent.push(n.id());return Promise.resolve(n);}};
+    types.NotificationCtrl(scope,{},Promise,{instant(){}},{},{},{},{},{},{},service,{},{},{});
+    scope.data.notifications.items=service.SORTED;
+    scope.initSwipeHandlers();
+    const at=(identifier,clientX)=>({identifier,clientX,clientY:22});
+    const first=at(0,60), second=at(1,280);
+    function touch(type,point,points=[point],outside=false) {
+        const originalEvent={changedTouches:[point],touches:points};
+        if (type==='touchstart') for (const fn of listeners) fn(originalEvent);
+        if (!outside) handlers[type].call(row,{originalEvent});
+    }
+    for (const change of ['same row','outside','different finger','multiple move','cancel','mouse']) {
+        touch('touchstart',first);
+        if (change==='same row') {
+            touch('touchstart',second,[first,second]);
+            touch('touchmove',at(0,85),[at(0,85),second]);
+        }
+        if (change==='outside') touch('touchstart',second,[first,second],true);
+        if (change==='different finger') touch('touchmove',second);
+        if (change==='multiple move') touch('touchmove',at(0,260),[at(0,260),second]);
+        if (change==='cancel') touch('touchcancel',first,[]);
+        if (change==='mouse') handlers.mousemove.call(row,{originalEvent:{clientX:275,clientY:22}});
+        touch('touchmove',at(0,230));
+        touch('touchend',at(0,230),[]);
+        await flush();
+        assert.deepEqual(sent,[],change);
+        assert.equal(listeners.size,0);
+    }
+    touch('touchstart',first);
+    touch('touchmove',at(0,230));
+    await flush();
+    assert.deepEqual(sent,[30]);
+    assert.equal(listeners.size,0);
+    touch('touchstart',first);
+    events.$destroy();
+    assert.equal(listeners.size,0);
 });
 
 test('After removal, paging ignores old profile and page replies', async () => {
