@@ -1,11 +1,10 @@
-<!-- FORM -->
+<form ng-submit="login()" novalidate>
 <div class="error">{{data.error}}</div>
 
 <section class="login-credentials" layout="column" layout-padding>
 
   <md-input-container class="md-icon-float md-block">
     <label translate="LOGIN_FIELD"></label>
-<!--   <md-icon md-svg-src="img/icons/ic_person_24px.svg" class="name"></md-icon> -->
     <input ng-model="data.email" type="text" autocomplete="username">
     <div layout="column" class="error">{{data.errors.login}}</div>
   </md-input-container>
@@ -33,7 +32,7 @@
 <section class="login-submit" layout="row" layout-padding>
   <md-button
    aria-label="{{'LOGIN'|translate}}"
-   ng-click="login()"
+   type="submit"
    ng-disabled="data.loginPending"
    class="md-primary md-raised login-button"
    translate="LOGIN"></md-button>
@@ -41,14 +40,14 @@
 <section class="login-google" layout="row" layout-padding>
   <md-button
    aria-label="{{'LOGIN_GOOGLE'|translate}}"
-   ng-click="initGoogleAuth()"
+   type="button" ng-click="initGoogleAuth()"
    class="md-raised google-button"><span class="google-mark" aria-hidden="true">G</span><span>{{'LOGIN_GOOGLE'|translate}}</span></md-button>
 </section>
 <section class="login-guest" layout="row" layout-padding>
 	  <md-button
-	   aria-label="Login as guest"
-       ng-click="switchToGuestLogin()"
+	   aria-label="{{'CONTINUE_GUEST'|translate}}"
+       type="button" ng-click="switchToGuestLogin()"
        class="md-raised guest-button"
        translate="CONTINUE_GUEST"></md-button>
 </section>
-<!-- END FORM -->
+</form>

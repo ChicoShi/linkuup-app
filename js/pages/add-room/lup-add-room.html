@@ -21,7 +21,8 @@
         </md-input-container>
         <md-input-container class="md-block">
           <label>{{'LABEL_ROOM_CATEGORY'|translate}}</label>
-          <md-select ng-model="data.room.category" md-container-class="add-room-category-menu" required>
+          <md-select ng-model="data.room.category" md-container-class="add-room-category-menu"
+                     placeholder="{{'LABEL_ROOM_CATEGORY'|translate}}" aria-label="{{'LABEL_ROOM_CATEGORY'|translate}}" required>
             <md-option ng-repeat="category in data.categories" ng-value="category.cat_id">{{category.cat_name}}</md-option>
           </md-select>
         </md-input-container>
@@ -34,12 +35,12 @@
       <section class="lup-add-room-map-section" aria-label="{{'TITLE_ROOM_AREA'|translate}}">
         <span class="add-room-section__label">{{'ADD_ROOM_STEP_AREA'|translate}}</span><h3>{{'TITLE_ROOM_AREA'|translate}}</h3>
         <p>{{'INFO_ROOM_AREA'|translate}}</p>
-        <div id="lup-add-room-map" class="lup-add-room-map" role="application"></div>
+        <div id="lup-add-room-map" class="lup-add-room-map" role="application" ng-show="data.mapReady || data.mapStatus === 'INFO_ROOM_AREA_LOADING'"></div>
         <p class="lup-add-room-view-radius">{{'LABEL_ROOM_VIEW_RADIUS'|translate}}: {{data.room.viewRadius | number:2}} km</p>
 		<p class="lup-add-room-cost">{{'LABEL_ROOM_COST'|translate}}: {{data.room.cost}} {{'TITLE_CREDITS'|translate}}</p>
-        <p class="lup-add-room-map-status" ng-bind="data.mapStatus"></p>
+        <p class="lup-add-room-map-status" ng-bind="data.mapStatus | translate" role="status"></p>
       </section>
-      <md-button class="md-raised md-primary" type="submit" ng-disabled="addRoomForm.$invalid || !data.mapReady">{{'BTN_CREATE_ROOM'|translate}}</md-button>
+      <md-button class="md-raised md-primary" type="submit" ng-disabled="addRoomForm.$invalid || !data.mapReady || creatingRoom">{{'BTN_CREATE_ROOM'|translate}}</md-button>
     </form>
   </md-content>
 </section>

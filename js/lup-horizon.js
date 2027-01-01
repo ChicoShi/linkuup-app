@@ -4,6 +4,10 @@
  const root=document.documentElement;
  const team=root.classList.contains('lup-backend-ui');
  const key=team?'linkuup.backend.theme':'linkuup.app.theme';
+ const preference=window.LinkUUpTheme||{
+  read(){try{return localStorage.getItem(key)}catch{return null}},
+  save(value){try{localStorage.setItem(key,value)}catch{}}
+ };
  const attr=team?'lupTheme':'theme';
  const mode=()=>root.dataset[attr]==='light'?'light':'dark';
  const controls=new Set();
@@ -70,13 +74,31 @@
    btn.setAttribute('aria-checked',String(night));
    btn.title=copy[night?1:2];
   }
-  if(!team)document.querySelector('meta[name="theme-color"]')?.setAttribute('content',night?'#0d1d35':'#eef7ff');
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content',night?'dark':'light');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',night?'#0d1d35':'#eef7ff');
  }
- function select(value,save){
+ function select(value){
   if(!['dark','light'].includes(value))return;
   root.dataset[attr]=value;
-  if(save)try{localStorage.setItem(key,value)}catch{}
   reflect();
+ }
+ function clearCapture(){
+  transition=null;
+  root.classList.remove('lup-turning');
+  for(const name of ['--lup-origin','--lup-ink-start','--lup-ink-end'])root.style.removeProperty(name);
+ }
+ function interrupt(){
+  if(!transition)return;
+  const previous=transition;
+  clearCapture();
+  previous.skipTransition();
+ }
+ function refresh(){
+  const choice=preference.read();
+  if(!['dark','light'].includes(choice)||choice===(requested||mode()))return;
+  requested=null;
+  interrupt();
+  select(choice);
  }
  function mount(btn,lang){
   const copy=labels[(lang||root.lang||'de').slice(0,2).toLowerCase()]||labels.en;
@@ -92,37 +114,36 @@
    const toNight=(requested||mode())==='light';
    const next=toNight?'dark':'light';
    const moving=!matchMedia('(prefers-reduced-motion: reduce)').matches&&btn.animate;
+   // Do not lose a tap if navigation starts before the snapshot callback.
+   preference.save(next);
+   const interrupted=!!transition;
+   interrupt();
    requested=next;
    const update=()=>{
+    if(requested!==next)return;
     requested=null;
-    select(next,true);
+    select(next);
    };
-   const previous=transition;
-   if(previous)previous.skipTransition();
-   if(!team && moving && document.startViewTransition && !previous && !document.hidden){
-    // Capture only the current frame. The DOM, scroll offsets and controls stay in place.
-    inkSpread(btn.getBoundingClientRect());
-    root.classList.add('lup-turning');
-    const capture=document.startViewTransition(()=>{
-     if(transition===capture && requested===next)update();
-    });
-    transition=capture;
-    // A second press intentionally interrupts the browser capture.
-    capture.ready.catch(error=>{
-     if(error.name!=='AbortError')console.warn('Lichtwechsel ohne Überblendung',error.name);
-    });
-    capture.finished.finally(()=>{
-     if(transition===capture){
-      transition=null;
-      root.classList.remove('lup-turning');
-      root.style.removeProperty('--lup-origin');
-      root.style.removeProperty('--lup-ink-start');
-      root.style.removeProperty('--lup-ink-end');
-     }
-    });
-   }else{
-    update();
-   }
+   if(moving && document.startViewTransition && !interrupted && !document.hidden){
+    try{
+     inkSpread(btn.getBoundingClientRect());
+     root.classList.add('lup-turning');
+     const capture=document.startViewTransition(()=>{
+      if(transition===capture)update();
+     });
+     transition=capture;
+     const finish=()=>{
+      if(transition!==capture)return;
+      update();
+      clearCapture();
+     };
+     capture.ready.catch(()=>{}); // Skipping a transition rejects ready.
+     capture.finished.then(finish,finish);
+    }catch{
+     clearCapture();
+     update();
+    }
+   }else update();
    pulse?.cancel();arc?.cancel();
    if(moving){
     arc=btn.querySelector('.sky-arc').animate([{transform:'translateY(0)'},{transform:'translateY(17px)'},{transform:'translateY(0)'}],{duration:680,easing:'ease-in-out'});
@@ -144,16 +165,14 @@
   return ()=>{controls.delete(entry);pulse?.cancel();arc?.cancel();btn.onclick=null;};
  }
  addEventListener('storage',e=>{
-  if(e.key!==key)return;
-  requested=null;
-  transition?.skipTransition();
-  select(e.newValue||'dark',false);
+  if(e.key===key||e.key==='linkuup.theme'||e.key===null)refresh();
  });
+ addEventListener('pageshow',refresh);
+ addEventListener('focus',refresh);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ select(preference.read()||mode());
  if(team)window.LinkUUpSky={mount};
  else{
-  let saved;
-  try{saved=localStorage.getItem(key)}catch{}
-  select(saved||'dark',false);
   if(!customElements.get('lup-horizon')){
    customElements.define('lup-horizon',class extends HTMLElement{
     connectedCallback(){

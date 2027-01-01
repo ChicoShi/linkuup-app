@@ -1,8 +1,8 @@
+<form ng-submit="loginAsGuest()" novalidate>
 <section class="guest-credentials" layout="column" layout-padding>
   <md-input-container class="md-icon-float md-block">
     <label translate="NICKNAME"></label>
-<!--   <md-icon md-svg-src="img/icons/ic_person_24px.svg" class="name"></md-icon> -->
-    <input ng-model="data.nickname" type="text">
+    <input ng-model="data.nickname" type="text" autocomplete="nickname" aria-label="{{'NICKNAME'|translate}}">
     <div class="error">{{data.errors.user_guest_name}}</div>
   </md-input-container>
   
@@ -24,15 +24,16 @@
 
 <section class="guest-submit" layout="row" flex>
   <md-button
-   aria-label="Login as guest"
-   ng-click="loginAsGuest()"
+   type="submit" aria-label="{{'CONTINUE_GUEST'|translate}}"
+   ng-disabled="data.loginPending"
    class="md-primary md-raised login-button"
    translate="CONTINUE_GUEST"></md-button>
 </section>
 
+</form>
 <section class="guest-back" layout="row" flex>
   <md-button
-   aria-label="Back to login"
+   type="button" aria-label="{{'BACK_TO_LOGIN'|translate}}"
    ng-click="gotoLogin()"
    class="md-primary md-raised backtologin"
    translate="BACK_TO_LOGIN"></md-button>

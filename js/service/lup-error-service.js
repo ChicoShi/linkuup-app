@@ -1,6 +1,6 @@
 'use strict';
 angular.module('LUP')
-.service('ErrorSrvc', function($q, $mdDialog, ExceptionSrvc, LoadingSrvc, DialogSrvc) {
+.service('ErrorSrvc', function($q, $mdDialog, ExceptionSrvc, LoadingSrvc, DialogSrvc, $translate) {
 	
 	var ErrorSrvc = this;
 	ErrorSrvc.isProximityError = function(text) {
@@ -72,10 +72,23 @@ angular.module('LUP')
 			console.warn('Ignoring empty legacy protocol error.');
 			return $q.resolve();
 		}
-		return DialogSrvc.show(alertWindow('lup-error', ErrorSrvc.readable(text), readableTitle(title))
-			.clickOutsideToClose(false)
-			.ok(window.t('BTN_AWW'))
-		);
+		function display() {
+			var message = text === 'Room metadata unavailable. Please retry.' ?
+				window.t('ERR_PLACE_DATA') : ErrorSrvc.readable(text);
+			// Some callers ran instant() before a translation was available.
+			if (/^ERR_[A-Z0-9_]+$/.test(message)) message = window.t(message);
+			var heading = /^TITLE_[A-Z0-9_]+$/.test(title) ? window.t(title) : readableTitle(title);
+			return DialogSrvc.show(alertWindow('lup-error', message, heading)
+				.clickOutsideToClose(false)
+				.ok(window.t('BTN_AWW'))
+			);
+		}
+		// Early failures can beat the language file. Wait only for this dialog,
+		// without blocking startup or repeating the original room request.
+		if ($translate && $translate.onReady && window.t('BTN_AWW') === 'BTN_AWW') {
+			return $translate.onReady().then(display, display);
+		}
+		return display();
 	};
 	
 	// --- Titles --- //

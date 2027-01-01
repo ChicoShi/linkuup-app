@@ -18,7 +18,7 @@ angular.module('LUP').config(function($routeProvider) {
 }).controller('LoginCtrl', function($rootScope, $scope, $location, $mdDialog,
 		$translate, AuthSrvc, WebsocketSrvc, UserSrvc, ErrorSrvc, ConfigSrvc, LoadingSrvc) {
 
-	$scope.data.title = 'TITLE_LOGIN';
+	$scope.data.title = 'LOGIN';
 
 	$scope.ConfigSrvc = ConfigSrvc;
 
@@ -105,12 +105,13 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.loginSuccess = function(response) {
 		$scope.data.loginPending = false;
-		window.GWF_USER.update(JSON.parse(response));
+		$scope.data.password = '';
+		$scope.data.passwordVisible = false;
+		window.GWF_USER.update(JSON.parse(response), true);
 		LoadingSrvc.stopTask('oauth');
 		$rootScope.$broadcast('lup-authenticated', window.GWF_USER);
 	};
 	$scope.loginFailure = function(response) {
-		console.log('LoginCtrl.loginFailure()', response);
 		$scope.data.loginPending = false;
 		LoadingSrvc.stopTask('oauth');
 		// A native WebSocket failure rejects with an Event object. It is not a

@@ -1,4 +1,10 @@
 {
+"ERR_PLACE_DATA": "This place could not be loaded. Please try again.",
+"SHOUT_PLACEHOLDER": "What would you like to share nearby?",
+"RECOVERY_UNAVAILABLE": "Password reset is unavailable right now. Please try again later.",
+"SESSION_CHECKING": "Checking your session…",
+"SESSION_UNCONFIRMED": "Could not verify this session.",
+"PROFILE_LOAD_ERROR": "Could not load this profile. Please try again.",
 "PROFILE_STATUS_ADD": "Add a status",
 "PROFILE_ABOUT_CHANGE": "Edit about me",
 "HIGHFIVE_ERROR": "Unable to load High Fives.",

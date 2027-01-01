@@ -20,18 +20,18 @@ service('RequestSrvc', function($http, LoadingSrvc) {
 	/**
 	 * Send a GET or POST request to a gdo method.
 	 */
-	RequestSrvc.sendGWF = function(module, method, data, httpMethod) {
+	RequestSrvc.sendGWF = function(module, method, data, httpMethod, backgroundTimeout) {
 		var cors = encodeURIComponent(window.LUP_CONFIG.cors);
 		var url = sprintf('%sindex.php?_mo=%s&_me=%s&_ajax=1&_cors=%s&_fmt=json',
 				window.LUP_CONFIG.server, module, method, cors);
-		return RequestSrvc.send(url, data, httpMethod);
+		return RequestSrvc.send(url, data, httpMethod, backgroundTimeout);
 	};
 
 	RequestSrvc.get = function(url, data) {
 		return RequestSrvc.send(url, data, 'GET');
 	};
 
-	RequestSrvc.send = function(url, data, method, noCredentials) {
+	RequestSrvc.send = function(url, data, method, backgroundTimeout) {
 		// Request bodies may contain credentials; never log them.
 		method = method || (data ? 'POST' : 'GET');
 		let headers = {
@@ -41,16 +41,17 @@ service('RequestSrvc', function($http, LoadingSrvc) {
 		if (LUP_CONFIG.basic_auth) {
 			headers['Authorization'] = LUP_CONFIG.basic_auth;
 		}
-		LoadingSrvc.addTask('http');
+		if (!backgroundTimeout) LoadingSrvc.addTask('http');
 		return $http({
 			method: method,
 			url: url,
 			data: data,
 			withCredentials: true,
+			timeout: backgroundTimeout,
 			headers: headers,
 			transformRequest: RequestSrvc.transformPostData
 		})['finally'](function() {
-			LoadingSrvc.removeTask('http');
+			if (!backgroundTimeout) LoadingSrvc.removeTask('http');
 		});
 	};
 	

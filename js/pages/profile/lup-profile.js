@@ -20,8 +20,26 @@ angular.module('LUP').config(function($routeProvider) {
 
 	// Ein Direktlink lädt die Galerie erst nach dem zugehörigen Profil.
 	$scope.data.selectedTab = $routeParams.tab === 'gallery' ? 1 : 0;
-	$scope.selectProfileTab = function(tab) { $scope.data.selectedTab=tab; return tab===1 ? $scope.showGallery() : $scope.loadInformation(); };
-	
+	$scope.selectProfileTab = function(tab) {
+		if (!$scope.data.user || $scope.$$destroyed || (tab !== 0 && tab !== 1)) return;
+		$scope.data.selectedTab = tab;
+		if (tab === 1) return $scope.showGallery();
+		if (!$scope.data.profileInfoLoaded && !$scope.data.profileInfoLoading) return $scope.loadInformation();
+	};
+	$scope.profileTabKey = function(event) {
+		var tab;
+		switch (event.key) {
+		case 'ArrowRight':
+		case 'ArrowLeft': tab = 1 - $scope.data.selectedTab; break;
+		case 'Home': tab = 0; break;
+		case 'End': tab = 1; break;
+		default: return;
+		}
+		event.preventDefault();
+		$scope.selectProfileTab(tab);
+		event.currentTarget.querySelectorAll('[role="tab"]')[tab].focus();
+	};
+
 	$scope.galleryAPI = null; // gallery handle for unitegallery
 	
 	$scope.data.course = {
@@ -34,9 +52,9 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.data.profile = new GDO_Profile();
 	$scope.data.profileGroups = [];
 	$scope.data.profileStatus = '';
-	// The personal text remains the profile's first impression. Voluntary
-	// details live one deliberate interaction deeper, so a profile never reads
-	// like an account form on first open.
+	$scope.data.profileInfoLoading = false;
+	$scope.data.profileInfoLoaded = false;
+	$scope.data.profileInfoError = false;
 	// Gallery data belongs to one profile. Keeping it while the user switches
 	// tabs prevents an empty-grid flash and needless websocket round trips.
 	$scope.data.galleryLoadedFor = null;
@@ -48,23 +66,35 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.data.gallery = null;
 	$scope.data.galleryRequest = null;
 	$scope.data.user = null;
+	// Both initial events can arrive for the same route. A new controller
+	// gets its own guard, so revisiting a profile still fetches fresh data.
+	var initialized = false;
 	$scope.init = function() {
-		console.log('ProfileCtrl.init()', $routeParams.id);
-		if ($scope.data.authenticated) {
+		if ($scope.data.authenticated && !initialized) {
+			initialized = true;
 			$scope.data.ownUser = window.GWF_USER;
 			// Do not request the optional timezone catalogue on profile entry. The
 			// legacy Date endpoint can stall and its global HTTP loader would hide
 			// an otherwise fully usable profile.
-			UserSrvc.withUser($routeParams.id, true).then(
-				$scope.loadedUser,
-				ErrorSrvc.websocketError)['catch']($scope.catchUnknown);
+			return UserSrvc.withUser($routeParams.id, true).then($scope.loadedUser, function(error) {
+				if (!$scope.$$destroyed) {
+					initialized = false;
+					return ErrorSrvc.websocketError(error);
+				}
+			})['catch']($scope.catchUnknown);
 		}
 	};
 	
 	$scope.loadedUser = function(user) {
 		if ($scope.$$destroyed || String(user.id()) !== String($routeParams.id)) { return; }
 		console.log('ProfileCtrl.loadedUser()', user);
-		if ($scope.data.galleryLoadedFor !== user.id()) {
+		if ($scope.data.user !== user) {
+			$scope.data.galleryRequest = null;
+			$scope.data.galleryLoading = false;
+			$scope.data.galleryReloadAfterLoad = false;
+			$scope.data.galleryError = null;
+			$scope.data.gallery = null;
+			$scope.data.galleryAction = null;
 			$scope.data.galleryLoadedFor = null;
 			$scope.data.galleryImages = [];
 			$scope.data.galleryReady = false;
@@ -72,10 +102,15 @@ angular.module('LUP').config(function($routeProvider) {
 		$scope.data.user = user;
 		$scope.data.profileGroups = [];
 		$scope.data.profileStatus = '';
+		$scope.data.profileInfoLoaded = false;
+		$scope.data.profile = new GDO_Profile();
 		// The legacy help-read websocket command can reject on newer backends and
 		// surface an unhelpful "undefined" dialog. Profile loading must not depend
 		// on this optional onboarding hint.
 		if ($scope.data.selectedTab === 1 && (user.isMember() || user.isSelf())) {
+			// Status and visibility belong to the profile response, including
+			// on a gallery deep link. A slow profile must not block photos.
+			$scope.loadInformation();
 			return $scope.showGallery();
 		}
 		$scope.data.selectedTab = 0;
@@ -309,10 +344,17 @@ angular.module('LUP').config(function($routeProvider) {
 		function current() {
 			return !$scope.$$destroyed && request === informationRequest && $scope.data.user === owner;
 		}
+		$scope.data.profileInfoLoading = true;
+		$scope.data.profileInfoError = false;
 		return ProfileSrvc.withProfile(owner).then(function(profile) {
-			if (current()) { $scope.loadedInformation(profile); }
-		}, function(error) {
-			if (current()) { return ErrorSrvc.websocketError(error); }
+			if (!current()) return;
+			if (!profile) { $scope.data.profileInfoError = true; return; }
+			$scope.loadedInformation(profile);
+			$scope.data.profileInfoLoaded = true;
+		}, function() {
+			if (current()) $scope.data.profileInfoError = true;
+		})['finally'](function() {
+			if (current()) $scope.data.profileInfoLoading = false;
 		})['catch']($scope.catchUnknown);
 	};
 	// The settings endpoint and the profile websocket are separate requests.
@@ -651,6 +693,7 @@ angular.module('LUP').config(function($routeProvider) {
 				value = $scope.data.user.countryId();
 			}
 		}
+		if (field.key === 'gender' && (value === 'female' || value === 'male')) return window.t(value);
 		if (field.key === 'lup_height' && value !== undefined && value !== null && value !== '') {
 			var meters = Number(value);
 			if (Number.isFinite(meters) && meters > 0) {
@@ -799,7 +842,7 @@ angular.module('LUP').config(function($routeProvider) {
 			}
 			return $scope.data.galleryRequest;
 		}
-		if (!forceReload &&
+		if (!forceReload && !$scope.data.galleryError &&
 			$scope.data.galleryLoadedFor === $scope.data.user.id()) {
 			return $q.when($scope.data.galleryImages);
 		}
@@ -833,20 +876,21 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.withGallery = function(gallery) {
 		console.log('GalleryCtrl.withGallery()', gallery);
-		if (gallery) {
-			// Flow uploads must target the persisted gallery, otherwise the file
-			// reaches the server without being attached to this user's gallery.
-			$scope.data.galleryAction = window.LUP_CONFIG.server + "index.php?_mo=Gallery&_me=Crud&id=" +
-				encodeURIComponent(gallery.id()) + "&edit=1&_ajax=1&_fmt=json&_cors=" +
-				encodeURIComponent(window.LUP_CONFIG.cors);
-			$scope.data.galleryReady = !!gallery.id();
-			$scope.data.gallery = gallery;
-			// Keep the gallery image objects intact. Besides their display URLs,
-			// they carry the file id required by the delete command.
-			$scope.data.galleryImages = gallery.IMAGES;
-			$scope.data.galleryLoadedFor = $scope.data.user.id();
-			// Native grid rendering is reliable on desktop and phone alike.
+		if (!gallery || typeof gallery.id !== 'function' || !(Number(gallery.id()) > 0) || !Array.isArray(gallery.IMAGES)) {
+			$scope.galleryError(true);
+			return;
 		}
+		// Flow uploads must target the persisted gallery, otherwise the file
+		// reaches the server without being attached to this user's gallery.
+		$scope.data.galleryAction = window.LUP_CONFIG.server + "index.php?_mo=Gallery&_me=Crud&id=" +
+			encodeURIComponent(gallery.id()) + "&edit=1&_ajax=1&_fmt=json&_cors=" +
+			encodeURIComponent(window.LUP_CONFIG.cors);
+		$scope.data.galleryReady = !!gallery.id();
+		$scope.data.gallery = gallery;
+		// Keep the gallery image objects intact. Besides their display URLs,
+		// they carry the file id required by the delete command.
+		$scope.data.galleryImages = gallery.IMAGES;
+		$scope.data.galleryLoadedFor = $scope.data.user.id();
 	};
 
 	$scope.onGalleryUploaded = function($file, $flow, $msg) {

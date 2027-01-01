@@ -6,7 +6,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		WebsocketSrvc, RequestSrvc, LoadingSrvc, PositionSrvc, ErrorSrvc,
 		UserSrvc, RoomSrvc, ChatSrvc, EnumSrvc, TypeSrvc,
 		SettingsSrvc, ConfigSrvc, FXSrvc, DialogSrvc, TopupSrvc, ShoutSrvc, DistanceSrvc,
-		CategorySrvc, NotificationSrvc, CountrySrvc, TimezoneSrvc) {
+		CategorySrvc, NotificationSrvc, CountrySrvc, TimezoneSrvc, AuthSrvc) {
 	
 	// Hook Services into model globals;
 	LUPRoom.ConfigSrvc = ConfigSrvc;
@@ -178,27 +178,40 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	/**
 	 * 1. Check server for cookie.
 	 */
+	var sessionRevision = 0, authCheckRevision = 0;
 	$scope.initConnection = function(count, attempt) {
+		var revision = ++sessionRevision;
 		console.log('LUPCtrl.initConnection()');
 		// Preserve the very first protected route (for example a room QR target).
 		// Startup retries and the required login redirect must not replace it with
 		// /login before the user has authenticated.
-		var requestedPath = window.location.hash.substr(2);
+		var requestedPath = window.location.hash.replace(/^#!?/, '').split('?')[0];
 		if (!$scope.data.initialUrl && requestedPath && !/^\/(?:login|signup|recovery|guest-login)(?:\/|$)/.test(requestedPath)) {
 			$scope.data.initialUrl = requestedPath;
+			// A browser may open a gallery QR while signed out. Only restore
+			// the known tab, never copy arbitrary parameters into a path.
+			$scope.data.initialGallery = /^\/profile\/\d+$/.test(requestedPath) &&
+				/(?:\?|&)tab=gallery(?:&|$)/.test(window.location.hash);
 		}
 		$scope.data.inited = false;
 		console.log('LUPCtrl.initConnection()', count, $scope.data.initialUrl);
 		attempt = attempt || 0;
 		return RequestSrvc.sendGWF('Websocket', 'GetSecret&count='+(count||0)).then(
-			$scope.gotCookie,
+			function(response) {
+				if (revision !== sessionRevision || $scope.$$destroyed || reloading || $scope.data.logoutPending) return;
+				// Reconnecting can race a change of identity in the backend.
+				// Never attach a new socket to another person's partial view.
+				if ($scope.data.ownUser && AuthSrvc.compareSession(response) !== 'same') return freshPage();
+				return $scope.gotCookie(response);
+			},
 			function(error) {
+				if (revision !== sessionRevision) return;
 				// A fresh page can briefly race Apache/session setup or a just restarted
 				// WebSocket service. Do not strand the user on failure.html for that.
 				if (attempt < 2) {
 					console.warn('LinkUUp: startup request failed, retrying.', error);
 					return $timeout(function() {
-						return $scope.initConnection(count, attempt + 1);
+						if (revision === sessionRevision) return $scope.initConnection(count, attempt + 1);
 					}, 700 * (attempt + 1));
 				}
 				return $scope.fatalError();
@@ -220,6 +233,9 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	 * 2. Connect without asking for a position on public pages.
 	 */
 	$scope.gotCookie = function(response) {
+		var revision = sessionRevision;
+		function current() { return revision === sessionRevision && !$scope.$$destroyed && !reloading; }
+		if (!response || !response.data || !response.data.data || !response.data.data.user) return $scope.fatalError();
 		// Set user values
 		LUP_CONFIG.cookie = response.data.data.secret;
 		LUP_CONFIG.ws_secret = response.data.data.secret;
@@ -266,9 +282,10 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 			var categories = CategorySrvc.withCategories();
 			categories['catch']($scope.failedCategories);
 			// All at once
-		$q.all([connection, types, enums, config, settings, categories]).then(
-					$scope.initedConnection,
-					$scope.fatalError)['catch']($scope.catchUnknown);
+			return $q.all([connection, types, enums, config, settings, categories]).then(
+				function() { if (current()) return $scope.initedConnection(); },
+				function() { if (current()) return $scope.fatalError(); }
+			)['catch']($scope.catchUnknown);
 		}
 	};
 
@@ -332,9 +349,10 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	 */
 	$scope.initedConnection = function() {
 		console.log('LUPCtrl.initedConnection()', window.GWF_USER);
+		var revision = sessionRevision;
 		var finished = false;
 		var finish = function() {
-			if (finished) {
+			if (finished || revision !== sessionRevision || $scope.$$destroyed || reloading) {
 				return;
 			}
 			finished = true;
@@ -355,7 +373,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 			GWFPagination.IPP = ConfigSrvc.ipp();
 			$scope.doAuthCheck();
 		};
-		UserSrvc.withUser(window.GWF_USER.id(), true).then(finish, function(error) {
+		return UserSrvc.withUser(window.GWF_USER.id(), true).then(finish, function(error) {
 			console.warn('LUP: Could not refresh the current user; continuing with the authenticated session.', error);
 			finish();
 		})['catch']($scope.catchUnknown);
@@ -388,13 +406,14 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	 */
 	$scope.$on('gws-ws-close', function(event) {
 		console.log('LUPCtrl.$on-gws-ws-close', event);
+		if (WebsocketSrvc.isPageUnloading() || $scope.data.logoutPending) return;
+		var revision = sessionRevision;
 		$scope.data.inited = false;
-		if (WebsocketSrvc.isPageUnloading()) {
-			return;
-		}
 		ErrorSrvc.showError($translate.instant('ERR_CONNECTION_LOST'), $translate.instant('ERR_TITLE_CONNECTION')).then(function() {
 //			$scope.gotoLogin();
-			setTimeout($scope.initConnection, 500);
+			$timeout(function() {
+				if (revision === sessionRevision && !$scope.data.logoutPending) $scope.initConnection();
+			}, 500);
 		})['catch']($scope.catchUnknown);
 	});
 	
@@ -407,40 +426,51 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	});
 	
 	$scope.onAuthenticated = function() {
-		console.log('LUPCtrl.onAuthenticated()');
+		var revision = ++sessionRevision;
+		function current() { return revision === sessionRevision && !$scope.$$destroyed; }
 		$scope.clearCache();
 		$scope.data.user = window.GWF_USER;
 		$scope.data.ownUser = window.GWF_USER;
 		$scope.data.authenticated = window.GWF_USER.authenticated(true);
 		UserSrvc.loggedIn(window.GWF_USER);
 		var path = $scope.data.initialUrl || '/locations';
+		var openGallery = $scope.data.initialGallery;
+		$scope.data.initialGallery = false;
 		$scope.data.initialUrl = undefined;
 		$scope.data.authRedirectPending = true;
 		// The login reply only contains the generic core user JSON. Refresh the
 		// LinkUUp user payload as well, otherwise trophy fields such as lup_vip
 		// stay at their pre-login value until the next page reload.
-		UserSrvc.withUser(window.GWF_USER.id(), true).then(function(user) {
+		return UserSrvc.withUser(window.GWF_USER.id(), true).then(function(user) {
+			if (!current()) return;
 			$scope.data.user = user;
 			$scope.data.ownUser = user;
 			$rootScope.applyLanguage($rootScope.languageCookie() || user.JSON.user_language || 'de')['catch']($scope.catchUnknown);
 			return SettingsSrvc.withConfig();
 		}, function(error) {
+			if (!current()) return;
 			console.warn('LUP: Could not refresh the authenticated user.', error);
 			return SettingsSrvc.withConfig();
 		}).then(function(){
+			if (!current()) return;
 			$rootScope.$broadcast('lup-menu-refresh', window.GWF_USER);
 			console.log('redirects to ' + path);
 			$location.path(path);
+			if ($location.search) $location.search(openGallery ? {tab:'gallery'} : {});
 		})['finally'](function() {
-			$scope.data.authRedirectPending = false;
-		})['catch']($scope.catchUnknown);
+			if (current()) $scope.data.authRedirectPending = false;
+		})['catch'](function(error) { if (current()) $scope.catchUnknown(error); });
 	};
 	
 	//////////////////////
 	// --- Sidebars --- //
 	//////////////////////
 	$scope.openLeft = function() { $mdSidenav('left').open(); };
-	$scope.closeLeft = function() { return $mdSidenav('left').close(); };
+	$scope.closeLeft = function() {
+		// Public login and recovery pages have no registered drawer.
+		if (document.querySelector && !document.querySelector('[md-component-id="left"]')) return $q.when();
+		return $mdSidenav('left').close();
+	};
     $scope.gastroNav = null;
     $scope.gastroVenues = [];
     $scope.gastroVenuesState = 'idle';
@@ -517,7 +547,10 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		WebsocketSrvc.expectPageUnload();
 		window.location.href = url;
 	};
-	$scope.gotoBackend = function() { $scope.gotoExternal(window.LUP_CONFIG.server); };
+	$scope.gotoBackend = function() {
+		var page = $scope.hasPermission('staff') ? 'linkuup.main.html' : 'account.allsettings.html';
+		$scope.gotoExternal(window.LUP_CONFIG.server + page);
+	};
 	$scope.gotoBuyCredits = function() {
 		return $scope.closeLeft().then(function() { return TopupSrvc.open($scope.data.ownUser.credits()); }).then(function(choice) {
 			$scope.gotoExternal(window.LUP_CONFIG.server + 'paymentcredits.ordercredits.html?co_credits=' + encodeURIComponent(choice.credits));
@@ -600,18 +633,51 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	};
 	
 	$scope.logout = function() {
-		console.log('LUPCtrl.logout()');
-		UserSrvc.logout().then(function(){
-			$scope.clearCache();
+		if ($scope.data.logoutPending) return;
+		$scope.data.logoutPending = true;
+		return UserSrvc.logout().then(function() {
+			++sessionRevision;
+			$scope.data.authRedirectPending = false;
 			$scope.data.authenticated = false;
-			$scope.gotoLogin();
-		})['catch']($scope.catchUnknown);
+			$scope.data.ownUser = $scope.data.user = window.GWF_USER;
+			$scope.data.initialUrl = null;
+			$scope.data.initialGallery = false;
+			$scope.data.password = $scope.data.password_retype = '';
+			$scope.clearCache();
+			$scope.closeLeft();
+			$location.path('/login').replace();
+			if ($location.search) $location.search({});
+		})['catch'](function(error) {
+			// A lost verification response is not a confirmed logout.
+			holdSession();
+			$scope.data.sessionCheckFailed = true;
+			$scope.catchUnknown(error);
+		})['finally'](function() { $scope.data.logoutPending = false; });
 	};
 	
 	$scope.clearCache = function() {
 		console.log('LUPCtrl.clearCache()');
+		releaseSession();
 		UserSrvc.CACHE = {};
 		RoomSrvc.CACHE = {};
+		$scope.data.sessionCheckFailed = false;
+		$scope.data.navstack = [];
+		// Detail controllers share the shell's data object across route changes.
+		$scope.data.account = $scope.data.profile = $scope.data.gallery = null;
+		$scope.data.profileGroups = [];
+		$scope.data.galleryImages = [];
+		$scope.data.galleryRequest = $scope.data.galleryLoadedFor = null;
+		$scope.data.profileStatus = '';
+		$scope.data.captcha = $scope.data.identifier = $scope.data.email = '';
+		$scope.data.username = $scope.data.password = $scope.data.password_retype = '';
+		$scope.data.passwordVisible = false;
+		$scope.data.friendsCount = 0;
+		$scope.friendCountNotifications = {};
+		++gastroRequest;
+		gastroPending = $scope.gastroNav = null;
+		$scope.gastroVenues = [];
+		$scope.gastroCanReview = false;
+		$scope.gastroVenuesState = 'idle';
 		$scope.data.fullCatalogue = null;
 		SettingsSrvc.CACHE = null;
 		ChatSrvc.reset();
@@ -619,6 +685,92 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		$scope.data.notificationcount = 0;
 		$rootScope.$broadcast('lup-clear-cache');
 	};
+
+	// The backend may have logged out or switched users in another tab.
+	// Keep one in-flight check and coalesce additional returns into one check.
+	var checking = false, checkAgain = false, reloading = false;
+	// A top-layer dialog also covers photos and makes controls behind it inert.
+	// Keep it open across network errors, including unconfirmed sign-outs.
+	var guard = document.getElementById && document.getElementById('lup-session-guard');
+	function preventDismiss(event) { event.preventDefault(); }
+	if (guard && guard.addEventListener) guard.addEventListener('cancel', preventDismiss);
+	function holdSession() {
+		if (!guard || guard.open) return;
+		document.documentElement.classList.add('lup-hold-session');
+		if (guard.showModal) guard.showModal();
+		else guard.setAttribute('open', '');
+	}
+	function releaseSession() {
+		if (!guard || !guard.open) return;
+		document.documentElement.classList.remove('lup-hold-session');
+		if (guard.close) guard.close();
+		else guard.removeAttribute('open');
+	}
+	function privateSession() {
+		return $scope.data.ownUser && $scope.data.ownUser.authenticated(true);
+	}
+	function freshPage() {
+		if (reloading) return;
+		reloading = true;
+		++sessionRevision;
+		WebsocketSrvc.expectPageUnload();
+		document.documentElement.classList.add('lup-leaving-session');
+		// A different account must not inherit a protected route or draft.
+		window.history.replaceState(null, '', '#!/login');
+		window.location.reload();
+	}
+	$scope.checkReturningSession = function() {
+		if (reloading || $scope.$$destroyed || (!$scope.data.inited && !$scope.data.ownUser) || AuthSrvc.isChanging() ||
+			$scope.data.logoutPending || WebsocketSrvc.isPageUnloading()) return;
+		if (checking) { checkAgain = true; return; }
+		checking = true;
+		if (privateSession()) holdSession();
+		var revision = sessionRevision;
+		return AuthSrvc.checkSession().then(function(result) {
+			if ($scope.$$destroyed || revision !== sessionRevision || result === 'superseded') return;
+			if (result === 'changed') return freshPage();
+			$scope.data.sessionCheckFailed = result === 'unknown';
+			if ($scope.data.sessionCheckFailed) holdSession();
+			else if (!checkAgain && !document.hidden) releaseSession();
+		})['finally'](function() {
+			checking = false;
+			// A reconnect may invalidate the GET without delivering a new
+			// answer to this view. Leave a retry instead of a permanent cover.
+			if (guard && guard.open && !document.hidden && !reloading &&
+				!$scope.$$destroyed && !checkAgain) $scope.data.sessionCheckFailed = true;
+			if (checkAgain) {
+				checkAgain = false;
+				if (!document.hidden) $scope.checkReturningSession();
+			}
+		});
+	};
+	function visibility() {
+		if (!document.hidden) $scope.checkReturningSession();
+		else if (!reloading && !AuthSrvc.isChanging() && privateSession()) holdSession();
+	}
+	function pageHide(event) {
+		if (event.persisted) document.documentElement.classList.add('lup-leaving-session');
+	}
+	function pageShow(event) {
+		// A frozen heap can contain a signed-out user's entire view. Bootstrap
+		// again from HTTP, with no form submission or stale WebSocket state.
+		if (event.persisted && !reloading) {
+			reloading = true;
+			window.location.reload();
+		}
+	}
+	if (document.addEventListener && window.addEventListener) {
+		document.addEventListener('visibilitychange', visibility);
+		window.addEventListener('pagehide', pageHide);
+		window.addEventListener('pageshow', pageShow);
+		$scope.$on('$destroy', function() {
+			if (guard && guard.removeEventListener) guard.removeEventListener('cancel', preventDismiss);
+			releaseSession();
+			document.removeEventListener('visibilitychange', visibility);
+			window.removeEventListener('pagehide', pageHide);
+			window.removeEventListener('pageshow', pageShow);
+		});
+	}
 
 	$scope.scrollToTop = function() {
 		console.log('LUPCtrl.scrollToTop()');
@@ -638,8 +790,9 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
         $scope.gastroNav = null;
         if(gastroPending && gastroPending.path!==$location.path())gastroPending=null;
         $scope.refreshGastroVenues()['catch'](angular.noop);
-		if (route.$$route) {
+		if (route && route.$$route && route.$$route.params) {
 			console.log('LUPCtrl.$on-$routeChangeStart()', route.$$route.originalPath, event, route);
+			++authCheckRevision;
 			$scope.data.authCheck = route.$$route.params.authCheck;
 			if ($scope.data.inited) {
 				$scope.doAuthCheck();
@@ -712,8 +865,16 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		console.log('LUPCtrl.doAuthCheck()', $scope.data);
 		if ($scope.data.inited) {
 			if ($scope.data.authCheck) {
-				// $scope.authCheck();
-				setTimeout($scope.authCheck, 1);
+				// Fast local bootstrap can finish before ngRoute selects the
+				// public recovery / sign-up form. Discard the old guard as
+				// soon as either the route or the authentication generation moves.
+				var check = ++authCheckRevision, revision = sessionRevision;
+				setTimeout(function() {
+					if (!$scope.$$destroyed && revision === sessionRevision &&
+						check === authCheckRevision && $scope.data.inited && $scope.data.authCheck) {
+						$scope.authCheck();
+					}
+				}, 1);
 			}
 			else if (window.GWF_USER.authenticated(true) &&
 				!($location.path() === '/signup' && !window.GWF_USER.authenticated(false))) {

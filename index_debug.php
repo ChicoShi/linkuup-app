@@ -9,7 +9,7 @@ header('Expires: 0');
 /* Keep a deployable cache marker in tracked code.  The local PHP config is
  * intentionally ignored by git, so a view repair must not depend on a local
  * version bump to reach browsers after a pull request is deployed. */
-$lupBuild = LUPConfig::$VERSION . '-linkuup-profile-1230e';
+$lupBuild = LUPConfig::$VERSION . '-linkuup-profile-0101a';
 $v = '?v=' . $lupBuild;
 $min = LUPConfig::$MIN;
 $publicBase = 'https://app.www.linkuup.de';
@@ -30,6 +30,46 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <meta name="application-name" content="LinkUUp" />
   <meta name="theme-color" content="#171a2d" />
   <meta name="color-scheme" content="dark" />
+    <script>
+    // First paint and subsequent visits use the same choice. No account data.
+    (() => {
+        const root = document.documentElement;
+        const team = root.classList.contains('lup-backend-ui');
+        const legacyKey = team ? 'linkuup.backend.theme' : 'linkuup.app.theme';
+        const shared = location.protocol === 'https:' &&
+            ['app.www.linkuup.de', 'backend.www.linkuup.de'].includes(location.hostname);
+        function read() {
+            if (shared) {
+                try {
+                    const value = document.cookie.match(/(?:^|;\s*)linkuup_theme=(light|dark)(?:;|$)/);
+                    if (value) return value[1];
+                } catch {}
+            }
+            try {
+                for (const key of ['linkuup.theme', legacyKey]) {
+                    const value = localStorage.getItem(key);
+                    if (value === 'light' || value === 'dark') return value;
+                }
+            } catch {}
+            return null;
+        }
+        function save(value) {
+            if (value !== 'light' && value !== 'dark') return;
+            if (shared) {
+                try {
+                    document.cookie = 'linkuup_theme=' + value +
+                        '; Domain=www.linkuup.de; Path=/; Max-Age=15552000; Secure; SameSite=Lax';
+                } catch {}
+            }
+            try {
+                localStorage.setItem('linkuup.theme', value);
+                localStorage.setItem(legacyKey, value);
+            } catch {}
+        }
+        window.LinkUUpTheme = {read, save};
+        root.dataset[team ? 'lupTheme' : 'theme'] = read() || 'dark';
+    })();
+    </script>
   <meta name="format-detection" content="telephone=no" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -85,7 +125,6 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <link rel="stylesheet" href="js/pages/locations/lup-locations.css<?=$v?>">
   <link rel="stylesheet" href="js/pages/notifications/lup-notifications.css<?=$v?>">
   <link rel="stylesheet" href="js/pages/profile/lup-profile.css<?=$v?>">
-  <link rel="stylesheet" href="js/pages/recovery/lup-recovery.css<?=$v?>">
   <link rel="stylesheet" href="js/pages/settings/lup-settings.css<?=$v?>">
   <link rel="stylesheet" href="js/pages/add-room/lup-add-room.css<?=$v?>">
   <link rel="stylesheet" href="js/pages/sidenav/lup-sidenav.css<?=$v?>">
@@ -125,6 +164,12 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
 <body ng-app="LUP" ng-cloak ng-controller="LUPCtrl">
 
   <ng-view flex layout-fill layout="row"></ng-view>
+  <dialog id="lup-session-guard" aria-labelledby="lup-session-label" closedby="none">
+    <div id="lup-session-label" role="status">{{(data.sessionCheckFailed ? 'SESSION_UNCONFIRMED' : 'SESSION_CHECKING')|translate}}</div>
+    <div class="lup-session-notice" ng-if="data.sessionCheckFailed">
+      <button type="button" ng-click="checkReturningSession()">{{'PLACE_RETRY'|translate}}</button>
+    </div>
+  </dialog>
 
   <div ng-if="isLoading()" class="lup-loading" layout="column" layout-align="center center" flex layout-fill>
     <md-progress-circular md-mode="indeterminate"></md-progress-circular>

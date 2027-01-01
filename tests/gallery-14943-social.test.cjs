@@ -34,6 +34,7 @@ function setup(enabled = true) {
         $timeout: (fn, delay) => timers.push({fn, delay}),
         $injector: {has: name => enabled && name === 'GallerySocialSrvc', get: () => { assert.ok(enabled); return service; }},
         LikeSrvc: {likeUser: () => Promise.resolve()},
+        ProfileSrvc: {withProfile: () => Promise.reject('profile unavailable')},
         GallerySrvc: {withGalleryForUser: () => Promise.resolve({id: () => 40, IMAGES: [41, 52, 63].map(id => ({id: () => id}))})}
     };
     Controller(...Controller.toString().match(/function\(([^)]*)\)/)[1].split(',').map(name => deps[name.trim()] || {}));
@@ -47,6 +48,7 @@ test('Direkteinstieg und Bildwechsel funktionieren auch ohne Social-Dienst', asy
     await load();
     assert.equal(s.data.selectedTab, 1);
     assert.equal(s.photoSocialEnabled, false);
+    assert.equal(s.data.profileInfoError, true);
     s.openGalleryViewer(1);
     swipe(2);
     assert.equal(s.data.galleryIndex, 2);

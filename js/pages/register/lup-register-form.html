@@ -1,28 +1,29 @@
 <h1 class="register-title" translate="TITLE_SIGNUP"></h1>
 
-<div class="error">{{data.error}}</div>
+<form ng-submit="register()" novalidate>
+<div class="error" role="alert">{{data.error}}</div>
 
 <md-input-container class="md-icon-float md-block">
   <label translate="USERNAME"></label>
-  <input name="user_name" ng-model="data.username" ng-trim="false" ng-change="data.errors.user_name = null" aria-describedby="signup-username-guidance" ng-attr-aria-invalid="{{!!data.errors.user_name}}" type="text" placeholder="{{'USERNAME'|translate}}">
+  <input name="user_name" ng-model="data.username" autocomplete="username" aria-label="{{'USERNAME'|translate}}" ng-trim="false" ng-change="data.errors.user_name = null" aria-describedby="signup-username-guidance" ng-attr-aria-invalid="{{!!data.errors.user_name}}" type="text" placeholder="{{'USERNAME'|translate}}">
 </md-input-container>
 <div id="signup-username-guidance" aria-live="polite" ng-class="{error: data.errors.user_name}">{{data.errors.user_name || ('SIGNUP_USERNAME_HINT' | translate)}}</div>
 
 <md-input-container class="md-icon-float md-block">
   <label translate="PASSWORD"></label>
-  <input ng-model="data.password" type="password" placeholder="{{'PASSWORD'|translate}}">
+  <input ng-model="data.password" autocomplete="new-password" aria-label="{{'PASSWORD'|translate}}" type="password" placeholder="{{'PASSWORD'|translate}}">
   <div class="error">{{data.errors.user_password}}</div>
 </md-input-container>
 
 <md-input-container class="md-icon-float md-block" ng-if="ConfigSrvc.passwordRetype()">
   <label translate="PASSWORD_RETYPE"></label>
-  <input ng-model="data.password_retype" type="password" placeholder="{{'PASSWORD_RETYPE'|translate}}">
+  <input ng-model="data.password_retype" autocomplete="new-password" aria-label="{{'PASSWORD_RETYPE'|translate}}" type="password" placeholder="{{'PASSWORD_RETYPE'|translate}}">
   <div class="error">{{data.errors.password_retype}}</div>
 </md-input-container>
 
 <md-input-container class="md-icon-float md-block">
   <label translate="EMAIL"></label>
-  <input ng-model="data.email" type="email" placeholder="{{'EMAIL'|translate}}">
+  <input ng-model="data.email" autocomplete="email" aria-label="{{'EMAIL'|translate}}" type="email" placeholder="{{'EMAIL'|translate}}">
   <div class="error">{{data.errors.user_email}}</div>
 </md-input-container>
 
@@ -40,23 +41,24 @@
 </div>
 
 <md-input-container class="md-icon-float md-block" ng-if="ConfigSrvc.signupCaptcha()">
-  <img ng-src="{{captchaUrl()}}" />
+  <img ng-src="{{captchaUrl()}}" alt="{{'CAPTCHA'|translate}}" />
 </md-input-container>
 <md-input-container class="md-icon-float md-block" ng-if="ConfigSrvc.signupCaptcha()">
   <label translate="CAPTCHA"></label>
-  <input ng-model="data.captcha" type="text">
+  <input ng-model="data.captcha" autocomplete="off" aria-label="{{'CAPTCHA'|translate}}" type="text">
   <div class="error">{{data.errors.captcha}}</div>
 </md-input-container>
 
 <section layout="row" flex>
-  <md-button type="submit" class="md-primary md-raised login-button" ng-click="register()" translate="BTN_REGISTER"></md-button>
+  <md-button type="submit" class="md-primary md-raised login-button" aria-label="{{'BTN_REGISTER'|translate}}" ng-disabled="data.registerPending" translate="BTN_REGISTER"></md-button>
 </section>
+</form>
 <section class="login-google" layout="row" flex>
   <md-button
-   aria-label="Mit Google fortfahren"
+   type="button" aria-label="{{'LOGIN_GOOGLE'|translate}}"
    ng-click="initGoogleAuth()"
-   class="md-raised google-button"><span class="google-mark" aria-hidden="true">G</span><span>Mit Google fortfahren</span></md-button>
+   class="md-raised google-button"><span class="google-mark" aria-hidden="true">G</span><span>{{'LOGIN_GOOGLE'|translate}}</span></md-button>
 </section>
 <section layout="row" flex>
-  <md-button ng-click="gotoLogin()" class="md-primary md-raised backtologin" translate="BACK_TO_LOGIN"></md-button>
+  <md-button type="button" aria-label="{{'BACK_TO_LOGIN'|translate}}" ng-click="gotoLogin()" class="md-primary md-raised backtologin" translate="BACK_TO_LOGIN"></md-button>
 </section>

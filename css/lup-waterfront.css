@@ -29,28 +29,6 @@ body .place-topbar .place-profile-button .img,body .sidebar-user-card .img {obje
 body .place-topbar .place-icon-button {color:#f3faff}
 html[data-theme=light] body .lup-place .place-tools .place-tool {background:var(--shore-glass);border:1px solid #6c94b6;color:#12344b}
 html[data-theme=light] .location-page.lup-place .place-tools .place-tool .material-icons {color:#114668}
-.lup-horizon .sky-sun circle {fill:#ffdd65;stroke:#9b5218;stroke-width:1.55}
-.lup-horizon .sky-sun path {stroke:#8a501d;stroke-width:1.8}
-html[data-theme=light] body .settings-heading .lup-horizon svg {box-shadow:0 0 0 2px #31577c,0 6px 16px #10456d38}
-@media (prefers-reduced-motion:no-preference) {
- html.lup-turning {--lup-turn-duration:1.04s}
- html.lup-turning::view-transition-group(root) {animation-duration:var(--lup-turn-duration);pointer-events:none}
- html.lup-turning::view-transition-old(root) {animation:none;mix-blend-mode:normal}
- html.lup-turning::view-transition-new(root) {
-  mix-blend-mode:normal;animation:lup-light-fall var(--lup-turn-duration) cubic-bezier(.31,.1,.49,1) both;
- }
- html.lup-turning::view-transition {pointer-events:none}
- html.lup-turning .lup-horizon:focus {view-transition-name:lup-toggle}
- html.lup-turning::view-transition-old(lup-toggle) {display:none}
- html.lup-turning::view-transition-new(lup-toggle) {animation:none}
- .lup-sunset-wash {background:radial-gradient(ellipse 52% 80% at var(--lup-origin,50% 15%),#ffb45c5e,transparent 85%),linear-gradient(134deg,transparent 30%,#ffdda842,transparent 73%)}
- .lup-sunset-wash.to-day {background:radial-gradient(ellipse 65% 70% at var(--lup-origin,50% 0%),#fff4bf8a,transparent 80%),linear-gradient(146deg,transparent 18%,#97ebff47,transparent 75%)}
-}
-@keyframes lup-light-fall {
- from {clip-path:var(--lup-ink-start)}
- to {clip-path:var(--lup-ink-end)}
-}
-
 /* Keep the skyline local to the settings switch. */
 .place-settings .lup-settings-list .settings-heading {position:relative;isolation:isolate;padding-bottom:38px;row-gap:7px}
 .place-settings .lup-settings-list .settings-heading::after {
@@ -574,3 +552,47 @@ html[data-theme=light] body .login.auth-shell .auth-panel .guest-button.md-butto
 body .place-settings .lup-settings-group .lup-setting-card {
  padding-inline:10px;border:1px solid var(--shore-edge);border-radius:16px;margin-block:8px;
 }
+.profile-journal .profile-body [role=tabpanel]:focus-visible {outline:2px solid var(--ink-action);outline-offset:-2px}
+.profile-journal .profile-load-error {
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;
+ margin:18px 16px;color:var(--shore-sub);text-align:center;
+}
+.profile-journal :is(.profile-load-error,.gallery-empty) .photo-retry {
+ min-height:44px;border:1px solid currentColor;border-radius:22px;padding:0 16px;
+ background:transparent;color:var(--ink-action);font:inherit;cursor:pointer;
+}
+html.lup-leaving-session body {visibility:hidden}
+/* Cover even an open gallery until the original session is confirmed again. */
+html.lup-hold-session body > :not(#lup-session-guard) {visibility:hidden;pointer-events:none}
+#lup-session-guard:not([open]) {display:none}
+#lup-session-guard[open] {
+ position:fixed;inset:0;z-index:2000;box-sizing:border-box;max-width:none;max-height:none;
+ width:100%;height:100%;margin:0;padding:24px;border:0;
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+ font-size:16px;text-align:center;background:var(--session-bg,#101f36);color:var(--session-fg,#edf5ff);
+}
+#lup-session-guard::backdrop {background:#101f36}
+html[data-theme=light] #lup-session-guard {--session-bg:#f3f8ff;--session-fg:#182f4b}
+.lup-session-notice button {
+ background:none;border:1px solid currentColor;border-radius:22px;cursor:pointer;
+ color:inherit;min-height:44px;padding:0 20px;font:inherit;
+}
+
+/* Keep long labels and errors outside the field in both colour schemes. */
+body .login.auth-shell :is(.guest-panel,.recovery-panel) md-input-container.md-block:not(.recovery-captcha-image) {
+ display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;
+ width:100%;height:auto;min-height:0;padding:0;margin:16px 0;
+}
+body .login.auth-shell :is(.guest-panel,.recovery-panel) md-input-container.md-block > label:not(.md-container-ignore) {
+ position:static;inset:auto;display:block;width:auto;max-width:none;transform:none;
+ white-space:normal;line-height:1.45;overflow-wrap:anywhere;margin:0 0 7px;padding:0;
+}
+body .login.auth-shell :is(.guest-panel,.recovery-panel) md-input-container.md-block input.md-input {
+ padding-inline:12px;width:100%;min-height:46px;box-sizing:border-box;font-size:16px;
+}
+body .login.auth-shell :is(.guest-panel,.recovery-panel) md-input-container.md-block .error {
+ position:static;margin:4px 0 0;white-space:normal;
+}
+body .login.auth-shell :is(.guest-panel,.recovery-panel) md-input-container .md-errors-spacer,
+body .login.auth-shell :is(.guest-panel,.recovery-panel) md-input-container .error:empty {display:none}
+body .login.auth-shell .guest-panel .guest-credentials {padding-block:0}

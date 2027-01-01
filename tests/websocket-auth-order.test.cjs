@@ -75,3 +75,18 @@ test('Disconnect tolerates entries cleared after a completed response',async()=>
  s.SYNC_MSGS[1].resolve('{}');await ready;s.SYNC_MSGS[1]=undefined;
  assert.doesNotThrow(()=>s.disconnect());assert.equal(s.connected(),false);
 });
+
+test('Intentional disconnect settles a pending handshake even if onclose is delayed',async()=>{
+  const {service:s,sockets,sent,events}=setup();
+  const first=s.connect();
+  const command=s.sendBinary({CMD:0x0109,SYNC:0,binaryBuffer:()=>0x0109});
+  const result=Promise.allSettled([first,command]);
+  s.disconnect();
+  assert.ok((await result).every(r=>r.status==='rejected'));
+  assert.equal(s.CONNECTING,null);
+  assert.deepEqual(sent,[]);
+  const next=s.connect();sockets[1].onopen();sockets[0].onclose();
+  s.SYNC_MSGS[1].resolve('{}');await next;
+  assert.equal(events.filter(e=>e==='gws-ws-open').length,1);
+  assert.equal(s.connected(),true);
+});
