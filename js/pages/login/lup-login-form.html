@@ -1,26 +1,33 @@
 <form ng-submit="login()" novalidate>
-<div class="error">{{data.error}}</div>
+<div class="error" role="alert">{{data.error}}</div>
 
 <section class="login-credentials" layout="column" layout-padding>
 
   <md-input-container class="md-icon-float md-block">
-    <label translate="LOGIN_FIELD"></label>
-    <input ng-model="data.email" type="text" autocomplete="username">
-    <div layout="column" class="error">{{data.errors.login}}</div>
+    <label for="login-user" translate="LOGIN_FIELD"></label>
+    <svg class="access-field-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-1a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6v1"/></svg>
+    <input id="login-user" aria-describedby="login-user-error" ng-model="data.email" autocapitalize="off" spellcheck="false" type="text" autocomplete="username">
+    <div id="login-user-error" class="error" role="alert">{{data.errors.login}}</div>
   </md-input-container>
 
   <md-input-container class="md-icon-float md-block login-password">
-    <label translate="PASSWORD"></label>
-    <input id="login-password" ng-model="data.password" type="password"
+    <label for="login-password" translate="PASSWORD"></label>
+    <svg class="access-field-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14.5v2"/></svg>
+    <input id="login-password" aria-describedby="login-password-error" ng-model="data.password" type="password"
            ng-attr-type="{{data.passwordVisible ? 'text' : 'password'}}"
            ng-trim="false" autocomplete="current-password">
-    <button type="button" class="login-password-toggle" aria-controls="login-password"
+    <button type="button" class="login-password-toggle" aria-controls="login-password" ng-attr-aria-pressed="{{!!data.passwordVisible}}"
             ng-click="data.passwordVisible = !data.passwordVisible"
             aria-label="{{(data.passwordVisible ? 'LOGIN_HIDE_PASSWORD' : 'LOGIN_SHOW_PASSWORD') | translate}}"
             title="{{(data.passwordVisible ? 'LOGIN_HIDE_PASSWORD' : 'LOGIN_SHOW_PASSWORD') | translate}}">
-      <i class="material-icons" aria-hidden="true">{{data.passwordVisible ? 'visibility_off' : 'visibility'}}</i>
+      <svg class="login-eye" viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" focusable="false">
+        <path class="eye-lid" d="M2 12Q12 -1 22 12"/>
+        <circle class="eye-pupil" cx="12" cy="12" r="3"/>
+        <path d="M2 12Q12 25 22 12"/>
+        <path class="eye-lashes" d="M5.2 15.4 3.5 18M12 18.5V21M18.8 15.4l1.7 2.6"/>
+      </svg>
     </button>
-    <div class="error">{{data.errors.password}}</div>
+    <div id="login-password-error" class="error" role="alert">{{data.errors.password}}</div>
   </md-input-container>
 
 </section>

@@ -24,12 +24,24 @@ function linkuupTemplateCache(string $root): string
 {
     $templates = [];
     foreach ([
-        'profile/lup-profile', 'profile/lup-profile-information', 'profile/lup-profile-gallery',
+        'profile/lup-profile', 'profile/header-bar-profile', 'profile/lup-profile-information', 'profile/lup-profile-gallery',
         'sidenav/lup-sidenav', 'account/lup-account', 'account/lup-account-form',
-        'account/lup-account-header-bar', 'login/lup-login', 'login/lup-login-form',
+        'account/lup-account-header-bar', 'login/lup-login', 'login/lup-login-form', 'login/lup-security-code',
         'login/lup-guest-login', 'login/lup-guest-login-form',
         'register/lup-register', 'register/lup-register-form',
         'recovery/lup-recovery', 'recovery/lup-recovery-form', 'add-room/lup-add-room',
+        // Static shells only. No account data, API responses or generated HTML.
+        'locations/lup-locations', 'topnav/lup-topnav-notifications',
+        'location/html/lup-location', 'location/html/header-bar-location', 'location/html/lup-location-tab',
+        'location/html/lup-location-visitors', 'location/html/lup-location-chat',
+        'comments/lup-comments', 'comments/header-bar-comments', 'course/lup-course',
+        'course/lup-course-header', 'course/lup-course-content', 'cuddles/lup-cuddles',
+        'friends/lup-friends', 'friends/lup-friends-header', 'friends/lup-friends-content',
+        'likes/lup-likes', 'likes/lup-likes-header', 'notifications/lup-notifications',
+        'notifications/lup-notifications-header', 'notifications/lup-notifications-tab',
+        'notifications/lup-messages-tab', 'query/lup-query', 'query/lup-query-header',
+        'query/lup-query-content', 'settings/lup-settings', 'settings/lup-settings-header-bar',
+        'settings/lup-settings-content', 'debug/lup-debug',
     ] as $name) {
         $path = "js/pages/$name.html";
         $templates[$path] = linkuupAsset($root, $path);

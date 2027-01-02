@@ -2,6 +2,7 @@
 angular.module('LUP').service('HelpSrvc', function($rootScope, $q, WebsocketSrvc, DialogSrvc) {
  var help=this, account=null, loading=null, showing={};
  help.READ=null;
+ $rootScope.$on('$routeChangeStart',function(){ showing={}; });
  function uid(){return window.GWF_USER && window.GWF_USER.id();}
  function local(id){try {var value=JSON.parse(window.localStorage.getItem('lup-help-seen:'+id)||'[]');return Array.isArray(value)?value:[];}catch(e){return [];}}
  function save(id,keys){try{window.localStorage.setItem('lup-help-seen:'+id,JSON.stringify(keys));}catch(e){/* The server still persists completion when device storage is unavailable. */}}
@@ -16,24 +17,24 @@ angular.module('LUP').service('HelpSrvc', function($rootScope, $q, WebsocketSrvc
   loading=WebsocketSrvc.sendBinary(new GWS_Message().cmd(0x1190).sync()).then(function(result){
    var remote;try{remote=JSON.parse(result||'[]');}catch(e){remote=[];}
    remote=Array.isArray(remote)?remote:[];
-   if(id!==uid()||id!==account)return [];
+   if(loading!==request||id!==uid()||id!==account)return [];
    var cached=local(id),merged=Array.from(new Set(remote.concat(cached)));
    help.READ=merged;save(id,merged);
    cached.filter(function(key){return remote.indexOf(key)<0;}).forEach(function(key){sendRead(id,key).catch(angular.noop);});
    return merged;
   },function(){return local(id);});
-  var request=loading;request.finally(function(){if(id===account)loading=null;}).catch(angular.noop);return request;
+  var request=loading;request.finally(function(){if(loading===request)loading=null;}).catch(angular.noop);return request;
  };
  help.showHelp=function(key,html){
   var id=prepare();if(!id||showing[key])return;
-  showing[key]=true;
+  var page=showing;showing[key]=true;
   return help.withReads().then(function(keys){
-   if(id!==uid()||id!==account||keys.indexOf(key)>=0)return;
+   if(page!==showing||id!==uid()||id!==account||keys.indexOf(key)>=0)return;
    // Completion belongs to this account. Closing or acknowledging a hint
    // dismisses it permanently; a network failure cannot make it reappear.
-   var complete=function(){remember(id,key);return sendRead(id,key).catch(angular.noop);};
+   var complete=function(){if(page!==showing||id!==uid())return;remember(id,key);return sendRead(id,key).catch(angular.noop);};
    return DialogSrvc.confirm('js/service/tpl/lup-help-dialog.html',{html:html}).then(complete,complete);
-  }).finally(function(){if(id===account)delete showing[key];});
+  }).finally(function(){delete page[key];});
  };
  help.confirmed=function(key){var id=prepare();remember(id,key);return sendRead(id,key);};
  help.reset=function(){var id=prepare();return WebsocketSrvc.sendBinary(new GWS_Message().cmd(0x1192).sync()).then(function(){save(id,[]);if(id===account)help.READ=[];});};

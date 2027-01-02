@@ -1,4 +1,8 @@
-<md-button class="md-icon-button lup-top-notification" aria-label="{{'TAB_NOTIFICATIONS'|translate}}" ng-click="gotoNotification()">
-  <span class="navnotification-count" ng-if="data.notificationcount > 0" aria-label="{{data.notificationcount}}"></span>
-  <i class="material-icons navnotification" aria-hidden="true">notifications_none</i>
-</md-button>
+<button type="button" class="lup-top-notification" ng-click="gotoNotification()"
+  aria-label="{{'TAB_NOTIFICATIONS'|translate}}{{data.notificationcount > 0 ? ' · ' + ('PLACE_UNREAD'|translate) + ' ' + data.notificationcount : ''}}">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M12 3V2m-7.5 15h15L18 14V9a6 6 0 0 0-12 0v5zM10 20a2.5 2.5 0 0 0 4 0"/>
+  </svg>
+  <span class="lup-unread-dot" ng-attr-hidden="{{data.notificationcount > 0 ? undefined : 'hidden'}}" aria-hidden="true"></span>
+</button>

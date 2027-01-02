@@ -10,10 +10,16 @@ angular.module('LUP').config(function($routeProvider) {
 	});
 }).controller('NotificationCtrl', function($scope, $rootScope, $q, $translate,
 		ErrorSrvc, WebsocketSrvc, TypeSrvc, UserSrvc, RoomSrvc,
-		ChatSrvc, NotificationSrvc, HelpSrvc, DialogSrvc, FriendSrvc) {
+		ChatSrvc, NotificationSrvc, HelpSrvc, DialogSrvc, FriendSrvc, $timeout) {
 	var swipeInterval = null;
 	var destroyed = false;
-	var cacheVersion = 0;
+	var cacheVersion = 0, initialCacheVersion;
+	var navigation = $scope.data.navigationRevision, session, initialized = false;
+	function active() {
+		return !destroyed && navigation === $scope.data.navigationRevision &&
+			(!initialized || (initialCacheVersion === cacheVersion && session === $scope.data.sessionRevision));
+	}
+	function report(error) { if (active()) return $scope.catchUnknown(error); }
 	// Hook Service into view
 	$scope.UserSrvc = UserSrvc;
 	$scope.NotificationSrvc = NotificationSrvc;
@@ -37,36 +43,21 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.data.title = "TITLE_NOTIFICATIONS";
 	
 	$scope.data.activeTab3 = $scope.data.activeTab3 === undefined ? 0 : $scope.data.activeTab3;
-	$scope.data.loadingChats = $scope.data.loadingChats ? $scope.data.loadingChats : null;
+	$scope.data.loadingChats = null;
+	$scope.data.chatsError = false;
 
-	// Notifications data for virtual repeat
-	$scope.data.notifications = $scope.data.notifications ? $scope.data.notifications : {
-		items: [],
-		reset: function() {
-			console.log("NotificationCtrl$notifications.reset()");
-			this.items = [];
-			NotificationSrvc.OLDEST = null;
-			NotificationSrvc.WORKING = false;
+	// Bind the virtual list to this view only. In-flight pages and pagination
+	// belong to the service, which can outlive a visit to the inbox.
+	var list = $scope.data.notifications = {
+		items: NotificationSrvc.SORTED,
+		error: false,
+		getItemAtIndex: function(index) {
+			if (this.items[index]) return this.items[index];
+			if (!this.error && (NotificationSrvc.WORKING || NotificationSrvc.shouldLoadMore())) $scope.showNotifications();
 		},
-		getItemAtIndex: function (index) {
-			if (this.items[index]) {
-//				console.log("NotificationCtrl$notifications.getItemAtIndex()", index, this.items[index]);
-				return this.items[index];
-			}
-			if ($scope.data.authenticated) {
-				if (NotificationSrvc.shouldLoadMore()) {
-					NotificationSrvc.loadMore().then(this.loadedMore.bind(this))['catch']($scope.catchUnknown);
-				}
-			}
-		},
-		
-		getLength: function () {
-			return NotificationSrvc.COUNT;
-		},
-		loadedMore: function(notifications) {
-			console.log("NotificationCtrl$notifications.loadedMore()", notifications);
-			this.items = notifications;
-		},
+		getLength: function() {
+			return this.error ? this.items.length : NotificationSrvc.COUNT;
+		}
 	};
 
 	///////////////////////////
@@ -74,9 +65,10 @@ angular.module('LUP').config(function($routeProvider) {
 	///////////////////////////
 	$scope.onNotification = function(event, notification) {
 		console.log('NotificationCtrl.onNotification()', notification);
-		$scope.data.notifications.items = NotificationSrvc.SORTED;
+		if (!active()) return;
+		list.items = NotificationSrvc.SORTED;
 		setTimeout($scope.updateTabHighlights);
-		$scope.showNotifications();
+		if ($scope.data.activeTab3 === 1 && !list.error) $scope.showNotifications();
 	};
 	$scope.$on('lup-notification', $scope.onNotification);
 	
@@ -106,6 +98,7 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.selectNotificationTab = function(tab) {
+		if (!active()) return;
 		$scope.data.activeTab3 = tab;
 		if (tab === 0) {
 			return $scope.loadChats();
@@ -116,15 +109,39 @@ angular.module('LUP').config(function($routeProvider) {
 	/////////////////////
 	// --- Actions --- //
 	/////////////////////
+	// The receipt belongs to the notification object, never to a recycled row.
+	var decisions = new WeakMap();
+	$scope.friendDecision = function(note) { return decisions.get(note); };
+	$scope.friendUnconfirmed = function(note) {
+		return note && note.TYPE === 3 && note.friend && FriendSrvc.needsCheck(note.friend);
+	};
+	$scope.checkFriendStatus = function(note) {
+		if (!active() || !$scope.friendUnconfirmed(note) || note.working) return;
+		return FriendSrvc.checkStatus(note.friend).catch(report);
+	};
 	$scope.acceptFriendRequest = function(notification, deny) {
-  if (!notification || !notification.friend || notification.working) return;
-  if (FriendSrvc.busy && FriendSrvc.busy[notification.friend.id()]) return;
-  if (notification.friend.JSON && (!notification.friend.JSON.relation_incoming || notification.friend.isFriend())) return;
-  notification.working=true;
-  var action=deny ? FriendSrvc.denyFriendRequest : FriendSrvc.acceptFriendRequest;
-  return action(notification.friend).then(function(){return $scope.deleteNotification(notification);})
-   .finally(function(){notification.working=false;}).catch($scope.catchUnknown);
- };
+		if (!active() || !notification || !notification.friend || notification.working || $scope.friendUnconfirmed(notification)) return;
+		var user = notification.friend;
+		if (FriendSrvc.busy && FriendSrvc.busy[user.id()]) return;
+		if (user.JSON && (!user.JSON.relation_incoming || user.isFriend())) return;
+		notification.working = true;
+		var action = deny ? FriendSrvc.denyFriendRequest : FriendSrvc.acceptFriendRequest;
+		return action(user).then(function() {
+			if (!active() || notification.friend !== user) return;
+			decisions.set(notification, deny ? 'declined' : 'accepted');
+			// Keep the row stable through a second tap before the next request slides up.
+			return $timeout(function() {
+				if (active() && notification.friend === user && list.items.indexOf(notification) >= 0) {
+					return $scope.deleteNotification(notification);
+				}
+			}, 900);
+		}).finally(function() {
+			decisions.delete(notification);
+			notification.working = false;
+		}).catch(function(error) {
+			if (error !== 'FRIEND_UNCONFIRMED') return report(error);
+		});
+	};
 
 	///////////////////////
 	// --- Mark Read --- //
@@ -134,7 +151,7 @@ angular.module('LUP').config(function($routeProvider) {
 	 */
 	$scope.markRead = function(lupNotification) {
 		console.log('NotificationCtrl.markRead()', lupNotification);
-		if ((!lupNotification) || // Bug?
+		if (!active() || (!lupNotification) || // Bug?
 			lupNotification.read() || // already read
 			lupNotification.loading ||  // loading
 			($scope.data.activeTab3 != 1) ) { // not visible
@@ -144,14 +161,14 @@ angular.module('LUP').config(function($routeProvider) {
 		// Build websocket payload
 		var gwsMessage = new GWS_Message().cmd(0x1142).sync().write32(lupNotification.id());
 		// Send and set success/failure handlers.
-		WebsocketSrvc.sendBinary(gwsMessage).then(
-				$scope.markedRead, function(error){lupNotification.loading=false;return $q.reject(error);})['catch']($scope.catchUnknown);
-	};
-	
-	$scope.markedRead = function(gwsMessage) {
-		console.log('NotificationCtrl.markedRead()', gwsMessage);
-		NotificationSrvc.markedRead(gwsMessage);
-		$scope.updateTabHighlights();
+		// An acknowledged read belongs to the same cache even after navigation.
+		// Never apply an old receipt to a fresh session with the same note ID.
+		var cache = NotificationSrvc.CACHE;
+		return WebsocketSrvc.sendBinary(gwsMessage).then(function(reply) {
+			if (cache !== NotificationSrvc.CACHE || cache[lupNotification.id()] !== lupNotification) return;
+			NotificationSrvc.markedRead(reply);
+			if (active()) $scope.updateTabHighlights();
+		}).catch(report).finally(function() { lupNotification.loading = false; });
 	};
 
 	////////////////////////
@@ -173,6 +190,7 @@ angular.module('LUP').config(function($routeProvider) {
 	 * This function updates the tab buttons with highlight dots.
 	 */
 	$scope.updateTabHighlights = function() {
+		if (!active()) return;
 		console.log('NotificationCtrl.updateTabHighlights()');
 		
 		var $ = window.jQuery;
@@ -198,43 +216,43 @@ angular.module('LUP').config(function($routeProvider) {
 	// --- Queries --- //
 	/////////////////////
 	$scope.loadChats = function() {
-		console.log('NotificationCtrl.loadChats()', $scope.data);
-		if ($scope.data.authenticated) {
+		if (active() && $scope.data.authenticated) {
 			if ($scope.data.loadingChats === null) {
+				$scope.data.chatsError = false;
 				$scope.data.loadingChats = true;
 				return ChatSrvc.loadChats(window.GWF_USER.id()).
-					then($scope.loadedChats)['catch'](function(error) {
-						$scope.data.loadingChats = null; // A later tab selection may retry.
-						$scope.catchUnknown(error);
+					then($scope.loadedChats)['catch'](function() {
+						if (!active()) return;
+						$scope.data.loadingChats = null;
+						$scope.data.chatsError = true;
 					});
 			}
 		}
 	};
 	
 	$scope.loadedChats = function(chats) {
-		console.log('NotificationCtrl.loadedChats()', chats);
-		$scope.data.loadingChats = false;
+		if (active()) $scope.data.loadingChats = false;
 	};
 	
 	$scope.deleteChat = function(chat) {
-		console.log('NotificationCtrl.deleteChat()', chat);
 		var dialogURL = "js/pages/notifications/lup-chat-delete.html?v="+window.LUP_BUILD;
 		var dialogData = {
 			chat: chat,
 		};
 		var confirmed = $scope.reallyDeleteChat.bind($scope, chat);
-		DialogSrvc.confirm(dialogURL, dialogData).then(confirmed, angular.noop)['catch']($scope.catchUnknown);
+		DialogSrvc.confirm(dialogURL, dialogData).then(confirmed, angular.noop)['catch'](report);
 	};
 	
 	$scope.reallyDeleteChat = function(chat) {
-		console.log('NotificationCtrl.reallyDeleteChat()', chat);
-		ChatSrvc.deleteQuery(chat).then($scope.deletedChat.bind($scope, chat))['catch']($scope.catchUnknown);
+		if (!active()) return;
+		ChatSrvc.deleteQuery(chat).then($scope.deletedChat.bind($scope, chat))['catch'](report);
 	};
 
 	$scope.deletedChat = function(chat) {
-		console.log('NotificationCtrl.deletedChat()', chat);
 		// Deleting an unopened thread can also remove messages absent from the cache.
-		return NotificationSrvc.queryUnreadNotificationCount().then($rootScope.updateNotificationCount);
+		if (active()) return NotificationSrvc.queryUnreadNotificationCount().then(function() {
+			if (active()) $rootScope.updateNotificationCount();
+		});
 	};
 	
 	//////////////////////////////////
@@ -245,21 +263,40 @@ angular.module('LUP').config(function($routeProvider) {
 	 * It uses the "jquery visible" plugin in "js/3p" folder.
 	 * It is executed a while after tab selection, as the virtual-scroll reqiures time to load the notifications.
 	 */
+	var pendingPage;
+	$scope.$on('lup-session-restored', function() {
+		if (!active() || !initialized) return;
+		// The shell has invalidated the old cursor. An inactive tab will pick up
+		// the same refresh on selection without an extra background page request.
+		pendingPage = null;
+		if ($scope.data.activeTab3 === 1) $scope.showNotifications();
+	});
 	$scope.showNotifications = function() {
-		console.log('NotificationCtrl.showNotifications()');
-		if (NotificationSrvc.shouldLoadMore()) {
-   return NotificationSrvc.loadMore().then(function(items){$scope.data.notifications.items=items;setTimeout($scope.readfix,100);}).catch($scope.catchUnknown);
-  }
-  setTimeout($scope.readfix,100);
+		if (!active() || !$scope.data.authenticated || $scope.data.activeTab3 !== 1) return;
+		if (pendingPage) return pendingPage;
+		list.error = false;
+		if (!NotificationSrvc.WORKING && !NotificationSrvc.shouldLoadMore()) {
+			setTimeout($scope.readfix, 100);
+			return;
+		}
+		var request = NotificationSrvc.loadMore().then(function(items) {
+			if (!active() || pendingPage !== request) return;
+			list.items = items;
+			setTimeout($scope.readfix, 100);
+		}, function() {
+			if (active() && pendingPage === request) list.error = true;
+		}).finally(function() { if (pendingPage === request) pendingPage = null; });
+		pendingPage = request;
+		return request;
 	};
-	
+
 	/**
 	 * Check every notification list item if it is visible.
 	 * If so, mark it read.
 	 * Finds notification via virtual-scroll index integer which matches $scope.notifications.items
 	 */
 	$scope.readfix = function() {
-		if (destroyed) { return; }
+		if (!active() || $scope.data.activeTab3 !== 1) return;
 		var list = $('#lup-notification-list');
 		list.find('md-list-item').each(function(index){
 			var item = $(this);
@@ -276,12 +313,12 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.deleteNotification = function(lupNotification) {
 		console.log('NotificationCtrl.deleteNotification()', lupNotification);
 		return NotificationSrvc.deleteNotification(lupNotification).then(
-				$scope.deletedNotification, ErrorSrvc.websocketMaybeJSONError)['catch']($scope.catchUnknown);
+				$scope.deletedNotification, function(error) { if (active()) return ErrorSrvc.websocketMaybeJSONError(error); })['catch'](report);
 	};
 
 	$scope.deletedNotification = function(lupNotification) {
 		console.log('NotificationCtrl.deletedNotification()', lupNotification);
-		$scope.data.notifications.items=NotificationSrvc.SORTED;
+		if (active()) list.items = NotificationSrvc.SORTED;
 	};
 	
 	//////////////////
@@ -293,19 +330,18 @@ angular.module('LUP').config(function($routeProvider) {
 		$scope.data.loadingChats = null;
 		cacheVersion++;
 		cancelSwipe();
-		$scope.data.notifications.reset();
+		list.items = [];
+		list.error = false;
 	});
 
 	$scope.init = function() {
 		console.log('NotificationCtrl.init()');
-		if ($scope.data.authenticated) {
-			
-			$scope.data.user = GWF_USER; // TODO: make it data.me in root controller	
-			
-//			cacheVersion++;
-		cancelSwipe();
-		$scope.data.notifications.reset();
-			$scope.data.notifications.items = NotificationSrvc.SORTED;
+		if (active() && !initialized && $scope.data.authenticated) {
+			initialized = true;
+			initialCacheVersion = cacheVersion;
+			session = $scope.data.sessionRevision;
+			$scope.data.user = GWF_USER;
+			list.items = NotificationSrvc.SORTED;
 			
 			HelpSrvc.showHelp('notifications', $translate.instant('HELP_NOTIFICATIONS'));
 			
@@ -324,10 +360,9 @@ angular.module('LUP').config(function($routeProvider) {
 			if (!swipeInterval) { swipeInterval = setInterval($scope.initSwipeHandlers, 1500); }
 			
 			setTimeout(function(){
-				$('#lup-notification-list .md-virtual-repeat-scroller').
-					animate({scrollTop: NotificationSrvc.notificationScrollTop}, 1000, 'swing', function(){
-						
-					});
+				if (active() && $scope.data.activeTab3 === 1) {
+					$('#lup-notification-list .md-virtual-repeat-scroller').scrollTop(NotificationSrvc.notificationScrollTop || 0);
+				}
 			});
 			
 		}
@@ -381,7 +416,7 @@ angular.module('LUP').config(function($routeProvider) {
 	}
 
 	$scope.initSwipeHandlers = function() {
-		if (destroyed) { return; }
+		if (!active()) { return; }
 		$('#lup-notification-list .md-virtual-repeat-scroller').off('scroll.placeEvents').on('scroll.placeEvents', function(){
 			NotificationSrvc.notificationScrollTop = $(this).scrollTop();
 		});
@@ -431,7 +466,7 @@ angular.module('LUP').config(function($routeProvider) {
 		}
 		$(row).animate({left: left > 0 ? 320 : -320, opacity: '0.0'}, 250, 'swing', function() {
 			// A new event may now occupy the old index. Never delete by position.
-			if (destroyed || cacheVersion !== version || !$scope.data.authenticated ||
+			if (!active() || cacheVersion !== version || !$scope.data.authenticated ||
 				$scope.data.activeTab3 !== 1) { return finish(); }
 			var matches = $scope.data.notifications.items.filter(function(item) {
 				return item && Number(item.id()) === id;

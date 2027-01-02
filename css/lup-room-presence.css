@@ -105,6 +105,50 @@
 @keyframes room-lift {to {transform:translate(28px,-24px) scale(.58);opacity:0;}}
 @keyframes room-hint {0%,100% {opacity:0;} 10%,87% {opacity:1;}}
 
+/* In chat the new face already leads the row. Only a departure needs a
+   separate portrait in the status message. Keep the text and row still. */
+.lup-place .place-chat .room-change.arriving {padding-left:11px;}
+.place-chat .room-bubble::after {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;
+  background:radial-gradient(ellipse 17% 8% at 33% 14%,#fffc,transparent);
+  box-shadow:inset 0 1px 1px #fffa,inset 0 -1px 2px var(--shore-line);
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* The five portraits float independently of the single live event.
+     No entrance animation on ng-repeat, including after a roster refresh. */
+  .lup-place .place-chat .room-ribbon .room-faces .room-bubble {
+    animation:room-bob 5.8s ease-in-out var(--bob-phase,0s) infinite;
+  }
+  .place-chat .room-bubble:nth-child(2) {--bob-phase:-2.7s;}
+  .place-chat .room-bubble:nth-child(3) {--bob-phase:-4.6s;}
+  .place-chat .room-bubble:nth-child(4) {--bob-phase:-1.3s;}
+  .place-chat .room-bubble:nth-child(5) {--bob-phase:-3.6s;}
+  .place-chat .room-dock .lup-avatar {animation:room-inflate .36s ease-out both;}
+  .place-chat .room-dock::before,
+  .lup-place .place-chat .room-change.departing .room-flight .room-spark {
+    content:"";position:absolute;inset:0;width:auto;height:auto;pointer-events:none;
+    background:none;box-shadow:none;border:1.5px solid var(--shore-line);border-radius:50%;
+    animation:room-ripple .32s .15s ease-out both;
+  }
+  /* Sync the ring to the existing room-pop on the departing portrait. */
+  .lup-place .place-chat .room-change.departing .room-flight .room-spark {animation-delay:.72s;}
+}
+@keyframes room-bob {
+  0%,100% {transform:translateY(1.5px);}
+  50% {transform:translateY(-2px);}
+}
+@keyframes room-inflate {
+  from {transform:scale(.52);opacity:0;}
+  55% {transform:scale(1.1);opacity:1;}
+  82% {transform:scale(.96);}
+  to {transform:scale(1);}
+}
+@keyframes room-ripple {
+  from {transform:scale(.88);opacity:0;}
+  25% {opacity:.95;}
+  to {transform:scale(1.32);opacity:0;}
+}
+
 /* Separate the 44px hit areas from the smaller visible discs. */
 .location-page.lup-place .guests-view .place-people-list {
   grid-template-columns:minmax(0,1fr);gap:0;background:none;border:0;
@@ -142,6 +186,11 @@
   color:#f1f6ff;font:500 17px/1.35 Roboto,Arial,sans-serif;
 }
 .location-page .guests-view .place-people-list .place-person-name small {color:#b0c5de;font:400 13px/1.35 Roboto,sans-serif;}
+.location-page .guests-view .place-people-list .place-person-name .guest-bio {
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;overflow-wrap:anywhere;white-space:normal;
+  max-width:100%;text-align:start;font-size:14px;line-height:1.35;
+}
 .location-page .guests-view .place-people-list small.guest-state-friend {color:#9ccff7;}
 .location-page .guests-view .place-people-list small.guest-state-incoming {color:#89edd7;}
 .location-page.lup-place .guests-view .place-people-list .place-person-actions {
@@ -172,6 +221,15 @@
 /* Keep the same strokes mounted. Only confirmed relationship changes move them. */
 .guests-view .place-person-actions .guest-bond {width:22px;height:22px;stroke-width:1.9;}
 .guests-view .guest-bond :is(g,path) {transform-box:view-box;transform-origin:12px 12px;}
+.guests-view .guest-bond .bond-unknown,
+.guests-view .is-unknown .guest-bond > :not(.bond-unknown) {display:none;}
+.guests-view .is-unknown .guest-bond .bond-unknown {display:inline;}
+.guests-view .place-person-name .guest-state-unknown {white-space:normal;overflow-wrap:anywhere;}
+.guests-view .place-person-friend[aria-disabled=true] {opacity:.72;cursor:progress;}
+@media (prefers-reduced-motion:no-preference) {
+  .guests-view .is-unknown .bond-unknown {animation:guest-status 180ms ease-out;}
+}
+@keyframes guest-status {from {transform:scale(.8);opacity:0;}}
 .guests-view .bond-dial {transform:translate(-3.4px,-4.65px) scale(.425);}
 .guests-view .bond-hands {transform:translate(6.7px,-2px);}
 .guests-view .bond-accept,
@@ -185,7 +243,12 @@
 .guests-view .is-pending :is(.bond-dial,.bond-hands) {transform:none;}
 .guests-view .is-pending .bond-hour {transform:rotate(32deg) translateX(1.95px) scaleX(.59);}
 .guests-view .is-pending .bond-minute {transform:translateY(-2.15px) scaleY(.65);}
-.guests-view .is-friend .bond-minute {opacity:0;transform:scaleY(0);}
+.guests-view .guest-bond .bond-friend,
+.guests-view .is-friend .guest-bond .bond-hands {display:none;}
+.guests-view .is-friend .guest-bond .bond-friend {display:inline;}
+.guests-view .place-person-name .guest-state-friend {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
 .guests-view .place-person-friend::after {
   content:"";position:absolute;inset:3px;z-index:-1;pointer-events:none;border-radius:inherit;
   background:linear-gradient(145deg,#583f33,#342c32);box-shadow:inset 0 0 0 1px #ffcd7a59;
@@ -218,12 +281,80 @@
   }
   .guests-view .place-person-actions button span {display:inline;}
   .guests-view .place-person-actions button svg {width:18px;height:18px;}
-  /* The longer withdraw label must not displace the chat action. */
+  /* Reserve the same hit area throughout a relationship change. */
   .location-page.lup-place .guests-view .place-person .place-person-actions .place-person-friend {
-    display:grid;grid-template-columns:20px 1fr;width:11em;
+    display:grid;place-items:center;flex:0 0 44px;width:44px;padding:0;gap:0;
+  }
+  .guests-view .place-person-actions .place-person-friend span {
+    display:none;
   }
   .guests-view .place-person-actions .guest-bond {width:20px;height:20px;}
 }
 @media (prefers-reduced-motion:no-preference) and (hover:hover) {
   .guests-view .place-person-actions button:hover:not(:disabled) {filter:brightness(1.25);}
+}
+
+/* Mobile room chat. One real roster, a quiet resting state and no extra
+   strip above the keyboard. Desktop and the People tab keep their layout. */
+@media (max-width:720px), (pointer:coarse) and (max-width:980px) and (orientation:landscape) {
+  html[data-theme] body .location-page.lup-place .location-chat-surface.place-chat > lup-room-signal {
+    min-height:0;padding:0;border:0;background:none;pointer-events:none;
+  }
+  .lup-place .place-chat lup-room-signal:has(.room-empty),
+  html.lup-soft-keyboard-open .lup-place .place-chat lup-room-signal {display:none;}
+  .lup-place .place-chat .room-ribbon {
+    position:relative;height:34px;justify-content:center;gap:0;
+  }
+  .lup-place .place-chat .room-faces {padding:0;gap:5px;}
+  .lup-place .place-chat .room-ribbon .room-faces > .room-bubble,
+  .lup-place .place-chat .room-ribbon .room-arrivals .room-flight {
+    display:block;flex:none;width:26px;height:26px;margin:0;
+    box-shadow:0 1px 5px #06173336;
+  }
+  .lup-place .place-chat .room-ribbon .room-faces > .room-extra {
+    display:grid;width:32px;height:26px;border-radius:14px;margin:0;
+  }
+  .lup-place .place-chat .room-ribbon .room-faces .room-bubble,
+  .lup-place .place-chat .room-ribbon .room-dock .lup-avatar,
+  .lup-place .place-chat .room-dock::before {animation:none;}
+  .lup-place .place-chat .room-dock::before {content:none;}
+  .lup-place .place-chat .room-ribbon .room-arrivals {
+    position:absolute;inset:0;display:grid;place-items:center;overflow:visible;
+  }
+  html[data-theme] .lup-place .place-chat .room-ribbon .room-arrivals .room-change {
+    position:absolute;background:none;border:0;padding:0;box-shadow:none;
+    animation:none;transform:translateX(var(--seat,0px));
+  }
+  .lup-place .place-chat .room-change > bdi,
+  .lup-place .place-chat .room-change > span:not(.room-flight) {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;
+  }
+  @media (max-height:480px) {
+    .lup-place .location-chat-surface.place-chat > lup-room-signal {display:none;}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .lup-place .place-chat .room-ribbon .room-faces .room-bubble.room-dock {
+      animation:room-float-in 540ms cubic-bezier(.2,.8,.24,1) both;
+    }
+    .lup-place .place-chat .room-ribbon .room-change.departing .room-flight .lup-avatar {
+      animation:room-float-out 285ms ease-in both;
+    }
+    .lup-place .place-chat .room-ribbon .room-change.departing .room-flight .room-spark {
+      animation:room-ripple 300ms 30ms ease-out both;border-width:1px;
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .lup-place .place-chat .room-ribbon .room-arrivals .room-flight {display:none;}
+  }
+}
+@keyframes room-float-in {
+  0% {transform:translate(19px,1px) scale(.91);opacity:0;}
+  56% {transform:translate(-1px,-1.5px);opacity:1;}
+  81% {transform:translateY(.8px);}
+  100% {transform:none;opacity:1;}
+}
+@keyframes room-float-out {
+  0% {transform:scale(1);opacity:1;}
+  48% {transform:scale(1.09);opacity:.96;}
+  100% {transform:scale(.88);opacity:0;}
 }

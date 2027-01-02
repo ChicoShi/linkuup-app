@@ -43,7 +43,7 @@ function session() {
         $scope:scope,$rootScope:{$on:on,$broadcast(){}},$q:{reject:e=>Promise.reject(e),when:x=>Promise.resolve(x)},
         $mdSidenav:()=>({close(){}}),$translate:{use:async()=>{},instant:k=>k},
         $location:{path(v){if (v) routes.push(v);return this;},replace(){routes.push('replace');}},
-        WebsocketSrvc:{isPageUnloading:()=>false,expectPageUnload(){},disconnect(){},withConnection:async()=>{}},
+        WebsocketSrvc:{isPageUnloading:()=>false,expectPageUnload(){context.expectingUnload=true;},disconnect(){},withConnection:async()=>{}},
         ChatSrvc:{reset(){}},SettingsSrvc:{withConfig:async()=>{}},
         RequestSrvc:{sendGWF(mod,method,data,verb,timeout){
             const d=deferred();calls.push({mod,method,verb,timeout,...d});return d.promise;
@@ -82,7 +82,7 @@ test('one logout POST, old menu and late post-login redirect cannot survive conf
     assert.equal(calls.length,1);
     assert.equal(calls[0].method,'Logout');
     assert.equal(calls[0].verb,'POST');
-    calls[0].resolve({data:{}});
+    calls[0].resolve({data:[{message:'ok'}]});
     await tick();
     calls[1].resolve(response(ghost,'b'));
     await first;
@@ -103,7 +103,7 @@ test('unverified logout stays unconfirmed, unlocks retry, and never repeats the 
     const {scope,calls,routes}=session();
     scope.catchUnknown=()=>{};
     const pending=scope.logout();
-    calls[0].resolve({data:{}});
+    calls[0].resolve({data:[{message:'ok'}]});
     await tick();
     calls[1].reject('offline');
     await pending;
@@ -169,7 +169,7 @@ test('a concurrent registration or login cannot reuse a stale confirmation',asyn
     const {auth,config,calls}=session();
     const login=auth.login('test','synthetic');
     await assert.rejects(auth.register({}));
-    calls[0].resolve({data:{}});
+    calls[0].resolve({data:[{message:'ok'}]});
     await tick();
     config.ws_secret=token('d');
     calls[1].resolve(response(member,'b'));
@@ -322,4 +322,36 @@ test('a concurrent reconnect leaves a recovery button, never an indefinite cover
     calls[1].resolve(response(member,'b'));
     await next;
     assert.equal(guard.open,false);
+});
+
+test('the public backend story switch preserves the configured prefix and announces same-tab navigation',()=>{
+    for (const root of ['https://example.test/service/', '/backend', '/']) {
+        const {context,scope,config,calls,routes,user} = session();
+        config.server = root;
+        const visits=[];
+        Object.defineProperty(context.location,'href',{set:target=>visits.push(target)});
+        for (const state of [member, {...member,permissions:{}}, {...member,user_type:'guest',user_guest_name:'Gast'}]) {
+            user.update({...state});
+            context.expectingUnload=false;
+            scope.gotoBackendHome();
+            assert.equal(context.expectingUnload,true);
+        }
+        const target = (root.endsWith('/') ? root : root+'/') + '?lup_story=1';
+        assert.deepEqual(visits,[target,target,target]);
+        assert.deepEqual(routes,[]);
+        assert.equal(calls.length,0);
+        scope.data.ownUser = new context.GWF_User(ghost);
+        scope.gotoBackendHome();
+        scope.data.ownUser = null;
+        scope.gotoBackendHome();
+        assert.equal(visits.length,3);
+    }
+});
+test('backend team and account shortcuts remain separate from the public destination',()=>{
+    const {context,scope,config,user} = session();
+    scope.gotoBackend();
+    assert.equal(context.location.href,config.server+'linkuup.main.html');
+    user.update({...member,permissions:{owner:1}});
+    scope.gotoBackend();
+    assert.equal(context.location.href,config.server+'account.allsettings.html');
 });

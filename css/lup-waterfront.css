@@ -10,25 +10,31 @@
 html[data-lup-accent=mint] {--shore-a:#59e8c2;--shore-b:#b1fae3;--shore-line:#6df0d2}
 html[data-lup-accent=sunset] {--shore-a:#ff9e84;--shore-b:#ffd19d;--shore-line:#ffb397}
 html[data-lup-accent=iris] {--shore-a:#c4a4ff;--shore-b:#e4d3ff;--shore-line:#d8baff}
+html[data-lup-accent=azure] {--shore-a:#70adff;--shore-b:#9ceaff;--shore-line:#98caff}
+html[data-lup-accent=honey] {--shore-a:#ffbd5b;--shore-b:#ffed9f;--shore-line:#ffd47c}
+html[data-lup-accent=berry] {--shore-a:#ff89b4;--shore-b:#edb2ff;--shore-line:#ffa5c4}
+html[data-lup-accent=forest] {--shore-a:#70d992;--shore-b:#cff48a;--shore-line:#a3ec99}
 html[data-theme=light] {
- --shore-text:#102d49;--shore-sub:#365674;--shore-edge:#375e813f;--shore-star:#995000;
- --shore-glass:linear-gradient(138deg,#f9fdfff2,#e3f1ffd9);
- --lup-bay:radial-gradient(ellipse at 93% 2%,#fff5d5 0%,transparent 42%),
-  radial-gradient(ellipse at 2% 48%,#b4d8eb,transparent 58%),
-  linear-gradient(153deg,#b2d8f6,#eaf5fa 48%,#c9dcf1);
+ --shore-text:var(--lu-ink);--shore-sub:var(--lu-muted);--shore-edge:var(--lu-line);--shore-star:#995000;
+ --shore-glass:var(--lu-surface);--shore-line:var(--lu-accent);
+ --bay-light:color-mix(in srgb,var(--shore-a) 70%,transparent);
+ --bay-sky:color-mix(in srgb,var(--shore-b) 78%,transparent);
+ --lup-bay:radial-gradient(ellipse 90% 480px at -12% 9%,var(--bay-light),transparent 82%),
+  radial-gradient(ellipse 85% 440px at 112% 27%,var(--bay-sky),transparent 84%),
+  linear-gradient(165deg,#fff,var(--lu-bg) 65%,#fff);
 }
 html[data-theme=light] .lup-place :is(.place-social-scroll,.place-overview,.place-voices-scroll,.place-settings-scroll,.place-chat) {
  background:var(--lup-bay);
 }
 html[data-theme=light] body .navigator-view > md-content.greybg {background:var(--lup-bay)}
 html[data-theme=light] body .lup-place .place-eyebrow,
-html[data-theme=light] body .lup-place .place-footnote {color:#265478}
+html[data-theme=light] body .lup-place .place-footnote {color:var(--lu-muted)}
 body .lup-top-bar.place-topbar .md-toolbar-tools::after {background:linear-gradient(90deg,transparent,var(--shore-line),var(--shore-b),transparent);opacity:.88}
 body .place-topbar .place-profile-button .lup-avatar {box-shadow:0 0 0 2px var(--shore-line),0 0 0 4px #07182b}
 body .place-topbar .place-profile-button .img,body .sidebar-user-card .img {object-fit:cover;opacity:1}
 body .place-topbar .place-icon-button {color:#f3faff}
-html[data-theme=light] body .lup-place .place-tools .place-tool {background:var(--shore-glass);border:1px solid #6c94b6;color:#12344b}
-html[data-theme=light] .location-page.lup-place .place-tools .place-tool .material-icons {color:#114668}
+html[data-theme=light] body .lup-place .place-tools .place-tool {background:var(--shore-glass);border:1px solid var(--lu-edge);color:var(--lu-accent)}
+html[data-theme=light] .location-page.lup-place .place-tools .place-tool .material-icons {color:var(--lu-accent)}
 /* Keep the skyline local to the settings switch. */
 .place-settings .lup-settings-list .settings-heading {position:relative;isolation:isolate;padding-bottom:38px;row-gap:7px}
 .place-settings .lup-settings-list .settings-heading::after {
@@ -44,16 +50,6 @@ html[data-theme=light] .location-page.lup-place .place-tools .place-tool .materi
  box-shadow:inset 0 1px #ffffff38,0 7px 18px #0e345120;
 }
 .place-settings .lup-settings-list .lup-accent-options {gap:6px;padding-top:10px}
-.place-settings .lup-settings-list .lup-accent-options button {
- min-height:65px;background:var(--shore-glass);color:var(--shore-text);border-color:var(--shore-edge);font-weight:500;
-}
-.place-settings .lup-settings-list .lup-accent-options button i {
- border-radius:50%;width:26px;height:26px;box-shadow:inset 0 1px 3px #ffffffa1,inset 0 -3px 4px #283f7038,0 2px 6px #142c4f30;
-}
-.place-settings .lup-settings-list .lup-accent-options button[aria-pressed=true] {
- border-color:var(--shore-line);background:#102c48;color:#f8fdff;box-shadow:inset 0 0 0 1px var(--shore-line),0 3px 10px #081c3440;
-}
-.place-settings .lup-settings-list .lup-accent-options button[aria-pressed=true] i {color:#0a233d}
 .place-settings .lup-settings-list .lup-setting-card {
  padding:14px 0;border-top-color:var(--shore-edge);
 }
@@ -68,7 +64,14 @@ html[data-theme=light] body .place-settings .lup-settings-list .lup-setting-inpu
  .profile-page.profile-journal .profile-section-nav,.lup-place .place-inbox-switch,.place-settings .place-settings-nav {
   position:relative;isolation:isolate;--pad:4px;--slot:calc((100% - 12px)/2);--gap:4px;
  }
- .place-settings .place-settings-nav {--pad:5px;--gap:3px;--slot:calc((100% - 19px)/4)}
+ .place-settings .place-settings-nav {
+  --pad:5px;--gap:3px;--sections:4;
+  --slot:calc((100% - 10px - (var(--sections) - 1) * var(--gap)) / var(--sections));
+  grid-template-columns:repeat(var(--sections),minmax(0,1fr));
+ }
+ .place-settings .place-settings-nav:has(> button:only-child) {--sections:1}
+ .place-settings .place-settings-nav:has(> button:nth-child(2):last-child) {--sections:2}
+ .place-settings .place-settings-nav:has(> button:nth-child(3):last-child) {--sections:3}
  .location-page.lup-place md-tabs.place-tabs md-pagination-wrapper {isolation:isolate;--pad:0px;--gap:0px;--slot:calc(100%/3)}
  /* Keep the same slider alive as Angular removes one active class before
     adding the next. Otherwise forward moves recreate it at the destination. */
@@ -115,17 +118,27 @@ html[data-theme=light] body .place-settings .lup-settings-list .lup-setting-inpu
 }
 
 /* The portrait keeps its own contrast. Never tint the photograph itself. */
-html[data-theme=light] body .profile-page.profile-journal .user-profile-page {background:var(--lup-bay)}
-html[data-theme=light] .profile-page.profile-journal .profile-portrait {
- background:radial-gradient(ellipse at 50% 30%,#fffcf2aa,transparent 58%);
+html[data-theme=light] body .profile-page.profile-journal .user-profile-page {
+ background:radial-gradient(ellipse 72% 226px at 30% -12px,transparent 91%,#ffffffaf 99%,transparent 100%),
+  radial-gradient(ellipse 85% 245px at 84% -46px,transparent 84%,#ffffffab 99%,transparent 100%),
+  radial-gradient(ellipse 63% 247px at 18% 44px,var(--bay-light),transparent),
+  radial-gradient(ellipse 75% 290px at 89% 19px,var(--bay-sky),transparent),
+  linear-gradient(165deg,var(--lu-bg),#fff 61%,var(--lu-bg));
+ color:var(--lu-ink);
 }
+html[data-theme=light] .profile-journal .profile-ambient-route {border-color:rgba(var(--lu-rgb),.16)}
+html[data-theme=light] .profile-journal .profile-ambient-signal {background:var(--shore-a);box-shadow:0 0 0 4px #fffa,0 0 14px var(--shore-b)}
 html[data-theme=light] .profile-page.profile-journal .profile-portrait .large-avatar {
- border:3px solid #fff;box-shadow:0 0 0 3px var(--shore-line),0 0 0 4px #37638066,0 8px 20px #25476626;
+ border-color:#fff;box-shadow:0 8px 26px rgba(var(--lu-rgb),.21),0 0 0 7px #ffffff5e;
 }
+html[data-theme=light] .profile-journal .profile-portrait-image::before {border-color:#ffffffe3}
+html[data-theme=light] .profile-journal .profile-portrait-image::after {border-top-color:var(--lu-accent)}
+html[data-theme=light] .profile-page.profile-journal .profile-portrait-identity h2 {color:var(--lu-ink)}
 .profile-page .profile-portrait .large-avatar .img {object-fit:cover;opacity:1;filter:none}
 .profile-page .profile-portrait .profile-portrait-identity {max-width:95%}
 .profile-page .profile-portrait .profile-portrait-identity .profile-role {
- color:var(--shore-sub);font-size:12px;letter-spacing:.025em;margin-top:3px;
+ color:var(--shore-sub);font-size:12px;letter-spacing:.025em;margin-top:5px;
+ border-bottom:2px solid transparent;
 }
 /* Profile navigation and information */
 .profile-page.profile-journal {
@@ -134,12 +147,8 @@ html[data-theme=light] .profile-page.profile-journal .profile-portrait .large-av
  --bio-wash:#d9eeff08;
 }
 html[data-theme=light] .profile-page.profile-journal {
- --ink-action:#12545d; --rail-edge:#19495e30;
- --rail-wash:linear-gradient(112deg,#ffffff61,#e7fbff42);
- --bio-wash:#fff7e93f;
- --lup-bay:radial-gradient(ellipse at 86% 12%,#ffdab1d9,transparent 46%),
-    radial-gradient(ellipse at 4% 25%,#93d1cc9e,transparent 44%),
-    linear-gradient(154deg,#b6d5e0 0%,#f6e5d6 51%,#c4d9e7);
+ --ink-action:var(--lu-accent); --rail-edge:var(--lu-edge);
+ --rail-wash:var(--lu-soft); --bio-wash:var(--lu-surface);
 }
 .profile-page.profile-journal .user-profile-page .profile-portrait {
  width:min(100%,760px);margin-inline:auto;gap:12px;padding:24px 12px 0;
@@ -151,13 +160,19 @@ html[data-theme=light] .profile-page.profile-journal {
 }
 .profile-journal .profile-preferences i {font-size:18px;opacity:.76}
 .profile-journal .profile-preferences:is(:hover,:focus-visible) {background:var(--rail-wash)}
-/* Use the original five signal colors and card geometry in both themes. */
+html[data-theme=light] .profile-page.profile-journal .profile-preferences {color:var(--lu-accent)}
 html[data-theme=light] .profile-page.profile-journal .user-top-information .countitems.profile-stats .countitem {
- background:#fffaf045;border-color:#173f5830;box-shadow:inset 0 1px 0 #ffffff66;
+ background:radial-gradient(ellipse 88% 73% at 50% 0,var(--stat-wash,var(--bay-light)),transparent),
+  linear-gradient(154deg,#fff,#ffffff80);
+ border-color:color-mix(in srgb,var(--stat-wash,var(--shore-a)) 72%,var(--lu-line));
+ box-shadow:inset 0 2px 3px #fff,0 5px 12px rgba(var(--lu-rgb),.08);
 }
-html[data-theme=light] .profile-page.profile-journal .profile-stats .countitem :is(.item,.count) {
- color:#14334e;text-shadow:none;
-}
+html[data-theme=light] .profile-stats .stat-locations {--stat-wash:#d9ceff}
+html[data-theme=light] .profile-stats .stat-ups {--stat-wash:#ffe2b7}
+html[data-theme=light] .profile-stats .stat-friends {--stat-wash:#bfe3ff}
+html[data-theme=light] .profile-stats .stat-cuddles {--stat-wash:#bdf1e7}
+html[data-theme=light] .profile-page.profile-journal .profile-stats .countitem .count {color:var(--lu-ink);text-shadow:none}
+html[data-theme=light] .profile-page.profile-journal .profile-stats .countitem .item {color:var(--lu-muted);text-shadow:none}
 /* Shared displacement keeps the heart connected even though its list is a separate button. */
 .profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull {
  position:relative;touch-action:pan-x;
@@ -186,6 +201,31 @@ html[data-theme=light] .profile-page.profile-journal .profile-stats .countitem :
  .profile-page.profile-journal .profile-stats .profile-stat-pull.is-released .profile-stat-pull-lever {animation:none;transform:none}
  .profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull.is-released::before {transform:translateX(-50%) scaleY(.204)}
 }
+/* One rail per profile lever. Pull distance is already clamped to 0–42 CSS px. */
+.profile-page.profile-journal .profile-stats .profile-stat-pull .profile-stat-signal {
+ transform-origin:50% 50%;
+ transform:scaleX(calc(1 - .68 * var(--pull-distance,0) / 42));
+ transition:none;
+}
+.profile-page.profile-journal .profile-stats .profile-stat-pull.is-released .profile-stat-signal {
+ transform:scaleX(1);
+}
+@media (prefers-reduced-motion:no-preference) {
+ .profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull.is-relaxing::before,
+ .profile-page.profile-journal .user-top-information .profile-stats .profile-stat-pull.is-relaxing .profile-stat-pull-lever,
+ .profile-page.profile-journal .profile-stats .profile-stat-pull.is-relaxing .profile-stat-signal {
+  transition:transform 150ms ease-out;
+ }
+ .profile-page.profile-journal .profile-stats .profile-stat-pull.is-released .profile-stat-signal {
+  animation:lup-rail-return 460ms ease-out;
+ }
+}
+@keyframes lup-rail-return {
+ from {transform:scaleX(calc(1 - .68 * var(--lup-release-distance,0) / 42));opacity:.98}
+ 33% {transform:scale(.84,1.42);opacity:1}
+ 65% {transform:scale(1.05,1);opacity:.93}
+ to {transform:scaleX(1);opacity:.98}
+}
 html body .profile-page.profile-journal .profile-section-nav {
  box-sizing:border-box;position:relative;width:min(320px,calc(100% - 32px));padding:0;
  margin:0 auto 4px;gap:4px;border:0;border-radius:0;background:none;box-shadow:none;
@@ -199,10 +239,8 @@ html body .profile-page.profile-journal .profile-section-nav button {
  min-height:44px;height:44px;gap:5px;border:0;border-radius:10px;padding:0;
  font:500 13px/1.2 Roboto,sans-serif;color:var(--shore-sub);box-shadow:none;background:none;
 }
-html body .profile-page.profile-journal .profile-section-nav button .material-icons {font-size:17px}
-html body .profile-page.profile-journal .profile-section-nav button.active :is(span,i.material-icons) {
- color:var(--ink-action);text-shadow:none;
-}
+html body .profile-page.profile-journal .profile-section-nav button lup-profile-icon {font-size:18px}
+html body .profile-page.profile-journal .profile-section-nav button.active lup-profile-icon {color:var(--ink-action)}
 .profile-page.profile-journal #profile-about-panel > ng-include > md-content {
  box-sizing:border-box;width:min(720px,calc(100% - 32px));margin:8px auto;
  background:var(--bio-wash);border:1px solid var(--rail-edge);border-radius:16px;
@@ -235,8 +273,7 @@ html body .profile-page.profile-journal .profile-section-nav button.active :is(s
 }
 .profile-journal .profile-fact-grid .profile-fact:not(.profile-fact--lit) .profile-fact-icon {opacity:.6;color:var(--shore-sub)}
 .profile-journal .profile-facts-panel .profile-fact-grid .profile-fact.profile-fact--lit {padding-bottom:9px}
-html[data-theme=light] .profile-journal .profile-facts-panel .profile-fact--lit .profile-fact-icon .material-icons {color:#185367}
-.profile-journal .profile-fact--lit .profile-fact-icon .material-icons {font-size:17px}
+.profile-journal .profile-fact--lit .profile-fact-icon lup-profile-icon {font-size:17px}
 .profile-journal :is(.profile-stats,.profile-bio,.profile-section-nav,.profile-portrait) button:focus-visible {
  outline:2px solid var(--ink-action);outline-offset:-2px;
 }
@@ -245,7 +282,7 @@ html[data-theme=light] .profile-journal .profile-facts-panel .profile-fact--lit 
  .profile-journal .profile-facts-panel .profile-facts {padding-inline:13px}
 }
 
-html body .profile-page.profile-journal .profile-section-nav button.active :is(span,.material-icons),
+html body .profile-page.profile-journal .profile-section-nav button.active span,
 html body .place-settings .place-settings-nav button.is-selected :is(span,i),
 html body .lup-place .place-inbox-switch button.active :is(span,i),
 html body .location-page.lup-place md-tabs.place-tabs md-tab-item.md-active .place-tab-label :is(span,i) {
@@ -254,7 +291,7 @@ html body .location-page.lup-place md-tabs.place-tabs md-tab-item.md-active .pla
 
 
 /* Roster and messages. The departing portrait has no hit area. */
-.location-page.lup-place .guests-view .place-people-list,.lup-place.place-friends .place-friend,.lup-place .place-thread-list .place-thread {
+.lup-place.place-friends .place-friend,.lup-place .place-thread-list .place-thread {
  border:1px solid var(--shore-edge);border-radius:21px;background:var(--shore-glass);box-shadow:inset 0 1px #ffffff2e,0 8px 26px #0a274218;
 }
 .location-page.lup-place .guests-view .place-people-list {padding:0 clamp(8px,2.7vw,15px)}
@@ -349,6 +386,12 @@ body .place-vote-dialog .place-dialog-body textarea {
 .place-vote-dialog .place-dialog-body textarea::placeholder {color:var(--shore-sub);opacity:1}
 .place-vote-dialog .place-dialog-actions .place-dialog-primary {background:var(--shore-track);color:var(--shore-ink);box-shadow:0 3px 8px #08244120}
 .place-vote-dialog .place-dialog-actions .place-dialog-primary:disabled {background:#54719221;color:var(--shore-sub);box-shadow:inset 0 0 0 1px var(--shore-edge)}
+@media(max-height:620px) {
+ .place-vote-dialog .vote-value {margin:6px 0 8px}
+ .place-vote-dialog .place-stars {margin-bottom:10px}
+ .place-vote-dialog .place-stars label {min-height:48px}
+ body .place-vote-dialog .place-dialog-body textarea {min-height:94px;padding-block:10px}
+}
 @media(max-width:370px) {
  .place-vote-dialog .place-dialog-body {padding-inline:14px}
  .place-vote-dialog .place-dialog-actions {padding-inline:14px;gap:6px}
@@ -362,18 +405,18 @@ body .place-vote-dialog .place-dialog-body textarea {
 
 /* Account surfaces: quiet paper, one accent per action. */
 :root {
- --shore-focus:#9ff4eb;--shore-card:#192e47;--shore-tint:#a0d4ff14;
- --shore-danger:#ffb1a6;--shore-brand:#a1e9fa;
+ --shore-focus:var(--lu-accent);--shore-card:#192e47;--shore-tint:#a0d4ff14;
+ --shore-danger:#ffb1a6;--shore-brand:var(--lu-accent);
 }
 html[data-theme=light] {
- --shore-focus:#075a97;--shore-card:#fff;--shore-tint:#e7f2fa;
- --shore-danger:#902d2b;--shore-brand:#125582;
- --shore-paper:radial-gradient(ellipse 96% 225px at 88% 0,#e0f6fa,transparent),#f5f7fa;
+ --shore-focus:var(--lu-accent);--shore-card:var(--lu-surface);--shore-tint:var(--lu-soft);
+ --shore-danger:#902d2b;--shore-brand:var(--lu-accent);
+ --shore-paper:var(--lup-bay);
 }
 html[data-theme=light] body .lup-place :is(.place-settings-scroll,.place-events,.pm-inbox),
 html[data-theme=light] body :is(.ups-view,.cuddles-page) > md-content {background:var(--shore-paper)}
 html[data-theme=light] .place-settings .lup-settings-group .lup-setting-card {
- background:var(--shore-card);border-color:#d8e1ea;box-shadow:0 3px 12px #20376408;
+ background:var(--shore-card);border-color:var(--lu-line);box-shadow:0 3px 12px #20376408;
 }
 body :is(.lup-place,.place-dialog,.profile-journal,.ups-view,.cuddles-page,.auth-shell) :is(button,a,[role=button],input,textarea):focus-visible {
  outline:3px solid var(--shore-focus);outline-offset:2px;
@@ -399,20 +442,24 @@ body :is(.place-topbar,.profile-journal,.place-inbox,.lup-distance-dialog,.highf
  border:0;border-radius:12px;background:none;box-shadow:none;
 }
 .profile-journal .profile-portrait button.profile-status-line {min-height:44px;cursor:pointer}
-.profile-status-line > i {flex:none;font-size:14px;color:var(--shore-sub);opacity:.78}
+.profile-status-line > span {min-width:0}
+.profile-status-line > lup-profile-icon {font-size:20px;color:var(--ink-action)}
+.profile-status-line > lup-profile-icon[name=edit] {font-size:17px}
+html[data-theme=light] .profile-journal .profile-portrait button.profile-status-line:hover {
+ box-shadow:inset 0 0 0 1px var(--lu-accent);
+}
 html[data-theme=light] .ups-view .ups-content :is(h1,h2,strong,.ups-person-copy),
 html[data-theme=light] .cuddles-page :is(.highfive-hero,.highfive-rule,.highfive-ledger) :is(h1,strong) {color:var(--shore-text)}
 html[data-theme=light] .ups-view .ups-content :is(p,small,.ups-eyebrow,.ups-totals span),
 html[data-theme=light] .cuddles-page :is(.highfive-hero,.highfive-rule,.highfive-ledger) :is(p,span,small),
 html[data-theme=light] .cuddles-page .highfive-footnote {color:var(--shore-sub)}
-html[data-theme=light] .ups-view .ups-signal .ups-heart {fill:#ffdedc;stroke:#b82850}
-html[data-theme=light] .ups-view .ups-totals i {color:#b82850}
-html[data-theme=light] .ups-view .ups-person,
+html[data-theme=light] .ups-view .ups-signal .ups-heart {fill:var(--lu-soft);stroke:var(--lu-accent)}
+html[data-theme=light] :is(.ups-view,.cuddles-page) lup-profile-icon {color:var(--lu-accent)}
 html[data-theme=light] .cuddles-page :is(.highfive-hero,.highfive-rule,.highfive-entry) {
  background:var(--shore-card);border-color:var(--shore-edge);box-shadow:0 5px 16px #28445f09;
 }
 html[data-theme=light] .cuddles-page :is(.highfive-ledger,.highfive-hero,.highfive-rule,.highfive-footnote) i,
-html[data-theme=light] .ups-view .ups-content :is(.ups-state button,.ups-person-message,.ups-person-copy i) {color:var(--shore-brand)}
+html[data-theme=light] .ups-view .ups-content :is(.ups-state button,.ups-person-message) {color:var(--shore-brand)}
 .highfive-retry,.highfive-contact {min-height:44px;min-width:44px;border:0;color:var(--shore-text);cursor:pointer}
 .highfive-contact {background:transparent;padding:0;border-radius:50%}
 .highfive-retry {background:var(--shore-track);color:var(--shore-ink);padding:0 20px;border-radius:14px}
@@ -596,3 +643,163 @@ body .login.auth-shell :is(.guest-panel,.recovery-panel) md-input-container.md-b
 body .login.auth-shell :is(.guest-panel,.recovery-panel) md-input-container .md-errors-spacer,
 body .login.auth-shell :is(.guest-panel,.recovery-panel) md-input-container .error:empty {display:none}
 body .login.auth-shell .guest-panel .guest-credentials {padding-block:0}
+
+/* Keep controls and their hit areas still. Only the strokes inside respond. */
+.login .guest-credentials .tos-line, .register-page .register-panel .tos-line {
+ grid-template-columns:44px minmax(0,1fr);column-gap:5px;align-items:center;
+}
+.login .guest-credentials .tos-line label.check, .register-page .register-panel .tos-line label.check {
+ box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;margin:0;
+ color:var(--lu-accent);background:transparent;border-radius:14px;
+}
+.tos-line #cbx:checked + label.check {background:rgba(var(--lu-rgb),.14)}
+.tos-line #cbx:focus-visible + label.check,.login-password-toggle:focus-visible,
+.navigator-view .nav-categories button:focus-visible {outline:2px solid currentColor;outline-offset:-2px}
+.login-eye,.audience-lock,.place-setting-save .save-mark {
+ flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+}
+.login-eye :is(.eye-pupil,.eye-lid),.save-mark .save-spin {transform-origin:12px 12px}
+.login-password-toggle[aria-pressed=false] .eye-lid {transform:scaleY(-1)}
+.login-password-toggle[aria-pressed=false] .eye-pupil {transform:scaleY(0);opacity:0}
+.login-password-toggle[aria-pressed=true] .eye-lashes {opacity:0}
+.lup-visibility-trigger .audience-lock {height:19px;width:19px;color:var(--lu-accent)}
+.audience-lock .lock-bar {transform-origin:6.5px 11px}
+.audience-lock.is-open .lock-bar {transform:rotate(-26deg)}
+.place-setting-save .save-mark {width:16px;height:16px;stroke-width:2.5}
+.save-mark .save-spin,.save-mark .save-fault {opacity:0}
+.save-mark .save-tick {stroke-dasharray:1 1;stroke-dashoffset:0}
+.place-settings .place-setting-save.is-saving:not(.has-error) {color:var(--lu-accent);background:var(--lu-surface,#14253c)}
+.place-setting-save:is(.is-saving,.has-error) .save-tick {stroke-dashoffset:1;opacity:0}
+.place-setting-save.is-saving:not(.has-error) .save-spin,.place-setting-save.has-error .save-fault {opacity:1}
+.navigator-view .nav-categories .category-glass {
+ position:absolute;pointer-events:none;opacity:0;box-sizing:border-box;border-radius:15px;
+ background:linear-gradient(142deg,#ffffff42,#ffffff04 60%,rgba(var(--lu-rgb),.18));
+ border:1px solid var(--lu-accent);box-shadow:inset 0 1px 2px #ffffff57;
+}
+@media (prefers-reduced-motion:no-preference) {
+ .login-eye :is(.eye-pupil,.eye-lid,.eye-lashes),.audience-lock .lock-bar {
+  transition:transform 190ms cubic-bezier(.2,.8,.2,1),opacity 140ms ease;
+ }
+ .place-setting-save.is-saving:not(.has-error) .save-spin {animation:lu-save-turn .85s linear 3}
+ .place-setting-save:not(.is-saving,.has-error) .save-tick {animation:lu-save-confirm .2s ease-out}
+}
+@keyframes lu-save-turn {to {transform:rotate(360deg)}}
+@keyframes lu-save-confirm {from {stroke-dashoffset:1}to {stroke-dashoffset:0}}
+
+/* Discovery stays primary, even when a visitor can enter the local chat. */
+.navigator-view.nearby .location-rail .nav-place .nav-place-content {
+ justify-content:flex-start;padding:4px 5px 0;
+}
+.navigator-view.nearby .nav-place .nav-place-category {margin:0 auto 6px;letter-spacing:.02em;font-weight:600}
+.navigator-view.nearby .nav-place .nav-place-content h2 {
+ display:block;min-height:0;margin:0 0 6px;font:680 clamp(23px,6.65vw,30px)/1.2 system-ui,sans-serif;text-wrap:balance;
+ white-space:normal;overflow-wrap:anywhere;letter-spacing:-.03em;
+}
+.navigator-view.nearby .nav-place .nav-place-content h2.room-hero-name--longword {
+ font-size:clamp(16px,5vw,21px);text-wrap:balance;-webkit-hyphens:auto;hyphens:auto;
+}
+.navigator-view.nearby .nav-place .nav-address {
+ min-height:0;margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere;
+}
+.navigator-view.nearby .nav-place .nav-facts {
+ margin:0;padding:0;gap:6px;flex-wrap:wrap;font-size:14px;font-variant-numeric:tabular-nums;
+}
+.navigator-view.nearby .nav-place .nav-facts button {min-width:44px;min-height:44px;border-radius:20px}
+.navigator-view .nav-topbar lup-wordmark {grid-area:1/2;width:min(94px,100%);color:var(--lu-ink)}
+:is(.navigator-view .nav-topbar,md-sidenav.navigator-sidebar .sidebar-wordmark) .lup-nightword {display:block;width:100%;height:auto}
+:is(.navigator-view .nav-topbar,md-sidenav.navigator-sidebar .sidebar-wordmark) .lup-link-a {stroke:var(--lu-accent)}
+:is(.navigator-view .nav-topbar,md-sidenav.navigator-sidebar .sidebar-wordmark) .lup-link-b {stroke:color-mix(in srgb,var(--lu-accent) 46%,#698ae2)}
+.navigator-view.nearby .nav-place .nav-actions {margin-top:auto;gap:9px}
+.navigator-view.nearby .nav-place .nav-actions > .nav-open {font-size:15px;letter-spacing:-.01em}
+.navigator-view.nearby .nav-place .nav-actions > :is(.nav-route-chat,.nav-qr) {font-size:14px;min-height:46px}
+html:is([data-theme=light],[data-theme=dark]) body .navigator-view.nearby .nav-place .nav-actions .nav-route-chat.is-here {
+ color:var(--lu-accent);background:var(--lu-soft);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lu-accent) 52%,transparent);font-weight:600;
+}
+@media (max-width:359px) {
+ .navigator-view.nearby .nav-place .nav-actions > :is(.nav-route-chat,.nav-qr) {font-size:13px;padding:5px 3px;gap:4px}
+}
+.navigator-view.nearby .nav-place .nav-actions > :focus-visible {outline:2px solid var(--lu-ink);outline-offset:2px}
+.navigator-view.nearby .nav-place .nav-facts > span::after {
+ content:"";width:3px;height:3px;background:currentColor;border-radius:50%;margin-inline:9px 5px;opacity:.5;
+}
+.navigator-view.nearby .nav-place .nav-landscape {
+ height:clamp(99px,18svh,157px);display:grid;place-items:center;
+}
+.navigator-view.nearby .nav-place .nav-landmark {
+ position:relative;inset:auto;margin:0;width:clamp(56px,9svh,77px);height:clamp(56px,9svh,77px);
+}
+html:not([data-theme=light]) .navigator-view.nearby .nav-landmark {
+ background:radial-gradient(ellipse at 68% 12%,#fff9,transparent 35%),var(--shore-track);
+}
+html:not([data-theme=light]) .navigator-view.nearby .nav-landmark > i {color:var(--shore-ink)}
+.navigator-view.nearby .nav-place .nav-landmark > i {font-size:clamp(26px,4.4svh,36px)}
+@media (max-height:730px) {
+ .navigator-view.nearby .nav-place .nav-landscape {height:86px}
+ .navigator-view.nearby .nav-place .nav-facts {margin:2px 0 6px}
+}
+@media (hover:hover) {
+ .navigator-view .nav-place .nav-facts button:hover {background:var(--lu-soft)}
+ .navigator-view .nav-place .nav-open:hover {outline:1px solid var(--lu-accent);outline-offset:2px}
+}
+
+/* The identity editor links back to the same profile. No cached profile text. */
+.place-settings .settings-my-profile {
+ display:flex;align-items:center;gap:13px;width:100%;min-height:68px;box-sizing:border-box;
+ padding:10px 12px;margin:0 0 12px;border:1px solid var(--lu-line);border-radius:18px;
+ background:linear-gradient(108deg,var(--lu-soft),transparent 82%),var(--lu-surface);
+ color:var(--lu-ink);cursor:pointer;text-align:start;font:inherit;
+}
+.place-settings .settings-my-profile .settings-portrait {display:block;flex:0 0 42px;height:42px}
+.place-settings .settings-portrait .lup-avatar {
+ display:block;position:relative;inset:auto;float:none;width:42px;height:42px;padding:0;margin:0;
+ border-radius:50%;box-shadow:0 0 0 2px var(--lu-surface),0 0 0 3px var(--lu-line);
+}
+.place-settings .settings-portrait .lup-avatar :is(.img,span) {
+ width:100%;height:100%;margin:0;border-radius:inherit;object-fit:cover;
+}
+.place-settings .settings-profile-copy {flex:1;min-width:0;overflow-wrap:anywhere}
+.place-settings .settings-profile-copy strong {display:block;font:600 16px/1.35 Ubuntu,Roboto,sans-serif}
+.place-settings .settings-profile-copy span {font:500 13px/1.45 Ubuntu,Roboto,sans-serif;color:var(--lu-accent)}
+.place-settings .settings-my-profile i {color:var(--lu-accent)}
+.place-settings .settings-my-profile:is(:hover,:focus-visible) {outline:2px solid var(--lu-accent);outline-offset:1px}
+.place-settings .settings-section-identity .lup-setting-card:is([data-setting=lup_status],[data-setting=about_me]) {
+ border:1px solid var(--lu-line);background:var(--lu-surface);padding:14px;border-radius:20px;
+}
+.place-settings .settings-section-identity .lup-setting-card:focus-within {box-shadow:0 0 0 2px var(--lu-edge)}
+.place-settings .settings-section-identity .lup-setting-emoji-picker {display:flex;gap:4px;flex-wrap:wrap}
+.place-settings .settings-section-identity .lup-setting-emoji-picker button {min-width:44px;min-height:44px;border-radius:14px}
+
+/* Reserve the toolbar while Angular fetches the social page header.
+   Account for the day-mode divider and the same top inset as .md-toolbar-tools. */
+.social-bar-slot {
+ flex:0 0 auto;min-height:60px;
+ min-height:calc(52px + max(8px,env(safe-area-inset-top)));
+}
+html[data-theme=light] .social-bar-slot {
+ min-height:61px;min-height:calc(53px + max(8px,env(safe-area-inset-top)));
+}
+.social-bar-slot > ng-include {display:block}
+@media (prefers-reduced-motion:no-preference) {
+ .lup-place:is(.place-inbox,.place-friends) .place-social-heading,
+ .lup-place.place-inbox .place-inbox-panel:not(.ng-leave) {
+  animation:lup-route-panel 170ms ease-out;
+ }
+}
+
+/* Only the discovery card has a single, quiet row below Chat / QR. */
+.navigator-view .nav-presence lup-presence[guest-strip] {width:calc(100% - 32px);margin-inline:auto}
+.navigator-view .nav-presence .lup-presence {position:relative;min-height:40px}
+.nav-presence .lup-presence-face {left:50%;--presence-size:26px;transition:none}
+.nav-presence .lup-presence-float,
+.nav-presence .lup-presence-face:not(.is-leaving):not(.is-arriving) .lup-presence-balloon {animation:none}
+.nav-presence .lup-presence-more {
+ position:absolute;top:2px;left:50%;display:grid;place-items:center;
+ width:34px;height:34px;border-radius:50%;font:650 12px/1 Ubuntu,Arial,sans-serif;
+ font-variant-numeric:tabular-nums;color:#f1f8ff;background:#244660;
+}
+html[data-theme=light] .nav-presence .lup-presence-more {color:#143853;background:#d9ecf8}
+.navigator-view .nav-presence:disabled {pointer-events:none;background:none;opacity:1}
+@media (prefers-reduced-motion:no-preference) {
+ .nav-presence .lup-presence-face[data-shift="true"]:not(.ng-leave) {transition:transform 370ms cubic-bezier(.22,1.42,.4,1)}
+}

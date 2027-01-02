@@ -4,7 +4,6 @@
  * Gallery image.
  */
 function LUPGalleryImage(json) {
-	console.log('new LUPGalleryImage()', json);
 	this.JSON = json;
 	this.setJSON = function(json) { this.JSON = json; };
 	

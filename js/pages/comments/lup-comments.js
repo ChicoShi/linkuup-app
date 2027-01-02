@@ -18,6 +18,11 @@ angular.module('LUP').config(function($routeProvider) {
 		RoomSrvc, UserSrvc, CommentSrvc, ErrorSrvc) {
 
 	$controller('LocationCtrl', {$scope: $scope});
+	// Page numbers are one-based and sent as a 16-bit value.
+	var requestedPage = Number($routeParams.page);
+	var firstPage = /^[1-9]\d*$/.test($routeParams.page) && requestedPage <= 65535 ? requestedPage : 1;
+	var removed = new Set(), deleting = new Set();
+	function key(comment) { return String(comment.id()); }
 
 	// Reviews always have one unambiguous exit: back to the location itself.
 	// Browser history can otherwise land on an unrelated page after opening a
@@ -41,13 +46,22 @@ angular.module('LUP').config(function($routeProvider) {
 		
 		loadNextPage: function() {
 //			console.log("CommentsCtrl$comments.loadNextPage()");
-			if (!this.loading) {
+			if (!this.loading && $scope.currentRoom($scope.data.room)) {
 				var page = this.pagination.nextPage();
 				if (page) {
 					this.loading = true;
 					this.failed = false;
-					CommentSrvc.withCommentsPage($scope.data.room, page).
-					then(this.loadedComments.bind(this), this.failedComments.bind(this));
+					// A save can replace the pagination object while an earlier
+					// first page of the very same room is still in flight.
+					var list = this, pages = list.pagination, room = $scope.data.room;
+					function current() {
+						return $scope.currentRoom(room) && list === $scope.data.comments && pages === list.pagination;
+					}
+					return CommentSrvc.withCommentsPage(room, page).then(function(comments) {
+						if (current()) list.loadedComments(comments);
+					}, function(error) {
+						if (current()) return list.failedComments(error);
+					});
 				}
 			};
 		},
@@ -62,8 +76,19 @@ angular.module('LUP').config(function($routeProvider) {
 		loadedComments: function(comments) {
 			console.log("CommentsCtrl$comments.loadedComments()", comments);
 			this.loading = false;
-			$scope.data.comments.items = $scope.data.comments.items.concat(comments);
-			$scope.data.comments.pagination = comments.pagination;
+			// A page can overlap its predecessor or predate a confirmed deletion.
+			// Keep the first instance so pending operations retain their row.
+			var items = this.items, seen = new Set(items.map(key)), stale = new Set();
+			comments.forEach(function(comment) {
+				var id = key(comment);
+				if (removed.has(id)) { stale.add(id); return; }
+				if (seen.has(id)) return;
+				seen.add(id);
+				comment.deleting = deleting.has(id);
+				items.push(comment);
+			});
+			this.pagination = comments.pagination;
+			if (stale.size) this.pagination.nItems = Math.max(items.length, this.pagination.nItems - stale.size);
 		},
 		failedComments: function(error) {
 			console.log("CommentsCtrl$comments.failedComments()", error);
@@ -82,18 +107,18 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.afterLoadedRoom = function() {
 		console.log('CommentsCtrl.afterLoadedRoom()', $scope.data.room);
-		CommentSrvc.withOwnComment($scope.data.room).then($scope.loadedOwnComment)['catch']($scope.catchUnknown);
+		$scope.loadOwnComment();
 		$scope.reloadComments();
 	};
 
-	// The virtual list only asks for data after it knows a total length.  After
-	// saving a vote that left the old list untouched, so a new comment looked as
-	// if it had vanished.  Refresh the first page explicitly instead.
+	// Reload the requested page, also after a save. nextPage advances before
+	// issuing the request and a failed request rolls the cursor back by one.
 	$scope.reloadComments = function() {
+		if (!$scope.currentRoom($scope.data.room)) return;
 		var comments = $scope.data.comments;
 		comments.loading = false;
 		comments.items = [];
-		comments.pagination = new GWFPagination();
+		comments.pagination = new GWFPagination(firstPage - 1);
 		comments.loadNextPage();
 	};
 	
@@ -101,27 +126,38 @@ angular.module('LUP').config(function($routeProvider) {
 		console.log('CommentsCtrl.savedComment()');
 		// Reload immediately. Waiting for the thank-you dialog to be closed made a
 		// freshly written comment appear missing even though it was saved already.
-		CommentSrvc.withOwnComment($scope.data.room).then($scope.loadedOwnComment)['catch']($scope.catchUnknown);
+		$scope.loadOwnComment();
 		$scope.reloadComments();
 		return ErrorSrvc.showMessage($translate.instant('MSG_THX_VOTE'), $translate.instant('MSGT_THX'));
 	};
 	
 	$scope.deleteComment = function(comment) {
-		console.log('CommentsCtrl.deleteComment()', comment);
-		return CommentSrvc.deleteComment(comment).
-			then($scope.successDeleteComment.bind($scope, comment), ErrorSrvc.websocketError);
-	};
-	
-	$scope.successDeleteComment = function(comment, gwsMessage) {
-		console.log('CommentsCtrl.successDeleteComment()', comment);
-		comment.deleted = true;
-		// remove from page
-		var items = $scope.data.comments.items;
-		var index = items.indexOf(comment);
-		if (index >= 0) {
-			items.splice(index, 1);
-			$scope.data.comments.pagination.nItems--;
+		var room = $scope.data.room, list = $scope.data.comments;
+		function current() {
+			return $scope.currentRoom(room) && list === $scope.data.comments;
 		}
+		if (!current() || list.items.indexOf(comment) < 0 || comment.deleting) return;
+		var id = key(comment);
+		if (deleting.has(id) || removed.has(id)) return;
+		deleting.add(id);
+		comment.deleting = true;
+		return CommentSrvc.deleteComment(comment).then(function() {
+			if (!current()) return;
+			removed.add(id);
+			var index = list.items.findIndex(function(row) { return key(row) === id; });
+			if (index >= 0) {
+				list.items.splice(index, 1);
+				list.pagination.nItems = Math.max(0, list.pagination.nItems - 1);
+			}
+		}, function(error) {
+			if (current()) return ErrorSrvc.websocketError(error);
+		}).finally(function() {
+			deleting.delete(id);
+			comment.deleting = false;
+			if (!current()) return;
+			var replacement = list.items.find(function(row) { return key(row) === id; });
+			if (replacement) replacement.deleting = false;
+		});
 	};
 	
 });

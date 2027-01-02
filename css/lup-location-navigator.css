@@ -22,7 +22,7 @@
 .navigator-view > md-content.greybg { color:var(--nav-ink); background:linear-gradient(150deg,#16182c,#111125 65%,#171d32); overflow-x:hidden; padding-bottom:max(20px,env(safe-area-inset-bottom)); }
 .navigator-view > md-content::before,.navigator-view > md-content::after,.navigator-view .location-rail::before,.navigator-view .location-rail::after { display:none; }
 .navigator-view md-toolbar.lup-top-bar.md-hue-2:not(.sidenav-brand),.navigator-view .lup-top-bar .md-toolbar-tools { background:transparent; box-shadow:none; border:0; }
-.navigator-view .nav-topbar {display:grid;grid-template-columns:40px minmax(0,1fr) 36px 40px;align-items:center;gap:6px;box-sizing:border-box;width:min(100%,var(--lup-topbar-width));margin:0 auto 10px;padding:max(8px,env(safe-area-inset-top)) var(--lup-topbar-inset) 0;}
+.navigator-view .nav-topbar {display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center;gap:6px;box-sizing:border-box;width:min(100%,var(--lup-topbar-width));margin:0 auto 10px;padding:max(8px,env(safe-area-inset-top)) var(--lup-topbar-inset) 0;}
 .navigator-view .nav-topbar-control {display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--lup-topbar-ink);cursor:pointer;}
 .navigator-view .nav-topbar .search-input-wrap {position:relative;inset:auto;grid-column:1 / -1;min-width:0;width:100%;max-width:none;height:44px;min-height:44px;margin:0;padding:0 12px;gap:8px;border:1px solid rgba(218,240,255,.1);border-radius:14px;background:rgba(235,249,255,.025);box-shadow:none;}
 .navigator-view .nav-topbar .search-input-wrap:focus-within {border-color:#a9ddff80;}
@@ -31,7 +31,6 @@
 .navigator-view .nav-topbar-notifications {display:flex;grid-column:3;grid-row:1;}
 .navigator-view .nav-topbar-profile {grid-column:4;grid-row:1;}
 .navigator-view .nav-topbar > .nav-topbar-control:first-child {grid-column:1;grid-row:1;}
-.navigator-view .nav-topbar .lup-top-notification {width:36px;height:44px;min-height:44px;margin:0;padding:6px;}
 .navigator-view .nav-topbar .lup-avatar {box-sizing:border-box;position:relative;width:32px;height:32px;padding:0;margin:0;}
 .navigator-view .nav-topbar .lup-avatar .img,.navigator-view .nav-topbar .lup-avatar span {inset:0;width:100%;height:100%;}
 .nav-eyebrow { display:block; font-size:10px; letter-spacing:2.4px; color:#aa97ff; font-weight:700; }

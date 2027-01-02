@@ -75,7 +75,7 @@ test('T06 · Während der Anfrage sind beide Eingaben gesperrt, nach Fehler ist 
 
 function settings() {
     const x = app('service/lup-settings-service', 'pages/settings/lup-settings');
-    const service = new x.constructors.SettingsSrvc({$broadcast: noop}, {}, x.socket);
+    const service = x.service = new x.constructors.SettingsSrvc({$broadcast: noop}, {}, x.socket);
     x.constructors.SettingsCtrl(x.scope, {}, {}, {}, service, {}, {options: () => []}, {}, x.error);
     x.field = {module: 'LinkUUp', name: 'lup_status', value: 'A', initialValue: 'A', acl: null, initialACL: null};
     x.edit = value => { x.field.value = value; x.scope.changeSetting(x.field); };
@@ -127,6 +127,132 @@ test('T07 · Fehler beim letzten Speichern stellt den zuletzt bestätigten Stand
     assert.equal(field.saveFailed, true);
     assert.equal(field.saved, false);
     assert.deepEqual(errors, ['offline']);
+});
+
+test('Leaving settings preserves the last submitted value, including a switch back to zero', async () => {
+    for (const [initial, first, last] of [['A','Dresden','Bremen'], ['0','1','0']]) {
+        const {field, edit, requests, scope} = settings();
+        field.initialValue = initial;
+        edit(first);
+        edit(last);
+        field.value = 'unsubmitted';
+        await flush();
+        scope.data.navigationRevision = 2;
+        scope.$$destroyed = true;
+        requests[0].resolve();
+        await flush();
+        assert.equal(requests.length, 2);
+        const body = requests[1].body;
+        assert.deepEqual([body.readString(), body.readString(), body.readString()], ['LinkUUp','lup_status',last]);
+        requests[1].resolve();
+        await flush();
+        assert.equal(field.options.var, last);
+        assert.equal(field.value, 'unsubmitted');
+        assert.equal(field.saving, false);
+    }
+});
+
+test('A quick return to settings reads the catalogue only after both confirmations', async () => {
+    const {constructors, service, edit, requests, scope, field, error} = settings();
+    edit('Dresden'); edit('Bremen');
+    await flush();
+    scope.$$destroyed = true;
+    const seen = [];
+    service.withConfig = async () => {seen.push(field.options.var); return {};};
+    const next = {...scope, $$destroyed:false, data:{authenticated:true, navigationRevision:2}};
+    let cancelled = false;
+    const timer = () => new Promise(()=>{});
+    timer.cancel = () => {cancelled = true;};
+    constructors.SettingsCtrl(next, {}, Promise, {}, service, {withCountries:async()=>[]},
+        {options:()=>[], withTimezones:async()=>[]}, {}, error, timer);
+    next.init(); await flush();
+    assert.deepEqual(seen, []);
+    requests[0].resolve(); await flush();
+    assert.deepEqual(seen, []);
+    requests[1].resolve(); await flush();
+    assert.deepEqual(seen, ['Bremen']);
+    assert.equal(next.settingsLoading, false);
+    assert.equal(next.data.settingsFailed, false);
+    assert.equal(service.pendingEdits.size, 0);
+    assert.equal(cancelled, true);
+});
+
+test('A rejected background save marks only the affected setting on return, never a later session', async () => {
+    for (const reset of [false, true]) {
+        const {constructors, service, edit, requests, scope, field, errors, error} = settings();
+        field.name = 'lup_city';
+        edit('Dresden'); edit('Bremen');
+        await flush();
+        scope.data.navigationRevision = 1;
+        scope.$$destroyed = true;
+        requests[0].resolve(); await flush();
+        requests[1].reject('offline'); await flush();
+        assert.equal(field.options.var, 'Dresden');
+        assert.equal(field.saveFailed, true);
+        assert.deepEqual(errors, []);
+        if (reset) service.cancelReads();
+        const city = {type:'string', options:{var:'Dresden'}};
+        const state = {type:'string', options:{var:'Sachsen'}};
+        service.withConfig = async () => ({LinkUUp:{lup_city:city, lup_state:state}});
+        const next = {...scope, $$destroyed:false, data:{authenticated:true, navigationRevision:2}};
+        constructors.SettingsCtrl(next, {}, {all:xs=>Promise.all(xs)}, {}, service, {withCountries:async()=>[]},
+            {options:()=>[], withTimezones:async()=>[]}, {forSetting:()=>({}),valueForSetting:(s,v)=>v}, error);
+        next.init(); await flush();
+        assert.equal(next.data.settingsFailed, false);
+        assert.equal(city.value, 'Dresden');
+        assert.equal(!!city.saveFailed, !reset);
+        assert.ok(!state.saveFailed);
+        assert.equal(requests.length, 2);
+    }
+});
+
+test('Uncertain acknowledgements do not replay a queued edit', async () => {
+    const {edit, requests, scope} = settings();
+    edit('Dresden'); edit('Dresden');
+    await flush();
+    scope.$$destroyed = true;
+    requests[0].reject('offline'); await flush();
+    assert.equal(requests.length, 1);
+});
+
+test('Logout and account changes cancel a queued edit, including login under the same ID', async () => {
+    for (const transition of ['logout', 'same-ID', 'changed', 'reset']) {
+        const {field, edit, requests, scope, context, service, errors} = settings();
+        const owner = context.window.GWF_USER;
+        owner.id = () => '5';
+        edit('Dresden'); edit('Bremen');
+        await flush();
+        if (transition === 'logout') scope.data.logoutPending = true;
+        if (transition === 'same-ID') scope.data.sessionRevision = 2;
+        if (transition === 'changed') owner.id = () => 6;
+        if (transition === 'reset') service.cancelReads();
+        requests[0].resolve();
+        await flush();
+        assert.equal(requests.length, 1, transition);
+        assert.equal(field.saving, false);
+        assert.ok(!field.pendingSave);
+        assert.deepEqual(errors, []);
+    }
+});
+
+test('An ACL-only receipt cannot confirm or send unsaved text, even when it fails', async () => {
+    for (const fail of [false, true]) {
+        const {field, scope, requests} = settings();
+        Object.assign(field, {initialACL:'acl_members', acl:'acl_friends',
+            options:{var:'A',selected:'A'},value:'draft'});
+        scope.changeVisibility(field);
+        await flush();
+        const {cmd, body, resolve, reject} = requests[0];
+        assert.equal(cmd, 0x0107);
+        assert.deepEqual(Array.from({length:5}, () => body.readString()),
+            ['LinkUUp','lup_status','A','acl_friends','visibility-only']);
+        if (fail) reject('offline'); else resolve();
+        await flush();
+        assert.equal(field.initialACL, fail ? 'acl_members' : 'acl_friends');
+        assert.equal(field.value, 'draft');
+        assert.equal(field.initialValue, 'A');
+        assert.deepEqual(field.options, {var:'A', selected:'A'});
+    }
 });
 
 test('L08 · Jede angebotene Sprache hat eine lokale Datei und jede vorhandene Sprache ist wählbar', () => {
@@ -297,4 +423,36 @@ test('Missing map provider keeps a translatable status and leaves the previous r
     assert.equal(original.room, room);
     assert.equal(scope.data.mapStatus, 'ERR_ROOM_MAP_UNAVAILABLE');
     assert.match(read('js/pages/add-room/lup-add-room.html'), /data\.mapStatus\s*\|\s*translate/);
+});
+
+test('A missing acknowledgement bounds the returning view without resending the edit or reviving stale reads', async () => {
+    const {constructors, service, edit, requests, scope, field, error} = settings();
+    edit('Dresden');
+    await flush();
+    scope.$$destroyed = true;
+    const seen = [];
+    service.withConfig = async () => {seen.push(field.options.var); return {};};
+    const next = {...scope, $$destroyed:false, data:{authenticated:true, navigationRevision:2}};
+    let expire;
+    function timer(fn, ms) {
+        assert.equal(ms, 12000);
+        return new Promise(resolve => {expire = () => resolve(fn());});
+    }
+    timer.cancel = noop;
+    constructors.SettingsCtrl(next, {}, Promise, {}, service, {withCountries:async()=>[]},
+        {options:()=>[], withTimezones:async()=>[]}, {}, error, timer);
+    next.init(); await flush();
+    assert.equal(next.settingsLoading, true);
+    assert.equal(typeof expire, 'function');
+    expire(); await flush();
+    assert.equal(next.settingsLoading, false);
+    assert.equal(next.data.settingsFailed, true);
+    assert.deepEqual(seen, []);
+    // A reply to the expired wait must not start a detached catalogue read.
+    requests[0].resolve(); await flush();
+    assert.deepEqual(seen, []);
+    next.init(); await flush();
+    assert.deepEqual(seen, ['Dresden']);
+    assert.equal(next.data.settingsFailed, false);
+    assert.equal(requests.length, 1);
 });

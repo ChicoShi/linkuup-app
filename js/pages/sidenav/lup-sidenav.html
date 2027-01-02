@@ -7,8 +7,8 @@
 
   <md-toolbar class="sidenav-brand">
    <div class="md-toolbar-tools">
-    <button type="button" class="nav-close" ng-click="closeLeft()" ng-if="!$mdMedia('gt-lg')" aria-label="{{'SIDEBAR_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button>
-    <div class="sidebar-wordmark"><h1>link<span>uup</span></h1><span>{{'SIDEBAR_TAGLINE'|translate}}</span></div>
+    <button type="button" class="nav-close" ng-click="closeLeft(true)" ng-if="!$mdMedia('gt-lg')" aria-label="{{'SIDEBAR_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button>
+    <div class="sidebar-wordmark"><h1><lup-wordmark role="img" aria-label="LinkUUp"></lup-wordmark></h1><span>{{'SIDEBAR_TAGLINE'|translate}}</span></div>
    </div>
   </md-toolbar>
 
@@ -92,6 +92,11 @@
 		<p>{{'TITLE_ADD_ROOM'|translate}}</p>
 	  </md-list-item>
 
+	  <md-list-item class="md-1-line nav-backend" ng-click="gotoBackendHome()" ng-if="data.ownUser.isAuthed()">
+	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>
+		<p>{{'BTN_BACKEND'|translate}}</p>
+	  </md-list-item>
+
 	  <md-list-item class="md-1-line nav-logout" ng-click="logout()" ng-disabled="data.logoutPending" ng-if="data.ownUser.isAuthed()">
 	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3H4v18h5 M10 12h11 M17 8l4 4-4 4"/></svg>
 		<p>{{'BTN_LOGOUT'|translate}}</p>
@@ -110,7 +115,7 @@
       <div ng-if="hasPermission('staff') || hasPermission('owner')">
 		  <md-list-item class="md-1-line" ng-click="gotoBackend()">
 			<svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h7v7H3Z M14 3h7v7h-7Z M3 14h7v7H3Z M14 14h7v7h-7Z"/></svg>
-			<p>{{'BTN_BACKEND'|translate}}</p>
+			<p>{{(hasPermission('staff') ? 'SIDEBAR_TEAM' : 'SIDEBAR_WEB_SETTINGS')|translate}}</p>
 		  </md-list-item>
 	  </div>
 

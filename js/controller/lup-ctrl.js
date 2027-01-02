@@ -178,9 +178,21 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	/**
 	 * 1. Check server for cookie.
 	 */
-	var sessionRevision = 0, authCheckRevision = 0;
+	var sessionRevision = 0, authCheckRevision = 0, restoredRevision = 0;
+	function nextSession() {
+		// A login to the same account is still a new generation.
+		$scope.data.sessionRevision = SettingsSrvc.sessionRevision = ++sessionRevision;
+		$scope.data.authRedirectPending = $scope.data.configFailed = false;
+		$scope.retrySettings = null;
+		return sessionRevision;
+	}
 	$scope.initConnection = function(count, attempt) {
-		var revision = ++sessionRevision;
+		if ($scope.data.logoutPending || (AuthSrvc.isChanging && AuthSrvc.isChanging())) return;
+		// Invalidate older bootstrap work. Preserve the active page and drafts only
+		// when compareSession confirms the same id, account type and session.
+		var reconnect = !!$scope.data.ownUser;
+		var revision = reconnect ? ++sessionRevision : nextSession();
+		if (reconnect) SettingsSrvc.sessionRevision = revision;
 		console.log('LUPCtrl.initConnection()');
 		// Preserve the very first protected route (for example a room QR target).
 		// Startup retries and the required login redirect must not replace it with
@@ -201,7 +213,8 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 				if (revision !== sessionRevision || $scope.$$destroyed || reloading || $scope.data.logoutPending) return;
 				// Reconnecting can race a change of identity in the backend.
 				// Never attach a new socket to another person's partial view.
-				if ($scope.data.ownUser && AuthSrvc.compareSession(response) !== 'same') return freshPage();
+				if (reconnect && AuthSrvc.compareSession(response) !== 'same') return freshPage();
+				if (reconnect) restoredRevision = revision;
 				return $scope.gotCookie(response);
 			},
 			function(error) {
@@ -234,7 +247,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	 */
 	$scope.gotCookie = function(response) {
 		var revision = sessionRevision;
-		function current() { return revision === sessionRevision && !$scope.$$destroyed && !reloading; }
+		function current() { return revision === sessionRevision && !$scope.$$destroyed && !reloading && !$scope.data.logoutPending; }
 		if (!response || !response.data || !response.data.data || !response.data.data.user) return $scope.fatalError();
 		// Set user values
 		LUP_CONFIG.cookie = response.data.data.secret;
@@ -251,8 +264,14 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 			} 
 		}
 		else {
-			GWF_USER = new GWF_User(response.data.data.user);
-			$scope.data.user = GWF_USER;
+			if (revision === restoredRevision) {
+				GWF_USER.update(response.data.data.user, true);
+			} else {
+				GWF_USER = new GWF_User(response.data.data.user);
+				// The cookie identifies the viewer, not the profile being opened.
+				// ProfileCtrl publishes the subject only after the matching user read.
+				$scope.data.user = /^\/profile\//.test($location.path()) ? null : GWF_USER;
+			}
 			$scope.data.ownUser = GWF_USER;
 			$scope.data.authenticated = GWF_USER.authenticated(true);
 			console.log('Got user', GWF_USER);
@@ -270,20 +289,22 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 				console.warn('Timezone unavailable; continuing application startup.', error);
 			});
 			var connection = WebsocketSrvc.connect();
-			connection['catch']($scope.failedConnection);
+			connection['catch'](function(error) { if (current()) return $scope.failedConnection(error); });
 			var types = TypeSrvc.withTypes();
-			types['catch']($scope.failedTypes);
 			var enums = EnumSrvc.withEnums();
-			enums['catch']($scope.failedTypes);
 			var config = ConfigSrvc.withConfig();
-			config['catch']($scope.failedTypes);
-			var settings = SettingsSrvc.withConfig();
-			settings['catch']($scope.failedTypes);
+			var settings = SettingsSrvc.withConfig().then(function() { return true; }, function() { return false; });
 			var categories = CategorySrvc.withCategories();
-			categories['catch']($scope.failedCategories);
 			// All at once
 			return $q.all([connection, types, enums, config, settings, categories]).then(
-				function() { if (current()) return $scope.initedConnection(); },
+				function(results) {
+					if (!current()) return;
+					if (!results[4] && GWF_USER.authenticated(true)) {
+						LoadingSrvc.stopTasks();
+						return waitForSettings(current, $scope.initedConnection, true);
+					}
+					return $scope.initedConnection();
+				},
 				function() { if (current()) return $scope.fatalError(); }
 			)['catch']($scope.catchUnknown);
 		}
@@ -310,9 +331,9 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	};
 	
 	$scope.failedConnection = function(error) {
-		console.log('LUPCtrl.failedConnection()', error);
+		var revision = sessionRevision;
 		return ErrorSrvc.showError($translate.instant('err_websocket_connection'), $translate.instant('ERR_TITLE_CONNECTION')).then(function() {
-			return $scope.fatalError().then($scope.gotoLogin);
+			if (revision === sessionRevision && !$scope.$$destroyed && !$scope.data.logoutPending) return $scope.fatalError();
 		})['catch']($scope.catchUnknown);
 	};
 	
@@ -351,7 +372,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		console.log('LUPCtrl.initedConnection()', window.GWF_USER);
 		var revision = sessionRevision;
 		var finished = false;
-		var finish = function() {
+		var finish = function(freshUser) {
 			if (finished || revision !== sessionRevision || $scope.$$destroyed || reloading) {
 				return;
 			}
@@ -371,7 +392,14 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 			// by the loading screen after a data reinstall.
 			LoadingSrvc.stopTasks();
 			GWFPagination.IPP = ConfigSrvc.ipp();
-			$scope.doAuthCheck();
+			// Only the first authenticated render may consume this response.
+			// A later visit still refreshes the profile, even for the same ID.
+			var initialProfile = freshUser && freshUser === window.GWF_USER &&
+				$location.path() === '/profile/' + freshUser.id();
+			$scope.doAuthCheck(initialProfile ? freshUser : undefined);
+			if (revision === restoredRevision && $scope.data.authenticated && !$scope.data.authRedirectPending) {
+				$scope.$broadcast('lup-session-restored');
+			}
 		};
 		return UserSrvc.withUser(window.GWF_USER.id(), true).then(finish, function(error) {
 			console.warn('LUP: Could not refresh the current user; continuing with the authenticated session.', error);
@@ -382,6 +410,10 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	/////////////////
 	// --- GPS --- //
 	/////////////////
+	$scope.$on('lup-position-revoked', function() {
+		// The list may be off-screen when the browser revokes permission.
+		$scope.data.roomsPosition = null;
+	});
 	$scope.withPosition = function(silent) {
 		if (!canRequestPosition()) return $q.when();
 		return PositionSrvc.probe().then(function(pos){
@@ -390,8 +422,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	};
 	
 	$scope.updatePosition = function(pos) {
-		console.log('LUPCtrl.updatePosition()', pos);
-		if ($scope.authenticated()) {
+		if ($scope.authenticated() && !$scope.data.logoutPending && pos && PositionSrvc.hasPosition(true)) {
 			var keypresses = PositionSrvc.keypressCount();
 			var gwsMessage = new GWS_Message().cmd(0x1112).writeFloat(pos.lat).writeFloat(pos.lng).write16(keypresses);
 			return WebsocketSrvc.sendBinary(gwsMessage);
@@ -405,7 +436,6 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	 * Websocket close shows error.
 	 */
 	$scope.$on('gws-ws-close', function(event) {
-		console.log('LUPCtrl.$on-gws-ws-close', event);
 		if (WebsocketSrvc.isPageUnloading() || $scope.data.logoutPending) return;
 		var revision = sessionRevision;
 		$scope.data.inited = false;
@@ -425,52 +455,91 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		$scope.onAuthenticated();
 	});
 	
+	// The login was verified. Retrying must only repeat the GET, not the POST.
+	function waitForSettings(current, ready, failed) {
+		$scope.data.authRedirectPending = true;
+		$scope.data.configFailed = !!failed;
+		function loadSettings() {
+			if (!current() || !$scope.data.authRedirectPending) return;
+			$scope.data.configFailed = false;
+			return SettingsSrvc.withConfig().then(function() {
+				if (!current()) return;
+				$scope.retrySettings = null;
+				$scope.data.authRedirectPending = false;
+				return ready();
+			}, function() {
+				if (current()) $scope.data.configFailed = true;
+			});
+		}
+		$scope.retrySettings = function() {
+			if ($scope.data.configFailed) return loadSettings();
+		};
+		if (!failed) return loadSettings();
+	}
+
 	$scope.onAuthenticated = function() {
-		var revision = ++sessionRevision;
-		function current() { return revision === sessionRevision && !$scope.$$destroyed; }
+		var revision = nextSession(), owner = window.GWF_USER;
+		function current() {
+			return revision === sessionRevision && owner === window.GWF_USER &&
+				!$scope.$$destroyed && !reloading && !$scope.data.logoutPending;
+		}
 		$scope.clearCache();
-		$scope.data.user = window.GWF_USER;
-		$scope.data.ownUser = window.GWF_USER;
-		$scope.data.authenticated = window.GWF_USER.authenticated(true);
-		UserSrvc.loggedIn(window.GWF_USER);
+		$scope.data.user = $scope.data.ownUser = owner;
+		$scope.data.authenticated = owner.authenticated(true);
+		UserSrvc.loggedIn(owner);
 		var path = $scope.data.initialUrl || '/locations';
 		var openGallery = $scope.data.initialGallery;
 		$scope.data.initialGallery = false;
 		$scope.data.initialUrl = undefined;
-		$scope.data.authRedirectPending = true;
-		// The login reply only contains the generic core user JSON. Refresh the
-		// LinkUUp user payload as well, otherwise trophy fields such as lup_vip
-		// stay at their pre-login value until the next page reload.
-		return UserSrvc.withUser(window.GWF_USER.id(), true).then(function(user) {
-			if (!current()) return;
-			$scope.data.user = user;
+
+		// The verified session already supplies the identity. Refresh optional
+		// trophy fields in parallel, never hold the settings retry behind a socket.
+		UserSrvc.withUser(owner.id(), true).then(function(user) {
+			if (!current() || !user || String(user.id()) !== String(owner.id())) return;
 			$scope.data.ownUser = user;
-			$rootScope.applyLanguage($rootScope.languageCookie() || user.JSON.user_language || 'de')['catch']($scope.catchUnknown);
-			return SettingsSrvc.withConfig();
-		}, function(error) {
-			if (!current()) return;
-			console.warn('LUP: Could not refresh the authenticated user.', error);
-			return SettingsSrvc.withConfig();
-		}).then(function(){
-			if (!current()) return;
-			$rootScope.$broadcast('lup-menu-refresh', window.GWF_USER);
-			console.log('redirects to ' + path);
+			if ($scope.data.user === owner) $scope.data.user = user;
+			return $rootScope.applyLanguage($rootScope.languageCookie() || user.JSON.user_language || 'de');
+		})['catch'](angular.noop);
+
+		return waitForSettings(current, function() {
+			$rootScope.$broadcast('lup-menu-refresh', owner);
 			$location.path(path);
 			if ($location.search) $location.search(openGallery ? {tab:'gallery'} : {});
-		})['finally'](function() {
-			if (current()) $scope.data.authRedirectPending = false;
-		})['catch'](function(error) { if (current()) $scope.catchUnknown(error); });
+		});
 	};
-	
+
 	//////////////////////
 	// --- Sidebars --- //
 	//////////////////////
-	$scope.openLeft = function() { $mdSidenav('left').open(); };
-	$scope.closeLeft = function() {
-		// Public login and recovery pages have no registered drawer.
-		if (document.querySelector && !document.querySelector('[md-component-id="left"]')) return $q.when();
-		return $mdSidenav('left').close();
-	};
+    var menuOpener;
+    $scope.openLeft = function() {
+        menuOpener = document.activeElement;
+        // Discover operator changes on opening the drawer, not on every page.
+        if ($scope.data.authenticated && $scope.gastroVenuesState !== 'loading') {
+            $scope.refreshGastroVenues()['catch'](angular.noop);
+        }
+        $mdSidenav('left').open();
+    };
+    $scope.closeLeft = function(restoreFocus) {
+        // Public login and recovery pages have no registered drawer.
+        if (document.querySelector && !document.querySelector('[md-component-id="left"]')) return $q.when();
+        var drawer = $mdSidenav('left');
+        var opener = menuOpener;
+        menuOpener = null;
+        var closed = drawer.close();
+        // Angular Material only restores keyboard activation automatically.
+        // Leave focus alone on navigation, reopening or an intervening user action.
+        if (restoreFocus === true && opener && opener !== document.body) {
+            closed.then(function() {
+                var current = document.activeElement;
+                if (opener.isConnected && !drawer.isOpen() &&
+                    (current === document.body || (current && current.closest('.navigator-sidebar')))) {
+                    opener.focus({preventScroll:true});
+                }
+            });
+        }
+        return closed;
+    };
     $scope.gastroNav = null;
     $scope.gastroVenues = [];
     $scope.gastroVenuesState = 'idle';
@@ -513,20 +582,21 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
         return $scope.gastroVenues.length ? $scope.openLocationGastro() : $scope.gotoOperatorApplication();
     };
     $scope.openLocationGastro = function() {
-        var routeAtOpen=$location.path();
+        var routeAtOpen=$location.path(), opened=$scope.data.navigationRevision;
+        function currentEntry() { return opened===$scope.data.navigationRevision && $location.path()===routeAtOpen; }
         return $scope.refreshGastroVenues().then(function(venues) {
             var requestAtOpen=gastroRequest;
-            if(!venues.length)return;
+            if(!currentEntry() || !venues.length)return;
             var choice=venues.length===1?$q.when(venues[0].id):$mdDialog.show({
                 templateUrl:'js/dialogs/lup-venue-dialog.html?v='+window.LUP_BUILD,parent:angular.element(document.body),clickOutsideToClose:true,
                 locals:{venues:venues},controller:['$scope','$mdDialog','venues',function($scope,$mdDialog,venues){$scope.venues=venues;$scope.choose=function(id){$mdDialog.hide(id)};$scope.cancel=function(){$mdDialog.cancel()};}]
             });
-            return choice.then(function(id){return $scope.closeLeft().then(function(){
-                if(!$scope.data.authenticated || gastroRequest!==requestAtOpen || $location.path()!==routeAtOpen || !$scope.gastroVenues.some(function(v){return v.id===id}))return;
+            return choice.then(function(id){if(!currentEntry())return;return $scope.closeLeft().then(function(){
+                if(!$scope.data.authenticated || gastroRequest!==requestAtOpen || !currentEntry() || !$scope.gastroVenues.some(function(v){return v.id===id}))return;
                 if($scope.gastroNav && $scope.gastroNav.id===id && $scope.gastroNav.canManage){$scope.$broadcast('lup-open-gastro',id);}
                 else {gastroPending={id:id,path:'/location/'+id};$location.path(gastroPending.path);}
             });});
-        })['catch'](function(error){if(error)$scope.catchUnknown(error)});
+        })['catch'](function(error){if(error && currentEntry())$scope.catchUnknown(error)});
     };
 
 	/////////////////////
@@ -546,6 +616,12 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	$scope.gotoExternal = function(url) {
 		WebsocketSrvc.expectPageUnload();
 		window.location.href = url;
+	};
+	// Request the public story explicitly, even when the backend has a signed-in overview.
+	// Keep the separate role-specific shortcut and the normal websocket unload handling.
+	$scope.gotoBackendHome = function() {
+		if (!$scope.data.ownUser || !$scope.data.ownUser.isAuthed()) return;
+		$scope.gotoExternal(window.LUP_CONFIG.server.replace(/\/?$/, '/') + '?lup_story=1');
 	};
 	$scope.gotoBackend = function() {
 		var page = $scope.hasPermission('staff') ? 'linkuup.main.html' : 'account.allsettings.html';
@@ -607,20 +683,20 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	};
 	$scope.gotoCourse = function(user) { return $scope.goto('/course/'+user.id()); };
 	$scope.gotoCuddles = function(user) { return $scope.goto('/cuddles/'+user.id()); };
+	// Coalesce multiple intents in the same digest. Never replay a queued
+	// redirect after a back gesture, another route or a change of identity.
+	var intent = 0;
 	$scope.goto = function(url) {
-		console.log('LUPCtrl.goto()', url);
+		var ticket = ++intent, view = $scope.data.navigationRevision, session = sessionRevision;
 		$scope.closeLeft();
-		var defer = $q.defer();
-		setTimeout(function(){
-			$location.path(url);
-			defer.resolve();
-			$scope.$apply();
-		}, 1);
-		return defer.promise;
+		return $q.when().then(function() {
+			if (!$scope.$$destroyed && intent === ticket && view === $scope.data.navigationRevision &&
+				session === sessionRevision) $location.path(url);
+		});
 	};
 
 	$scope.gotoReferrer = function() {
-		console.log('LUPCtrl.gotoReferrer()', $scope.data.navstack);
+		++intent;
 		if ($scope.data.navstack.length <= 1) {
 			$scope.gotoRooms();
 		}
@@ -635,9 +711,11 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	$scope.logout = function() {
 		if ($scope.data.logoutPending) return;
 		$scope.data.logoutPending = true;
+		// A pending read must not repopulate the cache while logout is checked.
+		if (SettingsSrvc.cancelReads) SettingsSrvc.cancelReads();
+		if ($scope.data.authRedirectPending) $scope.data.configFailed = true;
 		return UserSrvc.logout().then(function() {
-			++sessionRevision;
-			$scope.data.authRedirectPending = false;
+			nextSession();
 			$scope.data.authenticated = false;
 			$scope.data.ownUser = $scope.data.user = window.GWF_USER;
 			$scope.data.initialUrl = null;
@@ -660,10 +738,37 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		releaseSession();
 		UserSrvc.CACHE = {};
 		RoomSrvc.CACHE = {};
+		RoomSrvc.ROOM_LOADING = {};
+		RoomSrvc.ROOMS_LOADING = null;
+		RoomSrvc.NUM_ROOMS = -1;
+		$scope.data.locationsInitialized = false;
+		$scope.data.rooms = [];
+		$scope.data.filteredRooms = [];
+		$scope.data.locationSearchRooms = [];
+		$scope.data.locationQuery = '';
+		$scope.data.selectedRoomId = $scope.data.roomsPosition = null;
+		$scope.data.roomsTotal = $scope.data.currentRoomIndex = 0;
+		$scope.data.hasMoreLocations = true;
+		$scope.data.categoryIds = [];
 		$scope.data.sessionCheckFailed = false;
 		$scope.data.navstack = [];
 		// Detail controllers share the shell's data object across route changes.
 		$scope.data.account = $scope.data.profile = $scope.data.gallery = null;
+		$scope.data.groups = [];
+		$scope.data.profileVisibility = null;
+		$scope.data.settingsFailed = false;
+		$scope.data.roomReviewDrafts = $scope.data.room = null;
+		$scope.data.chat = $scope.data.courseUser = $scope.data.frienduser = null;
+		$scope.data.likeuser = $scope.data.cuddleUser = null;
+		$scope.data.friendsearch = $scope.data.message = '';
+		$scope.data.friends = [];
+		$scope.data.friendsearchusers = [];
+		$scope.data.upConnections = [];
+		$scope.data.cuddles = [];
+		$scope.data.course = [];
+		if ($scope.data.notifications) $scope.data.notifications.items = [];
+		$scope.data.commentInput = $scope.data.commentText = '';
+		$scope.data.topComments = [];
 		$scope.data.profileGroups = [];
 		$scope.data.galleryImages = [];
 		$scope.data.galleryRequest = $scope.data.galleryLoadedFor = null;
@@ -679,6 +784,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		$scope.gastroCanReview = false;
 		$scope.gastroVenuesState = 'idle';
 		$scope.data.fullCatalogue = null;
+		if (SettingsSrvc.cancelReads) SettingsSrvc.cancelReads();
 		SettingsSrvc.CACHE = null;
 		ChatSrvc.reset();
 		$scope.data.pmCount = 0;
@@ -712,7 +818,7 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	function freshPage() {
 		if (reloading) return;
 		reloading = true;
-		++sessionRevision;
+		nextSession();
 		WebsocketSrvc.expectPageUnload();
 		document.documentElement.classList.add('lup-leaving-session');
 		// A different account must not inherit a protected route or draft.
@@ -731,7 +837,13 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 			if (result === 'changed') return freshPage();
 			$scope.data.sessionCheckFailed = result === 'unknown';
 			if ($scope.data.sessionCheckFailed) holdSession();
-			else if (!checkAgain && !document.hidden) releaseSession();
+			else if (!checkAgain && !document.hidden) {
+				releaseSession();
+				// Returning from directions must not rely on a stationary watch or
+				// trigger a new permission prompt before the session is verified.
+				if (result === 'same' && PositionSrvc.PROBED && canRequestPosition() &&
+					/^\/locations?(?:\/|$)/.test($location.path())) PositionSrvc.refresh(true);
+			}
 		})['finally'](function() {
 			checking = false;
 			// A reconnect may invalidate the GET without delivering a new
@@ -789,9 +901,8 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	$scope.$on('$routeChangeStart', function(event, route) {
         $scope.gastroNav = null;
         if(gastroPending && gastroPending.path!==$location.path())gastroPending=null;
-        $scope.refreshGastroVenues()['catch'](angular.noop);
+        if (DialogSrvc.dropWaiting) DialogSrvc.dropWaiting();
 		if (route && route.$$route && route.$$route.params) {
-			console.log('LUPCtrl.$on-$routeChangeStart()', route.$$route.originalPath, event, route);
 			++authCheckRevision;
 			$scope.data.authCheck = route.$$route.params.authCheck;
 			if ($scope.data.inited) {
@@ -848,7 +959,6 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	// };
 	
 	$scope.$on('gwf-position-changed', function(event, pos) {
-		console.log('LUPCtrl.$on-gwf-position-changed()', pos);
 		var update = $scope.updatePosition(pos);
 		if (update) {
 			update['catch'](function(error) {
@@ -861,9 +971,8 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	////////////////////////
 	// --- Auth Check --- //
 	////////////////////////
-	$scope.doAuthCheck = function() {
-		console.log('LUPCtrl.doAuthCheck()', $scope.data);
-		if ($scope.data.inited) {
+	$scope.doAuthCheck = function(freshUser) {
+		if ($scope.data.inited && !$scope.data.authRedirectPending) {
 			if ($scope.data.authCheck) {
 				// Fast local bootstrap can finish before ngRoute selects the
 				// public recovery / sign-up form. Discard the old guard as
@@ -871,19 +980,15 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 				var check = ++authCheckRevision, revision = sessionRevision;
 				setTimeout(function() {
 					if (!$scope.$$destroyed && revision === sessionRevision &&
-						check === authCheckRevision && $scope.data.inited && $scope.data.authCheck) {
-						$scope.authCheck();
+						check === authCheckRevision && $scope.data.inited && !$scope.data.authRedirectPending && $scope.data.authCheck) {
+						$scope.authCheck(freshUser);
 					}
 				}, 1);
 			}
 			else if (window.GWF_USER.authenticated(true) &&
 				!($location.path() === '/signup' && !window.GWF_USER.authenticated(false))) {
 				$scope.passedAuthCheck();
-				// onAuthenticated() is restoring a deep link after login. Do not let
-				// the public login route race it back to the locations overview.
-				if (!$scope.data.authRedirectPending) {
-					$location.path('/locations');
-				}
+				$location.path('/locations');
 			}
 			else if (!$scope.data.authCheck) {
 				// Login, Signup, etc do not authenticate. they are inited here.
@@ -914,34 +1019,34 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		return result;
 	};
 	
-	$scope.passedAuthCheck = function() {
+	$scope.passedAuthCheck = function(freshUser) {
 		console.log('LUPCtrl.passedAuthCheck()');
 		$scope.data.authenticated = true;
 		var initialize = function() {
 			if (!$scope.initedOnce) {
 				console.log('LUPCtrl.passedAuthCheck() broadcasts init...');
 				$scope.initedOnce = true;
-				$scope.$broadcast('lup-inited');
+				$scope.$broadcast('lup-inited', freshUser);
 			}
 		};
 		// Opening the app must not wait for the browser's GPS retry cycle (which
 		// can take minutes if permission is undecided). GPS continues in the
 		// background; discovery starts immediately and can use its safe fallback.
 		initialize();
-		if (!canRequestPosition()) return;
+		if (!canRequestPosition() || PositionSrvc.permissionDenied) return;
 		// refresh() itself starts a probe without a previous fix. Keep that
 		// first request on the handled promise below, after authentication.
-		if (PositionSrvc.PROBED) PositionSrvc.refresh();
+		if (PositionSrvc.PROBED && PositionSrvc.hasPosition(true)) PositionSrvc.refresh();
 		$scope.withPosition(true)['catch'](function(error) {
 			console.warn('LinkUUp: GPS unavailable during startup.', error);
 		});
 	};
 	
-	$scope.authCheck = function() {
+	$scope.authCheck = function(freshUser) {
 		console.log('LUPCtrl.authCheck()', window.GWF_USER);
 		$scope.data.authenticated = false;
 		if ($scope.passesAuthCheck()) {
-			$scope.passedAuthCheck();
+			$scope.passedAuthCheck(freshUser);
 		}
 		else {
 			$scope.gotoLogin();
@@ -972,15 +1077,22 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	};
 	
 	//
-	$scope.$on('lup-inited', function(event) {
-		console.log('LUPCtrl$lup-inited()', event);
-		NotificationSrvc.queryUnreadNotificationCount().then(
-				$scope.updateNotificationCount)['catch']($scope.catchUnknown);
+	var inboxRevision;
+	function refreshInbox(restored) {
+		var revision = sessionRevision;
+		if (revision === inboxRevision) return;
+		inboxRevision = revision;
+		function refresh() { if (revision === sessionRevision) $scope.updateNotificationCount(); }
+		function failed(error) { if (revision === sessionRevision) $scope.catchUnknown(error); }
+		NotificationSrvc.queryUnreadNotificationCount(restored).then(refresh, failed);
 		if (window.GWF_USER.isAuthed()) {
-			$rootScope.updateFriendsCount();
-			ChatSrvc.loadChats(window.GWF_USER.id()).then(
-					$scope.updateNotificationCount)['catch']($scope.catchUnknown);
+			if (!restored) $rootScope.updateFriendsCount();
+			ChatSrvc.loadChats(window.GWF_USER.id(), restored).then(refresh, failed);
 		}
+	}
+	$scope.$on('lup-inited', function() { refreshInbox(false); });
+	$scope.$on('lup-session-restored', function() {
+		if ($scope.data.authenticated && !$scope.data.logoutPending && !reloading) refreshInbox(true);
 	});
 	
 	/////////////////////////////
@@ -988,7 +1100,6 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	/////////////////////////////
 	$scope.$on('gws-ws-message', function(event, gwsMessage) {
 		var cmd = sprintf('cmd_%04X', gwsMessage.readCmd());
-		console.log('LUPCtrl.$on-gws-ws-message()', cmd, gwsMessage);
 		if ($scope[cmd]) {
 			$scope[cmd](gwsMessage);
 			// WebsocketSrvc already enters Angular through $evalAsync(). Calling
@@ -1015,37 +1126,45 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 
 	
 	$scope.cmd_1103 = function userJoined(gwsMessage) {
-		console.log('LUPCtrl.userJoined()', gwsMessage.dump());
+		if (gwsMessage.TRUNCATED || !gwsMessage.canRead(16)) return;
 		const time = gwsMessage.readTS();
 		const room = RoomSrvc.getRoom(gwsMessage.read32());
-		if (room) {
-			const user = UserSrvc.getOrCreate(gwsMessage.read32());
-			room.addUser(user);
-			ChatSrvc.noteEvent('join', room, user, '', time);
-			$rootScope.$broadcast('lup-room-presence', room, user, 'join', time);
-			if (!user.isSelf()) {
-				FXSrvc.play('event');
-			}
-		}
+		const userId = gwsMessage.read32();
+		if (!room || !userId || gwsMessage.TRUNCATED) return;
+		// A snapshot can arrive in the same digest. Keep the own receipt,
+		// but only announce a real change to the authoritative roster.
+		const present = room.USERS.find(u => Number(u.id()) === userId);
+		const user = present || UserSrvc.getOrCreate(userId);
+		if (!present) room.addUser(user);
+		if (user.isSelf()) ChatSrvc.confirmRoom(room);
+		if (present) return;
+		ChatSrvc.noteEvent('join', room, user, '', time);
+		$rootScope.$broadcast('lup-room-presence', room, user, 'join', time);
+		if (!user.isSelf()) FXSrvc.play('event');
 	};
 	
 	$scope.cmd_1104 = function userLeft(gwsMessage) {
-		console.log('LUPCtrl.userLeft()', gwsMessage.dump());
+		if (gwsMessage.TRUNCATED || !gwsMessage.canRead(16)) return;
 		const time = gwsMessage.readTS();
 		const room = RoomSrvc.getRoom(gwsMessage.read32());
-		if (room) {
-			const user = UserSrvc.getOrCreate(gwsMessage.read32());
-			room.removeUser(user);
-			ChatSrvc.leftRoom(room, user);
-			$rootScope.$broadcast('lup-room-presence', room, user, 'part', time);
-			if (!user.isSelf()) {
-				FXSrvc.play('event');
-			}
+		const userId = gwsMessage.read32();
+		if (!room || !userId || gwsMessage.TRUNCATED) return;
+		const user = room.USERS.find(u => Number(u.id()) === userId);
+		if (!user) {
+			// A missed join must not keep the local composer unlocked.
+			if (window.GWF_USER && Number(window.GWF_USER.id()) === userId) ChatSrvc.leftRoom(room, window.GWF_USER);
+			return;
 		}
+		room.removeUser(user);
+		ChatSrvc.leftRoom(room, user);
+		$rootScope.$broadcast('lup-room-presence', room, user, 'part', time);
+		if (!user.isSelf()) FXSrvc.play('event');
 	};
 	
 	$scope.cmd_1105 = function userList(gwsMessage) {
-		console.log('LUPCtrl.userList()', gwsMessage.dump());
+		// Ignore incomplete lists before mutating an already confirmed presence.
+		if (gwsMessage.TRUNCATED || !gwsMessage.canRead(4) ||
+			(gwsMessage.LENGTH - gwsMessage.index()) % 4 !== 0) return;
 		var room = RoomSrvc.getOrCreate(gwsMessage.read32());
 		// This is a complete snapshot from the server, not a delta.
 		room.USERS = [];
@@ -1055,8 +1174,9 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 		}
 		// A snapshot is authoritative too; it covers reconnects where the
 		// individual leave frame was missed.
-		if (ChatSrvc.CHATROOM && ChatSrvc.CHATROOM.id() === room.id() && !room.isSelfInRoom()) {
-			ChatSrvc.leftRoom(room, window.GWF_USER);
+		if (!gwsMessage.TRUNCATED) {
+			if (room.isSelfInRoom()) ChatSrvc.confirmRoom(room);
+			else ChatSrvc.leftRoom(room, window.GWF_USER);
 		}
 	};
 	
@@ -1083,7 +1203,6 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	};
 	
 	$scope.cmd_1107 = function chatMessage(gwsMessage) {
-		console.log('LUPCtrl.chatMessage()', gwsMessage.dump());
 		var time = gwsMessage.read32();
 		var user = UserSrvc.getOrCreate(gwsMessage.read32());
 		var room = RoomSrvc.getOrCreate(gwsMessage.read32());
@@ -1108,19 +1227,20 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	};
 
 	$scope.cmd_1108 = function queryMessage(gwsMessage) {
-		console.log('LUPCtrl.queryMessage()', gwsMessage);
-		var message = ChatSrvc.loadMessage(gwsMessage);
+		if (!window.GWF_USER.isAuthed() || $scope.data.logoutPending || reloading) return;
+		var message;
+		try { message = ChatSrvc.loadMessage(gwsMessage); }
+		catch (error) { return; }
+		if (!message || !ChatSrvc.receiveQuery(message)) return;
 		message.effect = 'blubble';
-		ChatSrvc.receiveQuery(message);
 		$rootScope.updateNotificationCount();
-		FXSrvc.onQuery(message);
+		if (!message.isOwnMessage()) FXSrvc.onQuery(message);
 		$rootScope.$broadcast('lup-query-message', message);
 	};
 	
 	$scope.cmd_1109 = function queryMessageRead(gwsMessage) {
-		console.log('LUPCtrl.queryMessageRead()', gwsMessage);
-		var message = ChatSrvc.parseQueryMessageRead(gwsMessage);
-		$rootScope.updateNotificationCount();
+		if (!window.GWF_USER.isAuthed() || $scope.data.logoutPending || reloading) return;
+		if (ChatSrvc.parseQueryMessageRead(gwsMessage)) $rootScope.updateNotificationCount();
 	};
 
 	$scope.cmd_1110 = function userStatusChanged(gwsMessage) {
@@ -1165,25 +1285,11 @@ controller('LUPCtrl', function($scope, $rootScope, $q, $timeout, $interval, $loc
 	 * A user has changed their avatar.
 	 */
 	$scope.cmd_0402 = function avatarUpdate(gwsMessage) {
-		console.log('LUPCtrl.avatarUpdate()', gwsMessage.dump());
-		// only update known users
+		if (!gwsMessage.canRead(8) || gwsMessage.TRUNCATED) return;
 		var user = UserSrvc.getUser(gwsMessage.read32());
-		console.log('LUPCtrl.avatarUpdate()', user);
-		if (user) {
-			var avatarFileId = gwsMessage.read32();
-			console.log('LUPCtrl.avatarUpdate()', avatarFileId);
-			user.JSON.avatar_version = avatarFileId;
-		}
+		var avatarFileId = gwsMessage.read32() >>> 0;
+		if (user) user.JSON.avatar_version = avatarFileId;
 	};
-	
-	/**
-	 * Avatar upload
-	 * XXX: Move to profile
-	 */
-	// LUP_CONFIG.server already ends in a slash. A second slash sends Flow to a
-	// different backend URL on the local reverse proxy, so the websocket cannot
-	// find the completed upload afterwards.
-	$scope.data.avatarAction = window.LUP_CONFIG.server + "index.php?_mo=Avatar&_me=Upload&_ajax=1&_fmt=json&_cors=" + encodeURIComponent(window.LUP_CONFIG.cors);
 
 	/**
 	 * Hook main ctrl into window.

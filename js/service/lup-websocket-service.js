@@ -1,6 +1,6 @@
 'use strict';
 angular.module('LUP').
-service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
+service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc, $timeout) {
 	
 	var WebsocketSrvc = this;
 	WebsocketSrvc.catchUnknown = function(error) {
@@ -55,7 +55,6 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 		keepQueue: true, // @TODO Try to resend queue after reconnect 
 	};
 	WebsocketSrvc.configure = function(config) {
-		console.log('WebsocketSrvc.configure()', config);
 		WebsocketSrvc.CONFIG = config;
 		if (config.autoConnect) {
 			return WebsocketSrvc.connect();
@@ -68,7 +67,6 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 	// Connection //
 	////////////////
 	WebsocketSrvc.withConnection = function(url) {
-		console.log('WebsocketSrvc.withConnection()', url);
 		WebsocketSrvc.CONFIG.url = url || WebsocketSrvc.CONFIG.url;
 		if (WebsocketSrvc.CONNECTING) {
 			return WebsocketSrvc.CONNECTING;
@@ -91,7 +89,6 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 	
 	WebsocketSrvc.connect = function(url) {
 		url = url || WebsocketSrvc.CONFIG.url;
-		console.log('WebsocketSrvc.connect()', url);
 		if (WebsocketSrvc.CONNECTING) {
 			return WebsocketSrvc.CONNECTING;
 		}
@@ -162,7 +159,6 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 	};
 	
 	WebsocketSrvc.onMessage = function(message) {
-    	console.log('WebsocketSrvc.onMessage()', message.data);
     	if (message.data.indexOf('ERR:') === 0) {
 			// Some legacy optional profile fields answer with this empty textual
 			// marker although the actual binary profile response follows normally.
@@ -188,11 +184,9 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 		var mid = gwsMessage.isSync() ? gwsMessage.readMid() : 0;
 		var error = command > 0 ? 0 : gwsMessage.read16();
 //		console.log(sprintf('WebsocketSrvc.onBinaryMessage() CMD %04X, MID %04X, ERR=%04X', command, mid, error));
-		// Binary and ASCII dumps are protocol-debug tools only. Creating them for
-		// every complete room list can block rendering on phones.
+		// Trace metadata only. Room and profile replies contain private text.
 		if (WebsocketSrvc.TRACE_BINARY === true) {
-			console.log('WebsocketSrvc.onBinaryMessage() BINARY', gwsMessage.dump());
-			console.log('WebsocketSrvc.onBinaryMessage() ASCII:', gwsMessage.asciiDump());
+			console.log('WebsocketSrvc received', command, gwsMessage.LENGTH);
 		}
 		if (mid > 0) {
 			if (WebsocketSrvc.SYNC_MSGS[mid]) {
@@ -203,14 +197,18 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 //					if (!defer.promise['catch']) {
 //						ErrorSrvc.showError(sprintf('Code: %04X<br/>%s', error, errorMsg), 'Protocol error');
 //					}
+					// A valid error frame is distinct from a transport failure.
+					// Keep the localized error string for existing callers.
+					if (defer.receipt && !gwsMessage.TRUNCATED) defer.receipt.rejected = true;
 					defer.reject(errorMsg);
 				}
 				else {
 					WebsocketSrvc.SYNC_MSGS[mid].resolve(gwsMessage);
 				}
-				WebsocketSrvc.SYNC_MSGS[mid] = undefined; // TODO delete array element
-				return;
+				delete WebsocketSrvc.SYNC_MSGS[mid];
 			}
+			// A late or duplicate response is never a server push.
+			return;
 		}
 		if (!error) {
 //			var method = sprintf('xcmd_%04X', command);
@@ -233,7 +231,6 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 	};
 
 	WebsocketSrvc.processMessage = function(messageText) {
-		console.log('ConnectCtrl.processMessage()', messageText);
 //		var command = messageText.substrUntil(':');
 //		if (CommandSrvc[command]) {
 //			CommandSrvc[command](messageText.substrFrom(':'));
@@ -294,7 +291,6 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 	};
 
 	WebsocketSrvc.authFailure = function(error) {
-		console.log('WebsocketSrvc.authFailure()', error);
 		ErrorSrvc.showError(error, 'Websocket Authentication');
 		return $q.reject(error);
 	};
@@ -370,7 +366,6 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 	};
 	
 	WebsocketSrvc.send = function(messageText) {
-		console.log('WebsocketSrvc.send()', messageText);
 		WebsocketSrvc.MSGS_SENT += 1;
 		WebsocketSrvc.SOCKET.send(messageText);
 	};
@@ -378,29 +373,53 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 	////////////////////
 	// --- Binary --- //
 	////////////////////
-	WebsocketSrvc.sendBinary = function(gwsMessage) {
+	// Bound list, detail, search, inbox and user reads. Never retry a write.
+	var photoWrites = [0x0402, 0x1152, 0x1154];
+	var pageReads = [0x1151, 0x1101, 0x1102, 0x1106, 0x110A, 0x110B, 0x1121, 0x1123, 0x1126, 0x1128, 0x1141, 0x1143, 0x1163];
+	function trackReply(mid, request) {
+		var timer = $timeout(function() {
+			if (WebsocketSrvc.SYNC_MSGS[mid] === request) {
+				delete WebsocketSrvc.SYNC_MSGS[mid];
+				request.reject('err_websocket_connection');
+			}
+		}, 20000, false);
+		function clear() { $timeout.cancel(timer); }
+		request.promise.then(clear, clear);
+	}
+	WebsocketSrvc.sendBinary = function(gwsMessage, receipt) {
 		// Only the authentication frame may pass before the server confirms it.
 		if (gwsMessage.CMD !== 0x0001 && WebsocketSrvc.CONNECTING) {
+			// A pending photo write must not hitch a ride on a different login.
+			if (photoWrites.indexOf(gwsMessage.CMD) >= 0) return $q.reject('err_websocket_connection');
 			return WebsocketSrvc.CONNECTING.then(function() {
-				return WebsocketSrvc.sendBinary(gwsMessage);
+				return WebsocketSrvc.sendBinary(gwsMessage, receipt);
 			});
 		}
 		var d = $q.defer();
 		if (WebsocketSrvc.connected()) {
 
-			console.log(sprintf('Sending CMD %04x', gwsMessage.CMD));
-
 			// Remember sync msg id
 			if (gwsMessage.SYNC > 0) {
+				if (WebsocketSrvc.SYNC_MSGS[gwsMessage.SYNC]) return $q.reject('err_websocket_connection');
+				if (receipt) d.receipt = receipt;
 				WebsocketSrvc.SYNC_MSGS[gwsMessage.SYNC] = d;
+				if ($timeout && (pageReads.indexOf(gwsMessage.CMD) >= 0 || photoWrites.indexOf(gwsMessage.CMD) >= 0)) {
+					trackReply(gwsMessage.SYNC, d);
+				}
 			}
 
 			// send it 
 			if (WebsocketSrvc.TRACE_BINARY === true) {
-				console.log('WebsocketSrvc.sendBinary()', gwsMessage.dump());
+				console.log('WebsocketSrvc sent', gwsMessage.CMD, gwsMessage.LENGTH);
 			}
-			WebsocketSrvc.MSGS_SENT += 1;
-			WebsocketSrvc.SOCKET.send(gwsMessage.binaryBuffer());
+			try {
+				WebsocketSrvc.SOCKET.send(gwsMessage.binaryBuffer());
+				WebsocketSrvc.MSGS_SENT += 1;
+			} catch (error) {
+				if (gwsMessage.SYNC > 0) delete WebsocketSrvc.SYNC_MSGS[gwsMessage.SYNC];
+				d.reject(error);
+				return d.promise;
+			}
 			
 			// Unsync immediately resolves
 			if (gwsMessage.SYNC == 0) {

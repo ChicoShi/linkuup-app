@@ -49,16 +49,131 @@ directive('lupAvatar', function() {
 /* A read-only presence strip. It uses the same room.USERS as the Online tab;
  * no polling, synthetic visitors, profile links or membership changes. */
 angular.module('LUP').directive('lupPresence', function(RoomSrvc, $timeout) {
+	// Discovery only. A changed snapshot or a narrower window is not a room event.
+	function linkGuests(scope, root) {
+		var media = window.matchMedia('(prefers-reduced-motion: reduce)');
+		var doc = root.ownerDocument, room, capacity = null, destroyed = false, inView = true;
+		var known = new Set(), signals = new Map(), exits = new Map();
+		function roster() { return RoomSrvc.displayUsers(scope.ngRoom) || []; }
+		function id(person) { return String(person.id()); }
+		function cancel(key) {
+			if (exits.has(key)) $timeout.cancel(exits.get(key));
+			exits.delete(key);
+		}
+		function stop() {
+			exits.forEach(function(_, key) { cancel(key); });
+			signals.clear();
+			scope.renderedFaces = scope.renderedFaces.filter(function(face) { return !face.leaving; });
+			scope.renderedFaces.forEach(function(face) { face.arriving = face.shifting = false; });
+		}
+		function animate() { return inView && !doc.hidden && !media.matches; }
+		function render(users) {
+			var moving = animate() && signals.size > 0;
+			var visible = users.slice(0, capacity), rest = users.length - visible.length;
+			var start = -(visible.length * 28 + (rest ? 36 : 0)) / 2;
+			var previous = new Map();
+			scope.renderedFaces.forEach(function(face) { previous.set(face.key, face); });
+			scope.count = users.length;
+			scope.more = capacity === null ? 0 : Math.min(99, rest);
+			scope.moreStyle = {transform: 'translateX(' + (start + visible.length * 28 + 1) + 'px)'};
+			var next = visible.map(function(user, i) {
+				var key = id(user), face = previous.get(key) || {key:key};
+				previous.delete(key);
+				cancel(key);
+				face.user = user;
+				face.shifting = moving && !!face.motion;
+				face.arriving = moving && signals.get(key) === 'join';
+				face.leaving = false;
+				face.motion = {transform:'translateX(' + (start + i * 28 + 1) + 'px)'};
+				return face;
+			});
+			previous.forEach(function(face, key) {
+				// Neither overflow nor a silent refresh should look like a departure.
+				if (!animate() || known.has(key) || (!face.leaving && signals.get(key) !== 'part')) {
+					cancel(key);
+					return;
+				}
+				next.push(face);
+				if (face.leaving) return;
+				face.arriving = face.shifting = false;
+				face.leaving = true;
+				exits.set(key, $timeout(function() {
+					exits.delete(key);
+					scope.renderedFaces = scope.renderedFaces.filter(function(item) { return item !== face; });
+				}, 440));
+			});
+			scope.renderedFaces = next;
+			signals.clear();
+		}
+		function sync(users) {
+			known = new Set(users.map(id));
+			render(users);
+		}
+		function resize() {
+			if (destroyed || !root.clientWidth) return;
+			// Reserve a final slot for the counter so crossing the limit adds just +1.
+			var limit = Math.max(0, Math.floor((root.clientWidth - 36) / 28));
+			if (capacity === limit) return;
+			capacity = limit;
+			scope.$evalAsync(function() { if (!destroyed) sync(roster()); });
+		}
+		function rest() {
+			if (!destroyed && !animate()) scope.$evalAsync(function() { if (!destroyed) stop(); });
+		}
+		scope.renderedFaces = [];
+		scope.$watch('ngRoom', function(value) {
+			stop();
+			room = value;
+			scope.renderedFaces = [];
+			sync(roster());
+		});
+		scope.$watchCollection(roster, sync);
+		scope.$on('lup-room-presence', function(_, source, person, type) {
+			if (!source || room !== source || scope.ngRoom !== room || !person || person.isPreview ||
+				(type !== 'join' && type !== 'part') || !animate()) return;
+			var key = id(person), join = type === 'join';
+			if (roster().some(function(u) { return id(u) === key; }) !== join) return;
+			// A join immediately followed by a part (or vice versa) can leave
+			// the observed array unchanged. Never reuse that signal on a refresh.
+			if (known.has(key) === join) {
+				signals.delete(key);
+				return;
+			}
+			if (!signals.size) scope.$$postDigest(function() { signals.clear(); });
+			signals.set(key, type);
+		});
+		var observer = window.ResizeObserver && new window.ResizeObserver(resize);
+		if (observer) observer.observe(root);
+		else { window.addEventListener('resize', resize); scope.$$postDigest(resize); }
+		var visibility = window.IntersectionObserver && new window.IntersectionObserver(function(entries) {
+			inView = entries[0].isIntersecting;
+			rest();
+		});
+		if (visibility) visibility.observe(root);
+		if (media.addEventListener) media.addEventListener('change', rest);
+		doc.addEventListener('visibilitychange', rest);
+		scope.$on('$destroy', function() {
+			destroyed = true;
+			stop();
+			if (observer) observer.disconnect();
+			else window.removeEventListener('resize', resize);
+			if (visibility) visibility.disconnect();
+			if (media.removeEventListener) media.removeEventListener('change', rest);
+			doc.removeEventListener('visibilitychange', rest);
+		});
+	}
 	return {
 		restrict: 'E',
-		scope: {ngRoom: '=', compact: '@'},
+		scope: {ngRoom: '=', compact: '@', guestStrip: '@'},
 		template: '<span class="lup-presence" ng-class="{\'is-compact\':compact === \'true\'}">' +
-			'<span class="lup-presence-avatars" ng-if="compact !== \'true\' && renderedFaces.length" aria-hidden="true" ng-style="stackStyle">' +
-			'<span class="lup-presence-face" ng-repeat="face in renderedFaces track by face.key" data-presence-id="{{face.key}}" ng-class="{\'is-leaving\':face.leaving}" ng-style="face.motion">' +
-			'<span class="lup-presence-float"><span class="lup-presence-balloon"><lup-avatar ng-user="face.user"></lup-avatar></span></span></span></span>' +
-			'<span class="lup-presence-summary" aria-live="polite" aria-atomic="true">' +
-			'<span class="lup-presence-number">{{count}}</span> <span>{{\'TAB_ONLINE\'|translate}}</span></span></span>',
+			'<span class="lup-presence-avatars" ng-if="guestStrip || compact !== \'true\' && renderedFaces.length" aria-hidden="true" ng-style="stackStyle">' +
+			'<span class="lup-presence-face" ng-repeat="face in renderedFaces track by face.key" data-presence-id="{{face.key}}" ng-class="{\'is-leaving\':face.leaving,\'is-arriving\':face.arriving}" ng-attr-data-shift="{{face.shifting}}" ng-style="face.motion">' +
+			'<span class="lup-presence-float"><span class="lup-presence-balloon"><lup-avatar ng-user="face.user"></lup-avatar></span></span></span>' +
+			'<span ng-if="guestStrip && more" class="lup-presence-more" ng-style="moreStyle">+{{more}}</span></span>' +
+			'<span ng-if="!guestStrip" class="lup-presence-summary" aria-live="polite" aria-atomic="true">' +
+			'<span class="lup-presence-number">{{count}}</span> <span>{{\'PRESENCE_ONLINE\'|translate}}</span></span></span>',
 		link: function(scope, element) {
+			if (scope.guestStrip) return linkGuests(scope, element[0]);
 			var initialized = false, animation = null, roomKey, destroyed = false;
 			var departures = {}, frame = null, visible = true;
 			var root = element[0], doc = root.ownerDocument;

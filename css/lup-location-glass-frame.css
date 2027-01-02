@@ -164,6 +164,19 @@
 @media(hover:hover) {.navigator-view .nav-categories button:hover>i {transform:translateY(-2px);}}
 @media(prefers-reduced-motion:reduce) {.navigator-view .nav-categories button,.navigator-view .nav-categories button>i {transition:none;transform:none;}}
 @media(max-width:360px) {.navigator-view .nav-categories {width:calc(100% - 32px);}}
+/* Short viewports still need to reach the final row. */
+.nearby.navigator-view > md-content.greybg {overflow-y:auto;}
+
+/* Seven touch targets use the side gutters on narrow phones. Below 314px
+   the existing horizontal scrolling keeps every category reachable. */
+@media(max-width:387px) {
+ html body .navigator-view .nav-categories:has(> button:nth-of-type(7)) {
+  width:max(314px,100% - 32px);
+  max-width:100%;
+  column-gap:clamp(1px,(100% - 310px) / 6,5px);
+ }
+ .navigator-view .nav-categories:has(> button:nth-of-type(7)) > button {min-width:44px;}
+}
 
 /* Paid actions share the location material and show their configured price. */
 md-sidenav.navigator-sidebar :is(.nav-credits,.nav-shout,.nav-buy-distance,.nav-gastro) {border-color:#d8f3ff18;background:#bce8fa04;}
@@ -254,10 +267,10 @@ md-sidenav.navigator-sidebar .nav-buy-distance .nav-icon {color:#bce8fa;text-sha
 .navigator-view .nav-location-search {position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:calc(100% - 44px);max-width:360px;min-height:44px;margin:0 auto 8px;padding:0 12px;border:1px solid #c5d8e622;border-radius:9px;background:#d8effa03;color:#a9bdcd;}
 .navigator-view .nav-location-search:focus-within {border-color:#abdff477;box-shadow:none;}
 .navigator-view .nav-location-search > i {font-size:19px;}
-.navigator-view .nav-location-search input {flex:1;width:100%;min-width:0;height:40px;padding:0;border:0;background:transparent;color:#edf7ff;font:400 16px Ubuntu,Arial,sans-serif;outline:none;box-shadow:none;}
+.navigator-view .nav-location-search input {flex:1;width:100%;min-width:0;height:44px;margin-block:-1px;padding:0;border:0;background:transparent;color:#edf7ff;font:400 16px Ubuntu,Arial,sans-serif;outline:none;box-shadow:none;}
 .navigator-view .nav-location-search input::placeholder {font-size:13px;color:#9eb4c7;}
 .navigator-view .nav-location-search input::-webkit-search-cancel-button {display:none;}
-.navigator-view .nav-location-search button {display:grid;place-items:center;flex:0 0 40px;height:40px;margin-right:-10px;padding:0;border:0;background:transparent;color:#bfd3e1;cursor:pointer;}
+.navigator-view .nav-location-search button {display:grid;place-items:center;flex:0 0 44px;height:44px;margin:-1px -12px -1px 0;padding:0;border:0;background:transparent;color:#bfd3e1;cursor:pointer;}
 .navigator-view .nav-location-search button i {font-size:18px;}
 .navigator-view .nav-search-status {position:relative;margin:5px auto;text-align:center;color:#adc2d2;font-size:12px;}
 .navigator-view .location-rail {cursor:grab;}
@@ -298,9 +311,9 @@ md-sidenav.navigator-sidebar .nav-buy-distance .nav-icon {color:#bce8fa;text-sha
  .navigator-view > md-content.greybg > :not(.profile-ambient-map) {flex-shrink:0;}
  .navigator-view .nav-categories {margin:0 auto;}
  .navigator-view > md-content.greybg > .location-rail {flex:0 0 auto;}
- .navigator-view .location-rail:has(.lup-room-slide-outer) {margin-top:auto;}
+ .navigator-view .location-rail:has(.lup-room-slide-outer) {margin-top:7px;}
  .navigator-view .location-rail:not(:has(.lup-room-slide-outer)) {display:none;}
- .nearby.navigator-view .location-rail .nav-place {box-sizing:border-box;min-height:min(64dvh,560px);}
+ .nearby.navigator-view .location-rail .nav-place {box-sizing:border-box;min-height:min(55svh,476px);}
  .navigator-view .nav-landscape {flex-shrink:0;}
  .navigator-view .nav-place-content {display:flex;flex:1 0 auto;flex-direction:column;justify-content:center;}
  .navigator-view .nav-position {margin:0 auto auto;}

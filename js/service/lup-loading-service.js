@@ -3,6 +3,16 @@ angular.module('LUP').
 service('LoadingSrvc', function($q, $rootScope, $timeout) {
 	
 	var LoadingSrvc = this;
+	// These tasks describe the current screen. GPS and socket lifetimes are
+	// independent. An old completion must never decrement a new screen's task.
+	LoadingSrvc.viewRevision = 0;
+	LoadingSrvc.leaveView = function() {
+		LoadingSrvc.viewRevision++;
+		['http', 'ws_rooms_page'].forEach(function(key) {
+			if (LoadingSrvc.hasTask(key)) LoadingSrvc.stopTask(key);
+		});
+	};
+	$rootScope.$on('lup-clear-cache', LoadingSrvc.leaveView);
 	
 	LoadingSrvc.TASKS = {};
 	LoadingSrvc.WATCHDOGS = {};
@@ -44,6 +54,11 @@ service('LoadingSrvc', function($q, $rootScope, $timeout) {
 		LoadingSrvc.TASKS[task] += 1;
 		LoadingSrvc.watchTask(task, maxVisibleMs);
 		LoadingSrvc.refreshView();
+		var view = LoadingSrvc.viewRevision, released = false;
+		return function() {
+			if (!released && view === LoadingSrvc.viewRevision) LoadingSrvc.removeTask(task);
+			released = true;
+		};
 	};
 
 	LoadingSrvc.hasTask = function(task) {
@@ -71,7 +86,7 @@ service('LoadingSrvc', function($q, $rootScope, $timeout) {
 	};
 	
 	LoadingSrvc.stopTasks = function() {
-		console.log('LoadingSrvc.stopTasks()');
+		LoadingSrvc.viewRevision++;
 		for (var task in LoadingSrvc.WATCHDOGS) {
 			LoadingSrvc.clearWatchdog(task);
 		}
@@ -103,11 +118,8 @@ service('LoadingSrvc', function($q, $rootScope, $timeout) {
 	};
 	
 	LoadingSrvc.isLoading = function() {
-		var result = LoadingSrvc.countTasks() > 0;
-		if (result) {
-			console.log('LoadingSrvc.isLoading()', LoadingSrvc.TASKS);
-		}
-		return result;
+		// The location rail has its own in-page loading state.
+		return LoadingSrvc.countTasks() > (LoadingSrvc.TASKS.ws_rooms_page || 0);
 	};
 
 	return LoadingSrvc;

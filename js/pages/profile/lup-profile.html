@@ -17,86 +17,131 @@
       <span class="profile-ambient-signal"></span>
     </div>
   
-    <ng-include class="inc-top-profile" src="'js/pages/profile/header-bar-profile.html?v='+V"></ng-include>
+    <div class="inc-top-profile">
+      <ng-include src="'js/pages/profile/header-bar-profile.html?v='+V"></ng-include>
+    </div>
       
 	<!-- CONTENT -->
     <!-- Other's avatar -->
-	<div class="profile-portrait" ng-class="{'profile-online': data.user && data.user.isSelf() && data.authenticated}">
+	<div class="profile-load-error" ng-if="profileUnavailable" role="alert">
+      <span>{{'PROFILE_LOAD_ERROR'|translate}}</span>
+      <button type="button" class="photo-retry" ng-click="init()">{{'PLACE_RETRY'|translate}}</button>
+    </div>
+	<div class="profile-portrait" ng-if="!profileUnavailable" ng-class="{'profile-online': data.user && data.user.isSelf() && data.authenticated}">
 		<button type="button" ng-if="data.user.isSelf()" class="profile-preferences" ng-click="gotoSettings()"
             aria-label="{{'TITLE_SETTINGS' | translate}}" title="{{'TITLE_SETTINGS' | translate}}">
           <i class="material-icons" aria-hidden="true">settings</i>
         </button>
-        <div class="profile-portrait-image" ng-if="!canUploadProfile()">
-		  <lup-avatar
+        <div class="profile-portrait-image">
+		  <lup-avatar ng-if="!canUploadProfile()"
 		   class="large-avatar"
 		   ng-user="data.user"></lup-avatar>
-		</div>
-
-    <!-- Own avatar with upload -->
-
-		<div class="profile-portrait-image" ng-if="canUploadProfile()">
-			  <div
-			   ng-init="initConfig({maxSize: 10485760})"
+			  <div ng-if="canUploadProfile()"
 			   ng-controller="GDOUploadCtrl"
-			   flow-init="{target: data.avatarAction, singleFile: true, fileParameterName: 'avatar_file_id', withCredentials: true, testChunks: false, query: {flowField:'avatar_file_id'}, allowDuplicateUploads: true}"
-			   flow-file-progress="onFlowProgress($file, $flow, $message);"
-			   flow-file-success="onFlowSuccess($file, $flow, $message);"
-			   flow-file-removed="onRemoveFile($file, $flow);"
-			   flow-file-error="onFlowError($file, $flow, $message);"
-				   flow-files-submitted="onFlowSubmitted($flow);">
-                 <button type="button" class="profile-avatar-upload" flow-btn flow-single-file aria-label="{{'PROFILE_UPLOAD_PHOTO'|translate}}">
+			   flow-init="photoOptions('avatar_file_id')"
+			   flow-file-added="acceptPhoto($file, $flow)"
+			   flow-file-progress="onFlowProgress($file)"
+			   flow-file-success="onFlowSuccess($file, $message)"
+			   flow-file-error="onFlowError($file)"
+			   flow-files-submitted="onFlowSubmitted($flow, $files)">
+                 <button type="button" class="profile-avatar-upload" flow-btn flow-single-file ng-disabled="uploading" ng-attr-aria-busy="{{!!uploading}}" aria-label="{{'PROFILE_UPLOAD_PHOTO'|translate}}">
                    <lup-avatar class="large-avatar" ng-user="data.user"></lup-avatar>
                  </button>
 				  </div>
 		</div>
 		<div class="profile-portrait-identity" ng-if="data.user">
-			<h2>{{data.user.displayName()}}</h2>
-			<span class="profile-role" ng-style="profileRoleStyle(data.user)">{{profileRole(data.user)|translate}}</span>
-			<button ng-if="data.user.isSelf()" class="profile-status-line" type="button" ng-click="openProfileSettings($event, 'lup_status')"
-			        aria-label="{{'SETTING_LABEL_STATUS'|translate}} · {{data.profileStatus || ('PROFILE_STATUS_ADD'|translate)}}">
-				<span>{{data.profileStatus || ('PROFILE_STATUS_ADD'|translate)}}</span><i class="material-icons" aria-hidden="true">edit</i>
-			</button>
-			<p ng-if="!data.user.isSelf() && data.profileStatus" class="profile-status-line">{{data.profileStatus}}</p>
+			<h2 dir="auto">{{data.user.displayName()}}</h2>
+			<div class="profile-status-slot" lup-status-space lup-status-disclosure>
+				<button ng-if="canEditProfileStatus()" class="profile-status-line" type="button" ng-click="openProfileSettings($event, 'lup_status')"
+				        aria-label="{{'SETTING_LABEL_STATUS'|translate}} · {{data.profileStatus || ('PROFILE_STATUS_ADD'|translate)}}">
+					<lup-profile-icon name="coffee"></lup-profile-icon>
+					<span class="profile-status-copy" dir="auto"><span>{{data.profileStatus || ('PROFILE_STATUS_ADD'|translate)}}</span></span>
+					<lup-profile-icon name="edit"></lup-profile-icon>
+				</button>
+				<p ng-if="!canEditProfileStatus() && data.profileStatus" class="profile-status-line">
+					<lup-profile-icon name="coffee"></lup-profile-icon><span class="profile-status-copy" dir="auto"><span>{{data.profileStatus}}</span></span>
+				</p>
+				<button type="button" class="profile-status-toggle" ng-click="statusOpen = !statusOpen"
+				        ng-attr-aria-expanded="{{!!statusOpen}}"
+				        aria-label="{{(statusOpen ? 'PROFILE_STATUS_LESS' : 'PROFILE_STATUS_MORE')|translate}}">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+					     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+				</button>
+			</div>
+			<span ng-if="profileRole(data.user) !== 'PROFILE_ROLE_MEMBER'" class="profile-role" ng-style="profileRoleStyle(data.user)">{{profileRole(data.user)|translate}}</span>
 		</div>
 	</div>
 		
-		<div class="user-top-information" ng-class="{ownuserprofile: data.user.isSelf()}">
+		<div ng-if="data.user" class="user-top-information" ng-class="{ownuserprofile: data.user.isSelf()}">
 			<div class="countitems profile-stats">
-				<button type="button" class="countitem stat-locations profile-stat-pull" lup-pull-action="profilePullLocations()" lup-pull-open="profileOpenLocations()"><span class="profile-stat-signal" aria-hidden="true"></span><span class="profile-stat-pull-lever"><i class="material-icons">place</i></span><span class="count">{{data.user.visits()}}</span><span class="item">{{'LOCATIONS'|translate}}</span></button>
+				<button type="button" class="countitem stat-locations profile-stat-pull" lup-pull-action="profilePullLocations()" lup-pull-open="profileOpenLocations()">
+					<span class="profile-stat-signal" aria-hidden="true"></span>
+					<span class="profile-stat-pull-lever"><svg class="visit-emblem" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+						<path class="visit-emblem-pin" fill="#fff" stroke="#5742c4" stroke-width="1" fill-rule="evenodd"
+							d="M16 2C9.65 2 4.5 6.87 4.5 13.25C4.5 19.44 10.1 25.31 14.85 29.44Q16 30.44 17.15 29.44C21.9 25.31 27.5 19.44 27.5 13.25C27.5 6.87 22.35 2 16 2ZM16 8.6a4.65 4.65 0 1 0 0 9.3 4.65 4.65 0 1 0 0-9.3Z"/>
+					</svg></span>
+					<span class="count">{{data.user.visits()}}</span><span class="item">{{'LOCATIONS'|translate}}</span>
+				</button>
 				<div class="countitem stat-ups profile-heart-stat">
 					<button type="button" class="stat-ups profile-stat-pull profile-up-pull profile-heart-button"
 						lup-pull-action="profilePullUp()" lup-pull-open="tapProfileHeart()"
-						ng-class="{'has-heartbeat': profileHeartPulse}" ng-disabled="!data.user || data.profileUpWorking"
+						ng-class="{'has-heartbeat': profileHeartPulse, 'up-sent': profileUpFeedback === 'PROFILE_UP_SENT'}"
+						ng-disabled="!data.user || data.profileUpWorking"
 						aria-busy="{{!!data.profileUpWorking}}" title="{{(data.user.isSelf() ? 'PROFILE_HEART_LIST' : 'PROFILE_HEART_GIVE')|translate}}"
 						aria-label="{{(data.user.isSelf() ? 'PROFILE_HEART_LIST' : 'PROFILE_HEART_GIVE')|translate}}">
 						<span class="profile-stat-signal" aria-hidden="true"></span>
 						<span class="profile-stat-pull-lever profile-up-pull-lever lup-heart-face" aria-hidden="true">
-							<svg viewBox="0 0 32 32" width="25" height="25" fill="currentColor">
-								<path stroke="#fff4e8" stroke-width="1.25" d="M16 28C13 25 2 18 2 10.8A7.8 7.8 0 0 1 16 6.5 7.8 7.8 0 0 1 30 10.8C30 18 19 25 16 28Z"/>
-								<path fill="none" stroke="#fff" stroke-opacity=".8" stroke-linecap="round" stroke-width="2.2" d="M6.4 11Q7 6.6 11.5 7"/>
-							</svg>
+							<lup-profile-icon name="heart"></lup-profile-icon>
+							<span class="profile-action-warning" ng-if="profileUpFeedback === 'PHOTO_LIKE_FAILED'">!</span>
 						</span>
 					</button>
+					<span class="profile-action-announcement" role="status" aria-atomic="true">{{profileUpFeedback ? (profileUpFeedback|translate) : ''}}</span>
 					<button type="button" class="profile-heart-list" ng-click="profileOpenUps()" ng-disabled="!data.user" aria-label="{{'PROFILE_HEART_LIST'|translate}} · {{data.user.likes()}}">
 						<span class="count" aria-live="polite">{{data.user.likes()}}</span><span class="item">{{'TITLE_UPS'|translate}}</span>
 					</button>
 				</div>
-				<button type="button" class="countitem stat-friends profile-stat-pull" lup-pull-action="profilePullFriends()" lup-pull-open="profileOpenFriends()" lup-pull-effect="is-friend-gesture" title="{{profileFriendActionKey()|translate}}"><span class="profile-stat-signal" aria-hidden="true"></span><span class="profile-stat-pull-lever"><i class="material-icons">{{profileFriendActionIcon()}}</i></span><span class="count">{{data.user.friends()}}</span><span class="item">{{'TITLE_FRIENDS'|translate}}</span></button>
-				<button type="button" class="countitem stat-cuddles profile-stat-pull" lup-pull-action="profilePullCuddles()" lup-pull-open="profileOpenCuddles()" title="{{'CUDDLES'|translate}}"><span class="profile-stat-signal" aria-hidden="true"></span><span class="profile-stat-pull-lever"><i class="material-icons">qr_code_2</i></span><span class="count">{{data.user.cuddles()}}</span><span class="item">{{'CUDDLES'|translate}}</span></button>
-				<button type="button" ng-if="!data.user.isSelf()" class="countitem stat-message profile-stat-pull" aria-label="{{'PROFILE_ACTION_MESSAGE'|translate}}" title="{{'PROFILE_ACTION_MESSAGE'|translate}}" lup-pull-action="profilePullMessage()" lup-pull-open="profileOpenMessage()" lup-pull-effect="is-message-gesture"><span class="profile-stat-signal" aria-hidden="true"></span><span class="profile-stat-pull-lever"><i class="material-icons">forum</i></span><span class="count count-spacer" aria-hidden="true">&nbsp;</span><span class="item">{{'TAB_CHAT'|translate}}</span></button>
+				<button type="button" class="countitem stat-friends profile-stat-pull" lup-pull-action="profilePullFriends()" lup-pull-open="profileOpenFriends()" lup-pull-effect="is-friend-gesture"
+					title="{{profileFriendActionKey()|translate}}" aria-label="{{profileFriendActionKey()|translate}} · {{data.user.friends()}}" aria-busy="{{!!FriendSrvc.busy[data.user.id()]}}">
+					<span class="profile-stat-signal" aria-hidden="true"></span>
+					<span class="profile-stat-pull-lever">
+						<lup-profile-icon name="{{profileFriendActionIcon()}}"></lup-profile-icon>
+						<span class="profile-action-warning" ng-if="profileFriendUnconfirmed()" aria-hidden="true">!</span>
+					</span>
+					<span class="count">{{data.user.friends()}}</span><span class="item">{{'TITLE_FRIENDS'|translate}}</span>
+				</button>
+				<button type="button" class="countitem stat-cuddles profile-stat-pull" lup-pull-action="profilePullCuddles()" lup-pull-open="profileOpenCuddles()" title="{{'CUDDLES'|translate}}">
+					<span class="profile-stat-signal" aria-hidden="true"></span>
+					<span class="profile-stat-pull-lever" aria-hidden="true">
+						<span class="profile-palm-pair bond-hands">
+							<lup-profile-icon class="palm-left" name="palm"></lup-profile-icon>
+							<lup-profile-icon class="palm-right" name="palm"></lup-profile-icon>
+						</span>
+					</span>
+					<span class="count">{{data.user.cuddles()}}</span><span class="item">{{'CUDDLES'|translate}}</span>
+				</button>
+				<button type="button" ng-if="!data.user.isSelf()" class="countitem stat-message profile-stat-pull" aria-label="{{'PROFILE_ACTION_MESSAGE'|translate}}" title="{{'PROFILE_ACTION_MESSAGE'|translate}}" lup-pull-action="profilePullMessage()" lup-pull-open="profileOpenMessage()" lup-pull-effect="is-message-gesture">
+					<span class="profile-stat-signal" aria-hidden="true"></span>
+					<span class="profile-stat-pull-lever"><lup-profile-icon name="chat"></lup-profile-icon></span>
+					<span class="count count-spacer" aria-hidden="true">&nbsp;</span><span class="item">{{'TAB_CHAT'|translate}}</span>
+				</button>
 			</div>
 		</div>
 	
 	<div class="cb"></div>
+	<div role="status" ng-if="profileFriendUnconfirmed()" class="profile-friend-check">
+		<button type="button" ng-click="openFriendMenu()" ng-disabled="!!FriendSrvc.busy[data.user.id()]">
+			{{'FRIEND_UNCONFIRMED'|translate}}
+		</button>
+	</div>
 
 	  <div class="profile-section-nav" ng-keydown="profileTabKey($event)" ng-if="data.user && (data.user.isMember() || data.user.isSelf())" role="tablist" aria-label="{{'TITLE_PROFILE'|translate}}">
 		<button type="button" ng-class="{active: data.selectedTab === 0}" ng-click="selectProfileTab(0)"
 		        id="profile-about-tab" role="tab" ng-attr-tabindex="{{data.selectedTab === 0 ? 0 : -1}}" aria-selected="{{data.selectedTab === 0}}" aria-controls="profile-about-panel">
-		  <i class="material-icons" aria-hidden="true">person_outline</i><span>{{'SHD_PROFILE_ABOUT'|translate}}</span>
+		  <lup-profile-icon name="person_outline"></lup-profile-icon><span>{{'SHD_PROFILE_ABOUT'|translate}}</span>
 		</button>
 		<button type="button" ng-class="{active: data.selectedTab === 1}" ng-click="selectProfileTab(1)"
 		        id="profile-gallery-tab" role="tab" ng-attr-tabindex="{{data.selectedTab === 1 ? 0 : -1}}" aria-selected="{{data.selectedTab === 1}}" aria-controls="profile-gallery-panel">
-		  <i class="material-icons" aria-hidden="true">photo_library</i><span>{{'TAB_GALLERY'|translate}}</span>
+		  <lup-profile-icon name="gallery"></lup-profile-icon><span>{{'TAB_GALLERY'|translate}}</span>
 		</button>
 	  </div>
 	

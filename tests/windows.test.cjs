@@ -14,7 +14,7 @@ function page(){
   querySelectorAll:s=>s==='dialog[open]'?dialogs:Array.from({length:containers},()=>({}))};
  const $mdDialog={show(o){shown.push(o);return new Promise((res,rej)=>open.push({res,rej}));},cancel(){cancelled.push(1);}};
  vm.runInNewContext(read('js/service/lup-dialog-windows.js'),{window:{document,addEventListener:(n,f)=>{on[n]=f;},setTimeout:f=>setImmediate(f)},Math,
-  angular:{module:()=>({run:f=>{run=f;}})}});
+  angular:{element:e=>e,module:()=>({run:f=>{run=f;}})}});
  run({reject:()=>Promise.reject()},$mdDialog,{get:n=>({dropWaiting(){waiting.push(n);}})});
  return {on,open,shown,cancelled,waiting,button,field,body,document,dialogs,style,$mdDialog,visible:n=>{containers=n;}};
 }
@@ -47,9 +47,36 @@ test('a window that finishes opening after a step back closes itself',async()=>{
  // Without a step back it stays, and so does the next one on the new page.
  p.$mdDialog.show({templateUrl:'b.html'});p.shown[1].onComplete();await tick();assert.equal(p.cancelled.length,1);
 });
-test('a window grows from the tapped point, with the keyboard from the middle of the button',()=>{
- const p=page();p.on.click({detail:1,clientX:40.4,clientY:300.6,target:{}});assert.equal(p.style['--lup-tap-x'],'40px');assert.equal(p.style['--lup-tap-y'],'301px');
- p.on.click({detail:0,clientX:0,clientY:0,target:{getBoundingClientRect:()=>({left:10,top:20,width:100,height:40})}});assert.equal(p.style['--lup-tap-x'],'60px');assert.equal(p.style['--lup-tap-y'],'40px');
+test('each dialog keeps its origin while another opener is clicked or loaded first',()=>{
+ const p=page(),target={},parent=[p.body];
+ const firstClick={detail:1,clientX:40.4,clientY:300.6,target};
+ p.on.click(firstClick);
+ p.$mdDialog.show({templateUrl:'a',targetEvent:firstClick,parent});
+ const key={detail:0,target:{getBoundingClientRect:()=>({left:10,top:20,width:100,height:40})}};
+ p.on.click(key);
+ p.$mdDialog.show({templateUrl:'b',targetEvent:key,parent:()=>parent});
+ assert.deepEqual(p.style,{});
+ function dialog(i){
+  const local={},node={style:{setProperty:(key,val)=>local[key]=val}};
+  const container={querySelector:k=>k==='md-dialog'?node:null};
+  assert.equal(p.shown[i].parent({},[container],p.shown[i]),parent);
+  return {node,local};
+ }
+ firstClick.clientX=777;
+ const second=dialog(1),first=dialog(0);
+ assert.deepEqual(first.local,{'--lup-tap-x':'40px','--lup-tap-y':'301px'});
+ assert.deepEqual(second.local,{'--lup-tap-x':'60px','--lup-tap-y':'40px'});
+ p.on.click({detail:1,clientX:77,clientY:180,target:{closest:k=>k==='md-dialog'?second.node:null}});
+ assert.deepEqual(second.local,{'--lup-tap-x':'77px','--lup-tap-y':'180px'});
+ assert.equal(first.local['--lup-tap-x'],'40px');
+ assert.deepEqual(p.style,{});
+});
+test('programmatic opens do not inherit an unrelated old click',()=>{
+ const p=page();p.on.click({detail:1,clientX:55,clientY:77,target:{}});
+ const config={template:'x',parent:[p.body]};
+ p.$mdDialog.show(config);
+ assert.equal(p.shown[0].parent,config.parent);
+ assert.deepEqual(p.style,{});
 });
 
 /* The queue for confirmations and messages. */

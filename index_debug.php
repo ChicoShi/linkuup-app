@@ -9,9 +9,14 @@ header('Expires: 0');
 /* Keep a deployable cache marker in tracked code.  The local PHP config is
  * intentionally ignored by git, so a view repair must not depend on a local
  * version bump to reach browsers after a pull request is deployed. */
-$lupBuild = LUPConfig::$VERSION . '-linkuup-profile-0101a';
+$lupBuild = LUPConfig::$VERSION . '-linkuup-kategorien-0102';
 $v = '?v=' . $lupBuild;
 $min = LUPConfig::$MIN;
+// The normal translation service is not available if the app bundle fails.
+$startLang = $_COOKIE['lup-language'] ?? 'de';
+if (!in_array($startLang, ['de', 'en', 'ko'], true)) $startLang = 'de';
+$startTexts = json_decode(file_get_contents(__DIR__ . "/locale/locale-{$startLang}.json"), true);
+$startText = static fn(string $key): string => htmlspecialchars($startTexts[$key] ?? 'LinkUUp', ENT_QUOTES, 'UTF-8');
 $publicBase = 'https://app.www.linkuup.de';
 $shareImage = "{$publicBase}/images/lup-wapp-icon.png";
 /* Browser Maps keys must be referrer-restricted. The app uses the same key as
@@ -38,7 +43,9 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
         const legacyKey = team ? 'linkuup.backend.theme' : 'linkuup.app.theme';
         const shared = location.protocol === 'https:' &&
             ['app.www.linkuup.de', 'backend.www.linkuup.de'].includes(location.hostname);
+        let transientMode;
         function read() {
+            if (transientMode) return transientMode;
             if (shared) {
                 try {
                     const value = document.cookie.match(/(?:^|;\s*)linkuup_theme=(light|dark)(?:;|$)/);
@@ -65,7 +72,72 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
                 localStorage.setItem('linkuup.theme', value);
                 localStorage.setItem(legacyKey, value);
             } catch {}
+            // A cookie may still be readable after the user has disabled writes.
+            transientMode = null;
+            if (read() !== value) transientMode = value;
         }
+        // This preference belongs to the browser. Profile colours are public and independent.
+        const tones = ['auto', 'mint', 'sunset', 'iris', 'azure', 'honey', 'berry', 'forest'];
+        const accentKey = 'lup.ui.accent.v1';
+        const listeners = new Set();
+        let temporary = false, synchronized = false;
+        function sharedAccent() {
+            if (shared) {
+                try {
+                    const value = document.cookie.match(/(?:^|;\s*)linkuup_accent=([^;]+)(?:;|$)/);
+                    if (value && tones.includes(value[1])) return value[1];
+                } catch {}
+            }
+            return null;
+        }
+        function readAccent() {
+            const cookie = sharedAccent();
+            if (cookie) return cookie;
+            try {
+                const value = localStorage.getItem(accentKey);
+                if (tones.includes(value)) return value;
+            } catch {}
+            return 'auto';
+        }
+        function applyAccent(value) {
+            if (value === 'auto') delete root.dataset.lupAccent;
+            else root.dataset.lupAccent = value;
+            synchronized = sharedAccent() === value;
+            listeners.forEach(fn => fn(value, temporary, synchronized));
+        }
+        function choose(value) {
+            if (team || !tones.includes(value)) return;
+            let stored = false;
+            if (shared) {
+                try {
+                    document.cookie = 'linkuup_accent=' + value +
+                        '; Domain=www.linkuup.de; Path=/; Max-Age=15552000; Secure; SameSite=Lax';
+                    stored = sharedAccent() === value;
+                } catch {}
+            }
+            try {
+                localStorage.setItem(accentKey, value);
+                stored = stored || readAccent() === value;
+            } catch {}
+            temporary = !stored;
+            applyAccent(value);
+        }
+        function refreshAccent() {
+            if (temporary) return;
+            const value = readAccent();
+            if ((root.dataset.lupAccent || 'auto') !== value || synchronized !== (sharedAccent() === value)) {
+                applyAccent(value);
+            }
+        }
+        window.LinkUUpAccent = {
+            tones, choose, refresh: refreshAccent,
+            subscribe(fn) {
+                listeners.add(fn);
+                fn(root.dataset.lupAccent || 'auto', temporary, synchronized);
+                return () => listeners.delete(fn);
+            }
+        };
+        applyAccent(readAccent());
         window.LinkUUpTheme = {read, save};
         root.dataset[team ? 'lupTheme' : 'theme'] = read() || 'dark';
     })();
@@ -83,7 +155,25 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <meta itemprop="image" content="<?=$shareImage?>" />
 
   <link rel="canonical" href="<?=$publicBase?>/" />
-  <style>html,body{background:#101b2d}body[ng-cloak]{visibility:hidden}body[ng-cloak] *{animation:none!important}</style>
+  <style>html,body{background:#101b2d}html[data-theme=light],html[data-theme=light] body{background:var(--lu-bg,#f5f9fd)}body[ng-cloak]{visibility:hidden}body[ng-cloak] *{animation:none!important}</style>
+  <style>
+    #lup-start-help:not([hidden]) {
+      position:fixed;inset:0;box-sizing:border-box;overflow:auto;padding:clamp(24px,8vw,60px);
+      padding-top:20vh;background:var(--lu-bg,#0d1d35);color:var(--lu-ink,#fff);
+      font:16px/1.5 system-ui,sans-serif;
+    }
+    #lup-start-help>div {max-width:26rem;margin:auto}
+    #lup-start-help strong {color:var(--lu-accent,#92eddc);font-size:20px}
+    #lup-start-help p {color:inherit;margin:18px 0 24px}
+    #lup-start-help button {
+      background:var(--lu-fill,#92eddc);color:var(--lu-on-fill,#10243e);border:0;
+      border-radius:14px;padding:12px 22px;min-height:48px;cursor:pointer;font:600 16px system-ui;
+    }
+    #lup-start-help button:focus-visible {outline:3px solid var(--lu-ink,#fff);outline-offset:4px}
+  </style>
+  <noscript><style>
+    html::before {content:<?=json_encode($startTexts['START_JS_REQUIRED'] ?? 'LinkUUp', JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)?>;display:block;padding:18vh 8vw;color:white;background:#101b2d;font:18px/1.5 system-ui}
+  </style></noscript>
   <link rel="manifest" href="manifest.webmanifest<?=$v?>" />
   <link rel="shortcut icon" href="favicon.ico<?=$v?>" />
   <link rel="icon" href="favicon.ico<?=$v?>" sizes="any" />
@@ -157,12 +247,44 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <link rel="stylesheet" href="css/lup-horizon.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-day.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-waterfront.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-visits.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-bonds.css<?=$v?>">
   <script src="js/lup-horizon.js<?=$v?>"></script>
 
 </head>
 
-<body ng-app="LUP" ng-cloak ng-controller="LUPCtrl">
+<body ng-app="LUP" ng-cloak ng-controller="LUPCtrl" lup-route-state ng-class="{'lup-awaiting-session':data.authRedirectPending}">
 
+  <section id="lup-start-help" role="alert" lang="<?=$startLang?>" ng-non-bindable hidden>
+    <div><strong>LinkUUp</strong>
+      <p><?=$startText('START_FAILED')?></p>
+      <button type="button"><?=$startText('START_RETRY')?></button>
+    </div>
+  </section>
+  <script id="lup-start-guard">
+  (() => {
+    // All entry scripts are blocking. Let Angular finish its deferred ready
+    // callbacks before checking the cloak. Never time out network requests.
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        if (!document.body.hasAttribute('ng-cloak')) return;
+        const help = document.getElementById('lup-start-help');
+        document.body.replaceChildren(help);
+        document.body.removeAttribute('ng-cloak');
+        help.hidden = false;
+        help.querySelector('button').addEventListener('click', () => location.reload(), {once:true});
+      }, 1200);
+    }, {once:true});
+  })();
+  </script>
+
+  <div class="lup-route-message" ng-if="!data.authRedirectPending && (data.routeLoading || data.routeFailed)" role="status">
+    <span>{{(data.routeFailed ? 'VIEW_FAILED' : 'VIEW_LOADING')|translate}}</span>
+    <button type="button" ng-if="data.routeFailed || data.routeSlow" ng-click="retryView()">{{'PLACE_RETRY'|translate}}</button>
+  </div>
+  <div class="lup-session-stage" ng-if="data.authRedirectPending">
+    <?php readfile(__DIR__ . '/js/pages/login/lup-session-status.html'); ?>
+  </div>
   <ng-view flex layout-fill layout="row"></ng-view>
   <dialog id="lup-session-guard" aria-labelledby="lup-session-label" closedby="none">
     <div id="lup-session-label" role="status">{{(data.sessionCheckFailed ? 'SESSION_UNCONFIRMED' : 'SESSION_CHECKING')|translate}}</div>
@@ -242,7 +364,10 @@ window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
   <script src="js/directives/compile.js<?=$v?>"></script>
   <script src="js/directives/lup-avatar.js<?=$v?>"></script>
   <script src="js/directives/lup-room-signal.js<?=$v?>"></script>
+  <script src="js/directives/lup-room-bios.js<?=$v?>"></script>
+  <script src="js/directives/lup-living-location.js<?=$v?>"></script>
   <script src="js/directives/lup-accent-picker.js<?=$v?>"></script>
+  <script src="js/directives/lup-security-code.js<?=$v?>"></script>
   <script src="js/directives/lup-message-state.js<?=$v?>"></script>
   <script src="js/directives/ng-enter.js<?=$v?>"></script>
   <script src="js/directives/ng-file-select.js<?=$v?>"></script>
@@ -270,6 +395,7 @@ window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
   <script src="js/service/lup-gallery-service.js<?=$v?>"></script>
   <script src="js/service/lup-help-service.js<?=$v?>"></script>
   <script src="js/service/lup-like-service.js<?=$v?>"></script>
+  <script src="js/directives/lup-route-state.js<?=$v?>"></script>
   <script src="js/service/lup-loading-service.js<?=$v?>"></script>
   <script src="js/service/lup-logo-service.js<?=$v?>"></script>
   <script src="js/service/lup-notification-service.js<?=$v?>"></script>

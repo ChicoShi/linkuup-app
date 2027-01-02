@@ -76,7 +76,7 @@ angular.module('LUP')
 			var message = text === 'Room metadata unavailable. Please retry.' ?
 				window.t('ERR_PLACE_DATA') : ErrorSrvc.readable(text);
 			// Some callers ran instant() before a translation was available.
-			if (/^ERR_[A-Z0-9_]+$/.test(message)) message = window.t(message);
+			if (/^ERR_[A-Z0-9_]+$/.test(message) || message === 'SESSION_UNCONFIRMED') message = window.t(message);
 			var heading = /^TITLE_[A-Z0-9_]+$/.test(title) ? window.t(title) : readableTitle(title);
 			return DialogSrvc.show(alertWindow('lup-error', message, heading)
 				.clickOutsideToClose(false)
@@ -105,6 +105,15 @@ angular.module('LUP')
 	 * Populates $scope.data with field errors from Websocket error.
 	 */
 	ErrorSrvc.populateScope = function($scope, response) {
+		// Sign-in and recovery only pass local codes. Keep server text, markup
+		// and account-specific details out of both the form and the dialog.
+		if (response === 'ERR_LOGIN_REJECTED' || response === 'ERR_RECOVERY_REJECTED' || response === 'SESSION_UNCONFIRMED') {
+			$scope.data.error = t(response);
+			return ErrorSrvc.showError($scope.data.error);
+		}
+		if (response === 'err_websocket_connection') {
+			return ErrorSrvc.showError(t(response), t('ERR_TITLE_CONNECTION'));
+		}
 		let text = '';
 		let title = t('form_error_title');
 		let data = null;

@@ -41,9 +41,11 @@ service('RequestSrvc', function($http, LoadingSrvc) {
 		if (LUP_CONFIG.basic_auth) {
 			headers['Authorization'] = LUP_CONFIG.basic_auth;
 		}
-		if (!backgroundTimeout) LoadingSrvc.addTask('http');
+		var finish = !backgroundTimeout && LoadingSrvc.addTask('http');
 		return $http({
 			method: method,
+			lupView: LoadingSrvc.viewRevision,
+			lupLocalError: !!backgroundTimeout,
 			url: url,
 			data: data,
 			withCredentials: true,
@@ -51,7 +53,7 @@ service('RequestSrvc', function($http, LoadingSrvc) {
 			headers: headers,
 			transformRequest: RequestSrvc.transformPostData
 		})['finally'](function() {
-			if (!backgroundTimeout) LoadingSrvc.removeTask('http');
+			if (finish) finish();
 		});
 	};
 	

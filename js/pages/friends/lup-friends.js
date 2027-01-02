@@ -19,7 +19,12 @@ angular.module('LUP').config(function($routeProvider) {
 	
 	// Data to work on
 	$scope.data.frienduser = null;
-	var destroyed = false;
+	var destroyed = false, started = false;
+	var navigation = $scope.data.navigationRevision, session;
+	function active() {
+		return !destroyed && navigation === $scope.data.navigationRevision &&
+			(!started || session === $scope.data.sessionRevision);
+	}
 	var loadingPage = false;
 	var seen = new Set();
 	resetList();
@@ -31,32 +36,37 @@ angular.module('LUP').config(function($routeProvider) {
 		$scope.data.pagemenu = new GWFPagination();
 		$scope.data.friends = [];
 		$scope.data.friendsLoading = true;
+		$scope.data.friendsError = false;
 	}
 
 	function current(list) {
-		return !destroyed && list === $scope.data.friends;
+		return active() && list === $scope.data.friends;
 	}
 
 	$scope.$on('$destroy', function() { destroyed = true; });
 	$scope.init = function() {
-		if (!$scope.data.authenticated || destroyed) { return; }
+		if (!active() || !$scope.data.authenticated || (started && !$scope.data.friendsError)) { return; }
+		session = $scope.data.sessionRevision;
+		started = true;
 		$scope.data.user = window.GWF_USER;
 		$scope.data.frienduser = null;
 		resetList();
 		var list = $scope.data.friends;
-		UserSrvc.withUser($routeParams.id).then(function(user) {
+		HelpSrvc.showHelp('friends', $translate.instant('HELP_FRIENDS'));
+		return UserSrvc.withUser($routeParams.id).then(function(user) {
 			if (!current(list)) { return; }
 			$scope.data.frienduser = user;
 			$scope.translationData = { username: user.displayName(), friends: 0 };
-			$scope.loadFriends();
-		}).catch(function(error) {
-			if (current(list)) { $scope.catchUnknown(error); }
+			return $scope.loadFriends();
+		}).catch(function() {
+			if (!current(list)) return;
+			$scope.data.friendsLoading = false;
+			$scope.data.friendsError = true;
 		});
-		HelpSrvc.showHelp('friends', $translate.instant('HELP_FRIENDS'));
 	};
 
 	$scope.loadFriends = function() {
-		if (destroyed || loadingPage || !$scope.data.frienduser) { return; }
+		if (!active() || loadingPage || $scope.data.friendsError || !$scope.data.frienduser) { return; }
 		var page = $scope.data.pagemenu.nextPage();
 		if (!page) { return; }
 		var list = $scope.data.friends;
@@ -72,16 +82,15 @@ angular.module('LUP').config(function($routeProvider) {
 				seen.add(id);
 				UserSrvc.withUser(id).then(function(friend) {
 					if (current(list)) { list.push(friend); }
-				}).catch(function(error) {
-					if (current(list)) { $scope.catchUnknown(error); }
+				}).catch(function() {
+					if (current(list)) $scope.data.friendsError = true;
 				});
 			}
-		}, function(response) {
-			if (!current(list)) { return; }
+		}).catch(function() {
+			if (!current(list)) return;
 			loadingPage = $scope.data.friendsLoading = false;
-			ErrorSrvc.websocketError(response).then(function() {
-				if (current(list)) { $scope.gotoReferrer(); }
-			}).catch($scope.catchUnknown);
+			// nextPage() already advanced the cursor. Retry from a clean snapshot.
+			$scope.data.friendsError = true;
 		});
 	};
 
@@ -98,7 +107,7 @@ angular.module('LUP').config(function($routeProvider) {
 		return FriendSrvc.removeFriend(friend, function() {
 			return current(list) && list.indexOf(friend) !== -1;
 		}).then(function(receipt) {
-			if (receipt === null || destroyed || owner !== $scope.data.frienduser) { return; }
+			if (receipt === null || !active() || owner !== $scope.data.frienduser) { return; }
 			if (owner) {
 				// Deleting shifts all subsequent page offsets. Start a fresh snapshot.
 				resetList();
@@ -109,7 +118,7 @@ angular.module('LUP').config(function($routeProvider) {
 				list.splice(index, 1);
 				$scope.data.pagemenu.nItems--;
 			}
-		}).catch($scope.catchUnknown);
+		}).catch(function(error) { if (active()) $scope.catchUnknown(error); });
 	};
 
 	////////////////////

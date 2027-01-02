@@ -1,4 +1,4 @@
-<span
- class="lup-message-state"
- ng-class="{'lms-1':message.state()==1, 'lms-2':message.state()==2, 'lms-3':message.state()==3}">
+<span class="lup-message-state chat-receipt" ng-class="{'is-read':message.state()===3}">
+  <i class="material-icons" aria-hidden="true">{{message.state()===3 ? 'visibility' : message.state()===2 ? 'done_all' : 'done'}}</i>
+  {{(message.state()===3 ? 'CHAT_RECEIPT_READ' : message.state()===2 ? 'CHAT_RECEIPT_DELIVERED' : 'CHAT_RECEIPT_SENT')|translate}}
 </span>

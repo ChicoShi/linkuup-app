@@ -11,7 +11,12 @@
       <span class="profile-ambient-focus"></span>
       <span class="profile-ambient-signal"></span>
     </div>
-  <ng-include src="'js/pages/locations/header-bar-locations.html?v='+V"></ng-include>
+  <header class="nav-topbar">
+    <button type="button" class="nav-topbar-control" ng-click="openLeft()" aria-label="{{'PLACE_MENU'|translate}}"><i class="material-icons" aria-hidden="true">menu</i></button>
+    <lup-wordmark role="img" aria-label="LinkUUp"></lup-wordmark>
+    <span class="lup-bell-slot nav-topbar-notifications"><ng-include src="'js/pages/topnav/lup-topnav-notifications.html?v='+V"></ng-include></span>
+    <button type="button" class="nav-topbar-control nav-topbar-profile" ng-click="gotoOwnProfile()" aria-label="{{'TITLE_PROFILE'|translate}}"><lup-avatar ng-user="data.ownUser"></lup-avatar></button>
+  </header>
 
   <div class="nav-location-search" role="search">
    <i class="material-icons" aria-hidden="true">search</i>
@@ -22,7 +27,8 @@
 
   <nav class="nav-categories" aria-label="{{'NAV_CATEGORIES'|translate}}" ng-if="data.navigatorCategories.length">
    <button class="nav-reset" type="button" ng-click="resetCategories($event)" aria-label="{{'NAV_RESET_START'|translate}}" title="{{'NAV_RESET_START'|translate}}"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g class="nav-reset-pins"><g transform="rotate(-35 16 16)"><path class="nav-reset-pin-one" d="M11 3a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6Z"/><circle cx="11" cy="9" r="2.15"/><path class="nav-reset-pin-two" d="M21 29a6 6 0 0 0 6-6c0-4.5-6-11-6-11s-6 6.5-6 11a6 6 0 0 0 6 6Z"/><circle cx="21" cy="23" r="2.15"/></g></g></svg><span class="nav-reset-burst" aria-hidden="true"></span></button>
-   <button type="button" ng-repeat="category in data.navigatorCategories track by $index" ng-click="selectCategory(category.ids)" ng-class="{active: isCategoryActive(category.ids)}" ng-attr-aria-label="{{category.label|translate}}" ng-attr-title="{{category.label|translate}}" ng-attr-data-category="{{category.category_key}}" ng-attr-aria-pressed="{{isCategoryActive(category.ids)}}"><i class="material-icons" aria-hidden="true">{{category.icon}}</i><span class="nav-category-glint" aria-hidden="true"></span></button>
+   <button type="button" ng-repeat="category in data.navigatorCategories track by $index" ng-click="selectCategory(category.ids, $event)" ng-class="{active: isCategoryActive(category.ids)}" ng-attr-aria-label="{{category.label|translate}}" ng-attr-title="{{category.label|translate}}" ng-attr-data-category="{{category.category_key}}" ng-attr-aria-pressed="{{isCategoryActive(category.ids)}}"><i class="material-icons" aria-hidden="true">{{category.icon}}</i><span class="nav-category-glint" aria-hidden="true"></span></button>
+   <span class="category-glass" aria-hidden="true"></span>
   </nav>
 
   <div class="nav-pull-refresh" ng-class="{'is-visible': data.pullDistance || data.refreshing}"><span ng-style="{transform:'translateY(' + data.pullDistance + 'px)'}"><i class="material-icons" aria-hidden="true">{{data.refreshing ? 'progress_activity' : 'south'}}</i>{{data.refreshing ? 'Aktualisiere …' : 'Zum Aktualisieren loslassen'}}</span></div>
@@ -31,20 +37,33 @@
    <div ng-repeat="room in data.filteredRooms track by room.id()" class="lup-room-slide-outer" ng-attr-data-room-id="{{room.id()}}" ng-attr-data-room-category="{{room.category()}}">
     <article id="room{{room.id()}}" class="lup-room-slide nav-place" ng-class="categoryVisual(room).class">
      <div class="nav-landscape" aria-hidden="true"><div class="nav-landmark"><i class="material-icons">{{categoryVisual(room).icon}}</i></div></div>
-     <div class="nav-place-content"><p class="nav-place-category"><i class="material-icons" aria-hidden="true">{{categoryVisual(room).icon}}</i>{{room.categoryName()}}</p><h2>{{room.name()}}</h2><p class="nav-address">{{room.city()}}<span ng-if="room.street()"> · {{room.street()}}</span></p><div class="nav-facts"><span><i class="material-icons" aria-hidden="true">near_me</i>{{room.showDistance() ? room.displayDistance() : ('NAV_DISTANCE_UNKNOWN'|translate)}}</span><button type="button" ng-click="openRoomVote(room,$event)" aria-label="Location bewerten"><i class="material-icons" aria-hidden="true">star</i>{{room.rating() ? (room.rating() | number:1) : '—'}}</button></div>
-     <div class="nav-actions"><button type="button" class="nav-open" ng-click="openRoom(room)">{{'NAV_OPEN'|translate}}<i class="material-icons" aria-hidden="true">arrow_forward</i></button><button type="button" class="nav-route-chat is-here" ng-if="room.inChatRange()" ng-click="gotoChat(room)"><i class="material-icons" aria-hidden="true">forum</i><span>{{'NAV_CHAT'|translate}}</span></button><a class="nav-route-chat" ng-if="!room.inChatRange() && mapsDestination(room)" ng-href="{{mapsHref(room)}}" target="_blank" rel="noopener"><i class="material-icons" aria-hidden="true">near_me</i><span>{{'NAV_ROUTE'|translate}}</span></a><button type="button" class="nav-route-chat" disabled ng-if="!room.inChatRange() && !mapsDestination(room)" title="{{'ROUTE_NO_DESTINATION'|translate}}"><i class="material-icons" aria-hidden="true">near_me</i><span>{{'ROUTE_UNAVAILABLE'|translate}}</span></button><button type="button" class="nav-qr studio-trigger" ng-click="showRoomQRCode(room,$event).catch(catchUnknown)" aria-label="{{'NAV_QR'|translate}}" aria-haspopup="dialog">
+     <div class="nav-place-content"><p class="nav-place-category"><i class="material-icons" aria-hidden="true">{{categoryVisual(room).icon}}</i>{{room.categoryName()}}</p><h2 ng-class="{'room-hero-name--longword': room.name().length > 22}">{{room.name()}}</h2><p class="nav-address">{{room.city()}}<span ng-if="room.street()">{{room.city() ? ' · ' : ''}}{{room.street()}}</span></p><div class="nav-facts"><span><i class="material-icons" aria-hidden="true">near_me</i>{{room.showDistance() && locationAccess.hasPosition(true) ? room.displayDistance() : ('NAV_DISTANCE_UNKNOWN'|translate)}}</span><button type="button" ng-click="openRoomVote(room,$event)" aria-label="{{'ROOM_VOTE'|translate}} · {{room.name()}}"><i class="material-icons" aria-hidden="true">star</i>{{room.rating() ? (room.rating() | roomScore) : '—'}}</button></div>
+     <div class="nav-actions">
+      <button type="button" class="nav-route-chat is-here" ng-if="room.inChatRange()" ng-click="gotoChat(room)"><i class="material-icons" aria-hidden="true">forum</i><span>{{'NAV_CHAT'|translate}}</span></button>
+      <button type="button" class="nav-open" ng-click="openRoom(room)">{{'NAV_OPEN'|translate}}<i class="material-icons" aria-hidden="true">arrow_forward</i></button>
+      <a class="nav-route-chat" ng-if="!room.inChatRange() && mapsDestination(room)" ng-href="{{mapsHref(room)}}" target="_blank" rel="noopener"><i class="material-icons" aria-hidden="true">near_me</i><span>{{'NAV_ROUTE'|translate}}</span></a>
+      <button type="button" class="nav-route-chat" disabled ng-if="!room.inChatRange() && !mapsDestination(room)" title="{{'ROUTE_NO_DESTINATION'|translate}}"><i class="material-icons" aria-hidden="true">near_me</i><span>{{'ROUTE_UNAVAILABLE'|translate}}</span></button>
+      <button type="button" class="nav-qr studio-trigger" ng-click="showRoomQRCode(room,$event).catch(catchUnknown)" aria-label="{{'NAV_QR'|translate}}" aria-haspopup="dialog">
       <svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="7" height="7" rx="1.8"/><rect x="14.5" y="2.5" width="7" height="7" rx="1.8"/><rect x="2.5" y="14.5" width="7" height="7" rx="1.8"/><path d="M14.5 16v-1.5H17m4.5 0v3H18v4h-3.5m7 0h-.1M6 6h.01M18 6h.01M6 18h.01"/></svg>
       <span>{{'NAV_QR_SHORT'|translate}}</span>
-     </button></div>
-     <button class="nav-presence" type="button" ng-click="gotoVisitors(room)" aria-label="{{'TAB_ONLINE'|translate}}"><lup-presence ng-room="room"></lup-presence></button>
+      </button>
+     </div>
+     <button class="nav-presence" type="button" ng-disabled="!room.USERS.length" ng-attr-aria-hidden="{{!room.USERS.length}}" ng-click="gotoVisitors(room)" ng-attr-aria-label="{{'GUESTS_HERE'|translate}} · {{room.USERS.length || 0}}"><lup-presence ng-room="room" guest-strip="true"></lup-presence></button>
      </div>
     </article>
    </div>
   </div>
   <div class="nav-position" ng-if="data.filteredRooms.length" aria-live="polite" aria-atomic="true">{{'NAV_POSITION'|translate:{current:data.currentRoomIndex + 1,total:data.filteredRooms.length} }}</div>
-  <div class="nav-page-loading" ng-if="data.loadingNextPage" aria-live="polite"><i class="material-icons" aria-hidden="true">progress_activity</i>Weitere Orte werden geladen …</div>
-  <div class="nav-empty" ng-if="!data.searching && !data.searchError && (data.rooms.length || data.searchActive) && !data.filteredRooms.length"><h2>{{'NAV_EMPTY'|translate}}</h2></div>
-  <div class="nav-empty" ng-if="!data.searchActive && !data.rooms.length && !data.roomsTotal"><h2>{{'NAV_EMPTY'|translate}}</h2><p>{{'NAV_EMPTY_HINT'|translate}}</p></div>
+  <div class="nav-empty" ng-if="locationAccess.unavailable && !data.searchActive && !data.pageFailed">
+   <button type="button" class="nav-retry" ng-click="requestLocation()" ng-disabled="locationAccess.PROBING">{{'NAV_ENABLE_GPS'|translate}}</button>
+  </div>
+  <div class="nav-empty" ng-if="data.pageFailed && !data.searchActive" role="alert">
+   <p>{{'NAV_LOAD_FAILED'|translate}}</p><button class="nav-retry" type="button" ng-click="retryLocations()">{{'PLACE_RETRY'|translate}}</button>
+  </div>
+  <div class="nav-page-loading" ng-if="data.loadingFirstPage && !data.searchActive" role="status">{{'NAV_LOADING'|translate}}</div>
+  <div class="nav-page-loading" ng-if="data.loadingNextPage && !data.searchActive" aria-live="polite"><i class="material-icons" aria-hidden="true">progress_activity</i>Weitere Orte werden geladen …</div>
+  <div class="nav-empty" ng-if="!data.pageFailed && !data.loadingNextPage && !data.searching && !data.searchError && (data.rooms.length || data.searchActive) && !data.filteredRooms.length"><h2>{{'NAV_EMPTY'|translate}}</h2></div>
+  <div class="nav-empty" ng-if="!data.searchActive && data.locationsInitialized && !data.pageFailed && !data.rooms.length && !data.roomsTotal"><h2>{{'NAV_EMPTY'|translate}}</h2><p>{{'NAV_EMPTY_HINT'|translate}}</p></div>
 
 
  </md-content>

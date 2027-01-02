@@ -1,7 +1,5 @@
 "use strict";
 function LUPGallery(json) {
-	console.log('new LUPGallery()', json);
-	
 	this.JSON = json;
 	this.IMAGES = [];
 	this.setJSON = function(json) { this.JSON = json; };

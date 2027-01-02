@@ -80,38 +80,39 @@ test('Late A cannot change the active recipient or move the new thread, with or 
 test('Room waits for server echo once, preserves rejected and subsequently edited drafts', async () => {
   const sent = [], echoes = [];
   let Service;
-  class Frame {
-    cmd(n) {this.command = n; return this;}
-    sync() {this.wait = true; return this;}
-    write32(id) {this.room = id;}
-    writeString(s) {this.message = s;}
-    readCmd() {return this.command;}
-  }
-  vm.runInNewContext(source('service/lup-chat-service'), {GWS_Message: Frame, console: {log() {}},
-    angular: {module: () => ({service(n, f) {Service = f;}})}});
+  const ctx = {window:{GWF_USER: contact(1)}, console:{log(){}},
+    angular:{module:() => ({service(n, f) {Service = f;}})}};
+  vm.runInNewContext(source('model/gws-message'), ctx);
+  vm.runInNewContext(source('service/lup-chat-service'), ctx);
+  const echo = body => new ctx.GWS_Message(new ctx.GWS_Message().cmd(0x1107)
+    .write32(100).write32(1).write32(4).writeString(body).binaryBuffer());
   const socket = {sendBinary(m) {const d = deferred(); sent.push({m,d}); return d.promise;}};
-  const root = {$on() {}, $broadcast(name, m) {echoes.push([name,m.message]);}};
+  const root = {$on() {}, $broadcast(name, m) {m.read32(); m.read32(); m.read32(); echoes.push([name,m.readString()]);}};
   const service = new Service(root, {reject: e => Promise.reject(e)}, {}, socket);
   const data = {room: {id: () => 4, inChatRange: () => true}};
+  service.roomConfirmed = () => true;
   const s = controller('location', data, {ChatSrvc: service});
+  data.selectedTab = 1;
   data.message = 'draft';
   const first = s.sendMessage();
   s.sendMessage();
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].m.wait, true);
-  assert.equal(sent[0].m.room, 4);
+  const request = new ctx.GWS_Message(sent[0].m.binaryBuffer());
+  assert.equal(request.isSync(), true);
+  request.readCmd(); request.readMid();
+  assert.equal(request.read32(), 4);
   sent[0].d.reject('disconnected');
   await first;
   assert.equal(data.message, 'draft');
   assert.deepEqual(s.errors, ['disconnected']);
   const retry = s.sendMessage();
   data.message = 'next';
-  sent[1].d.resolve(sent[1].m);
+  sent[1].d.resolve(echo('draft'));
   await retry;
   assert.deepEqual(echoes, [['gws-ws-message', 'draft']]);
   assert.equal(data.message, 'next');
   const next = s.sendMessage();
-  sent[2].d.resolve(sent[2].m);
+  sent[2].d.resolve(echo('next'));
   await next;
   assert.equal(data.message, '');
   assert.equal(data.roomSending, false);
@@ -119,7 +120,7 @@ test('Room waits for server echo once, preserves rejected and subsequently edite
 
 test('Late room list keeps position during join and clears unseen arrow at the bottom', async () => {
   const data = {room: {id: () => 4, inChatRange: () => true}}, list = {}, slow = deferred();
-  const s = controller('location', data, {ChatSrvc: {join: () => slow.promise}}, list);
+  const s = controller('location', data, {ChatSrvc: {roomConfirmed: () => true, join: () => slow.promise}}, list);
   s.init();
   data.selectedTab = 1;
   const joining = s.chatVisible();
@@ -140,7 +141,7 @@ test('Late room list keeps position during join and clears unseen arrow at the b
 
 test('First chat visit catches up after a fast join and a late template, only once', async () => {
   const data = {room: {id: () => 4, inChatRange: () => true}}, list = {};
-  const s = controller('location', data, {ChatSrvc: {join: async () => {}}}, list);
+  const s = controller('location', data, {ChatSrvc: {roomConfirmed: () => true, join: async () => {}}}, list);
   assert.equal(data.chatOpened, false);
   data.selectedTab = 1;
   await s.openChatTab();
@@ -158,7 +159,7 @@ test('First chat visit catches up after a fast join and a late template, only on
 test('Room follows both senders at the end and resumes after catching up', async () => {
   const data = {room: {id: () => 4, inChatRange: () => true}};
   const el = {scrollTop: 0, scrollHeight: 950, clientHeight: 400};
-  const s = controller('location', data, {ChatSrvc: {join: async () => {}}}, {el});
+  const s = controller('location', data, {ChatSrvc: {roomConfirmed: () => true, join: async () => {}}}, {el});
   data.selectedTab = 1;
   await s.openChatTab();
   for (const own of [false, true]) {
@@ -184,7 +185,7 @@ test('Private chat follows only the visible conversation and preserves a draft w
   const el = {scrollTop: 0, scrollHeight: 950, clientHeight: 400};
   const current = {...thread(2), addNewMessage() {}};
   const other = {...thread(2), id: () => 999, addNewMessage() {}};
-  const chat = {forUser: () => current, forMessage: m => m.thread, loadThreadMessages: async () => {}};
+  const chat = {loadChats: async () => [], forUser: () => current, forMessage: m => m.thread, loadThreadMessages: async () => {}};
   const s = controller('query', data, {ChatSrvc: chat, UserSrvc: {withUser: async () => contact(2)},
     $routeParams: {user: '2'}}, {el});
   s.init();
@@ -251,7 +252,7 @@ test('Inactive chat neither marks messages read nor takes focus after a late joi
   let near = true;
   const data = {room: {id: () => 4, inChatRange: () => near}};
   const s = controller('location', data, {
-    ChatSrvc: {join: () => slow.promise, markRead: msg => read.push(msg)},
+    ChatSrvc: {roomConfirmed: () => true, join: () => slow.promise, markRead: msg => read.push(msg)},
     HelpSrvc: {showHelp: key => hints.push(key)}
   });
   data.selectedTab = 1;
@@ -296,7 +297,7 @@ test('Regional GPS completion cannot join or navigate after a newer tab choice',
     const data = {room: {id: () => 4, inChatRange: () => near}};
     const s = controller('location', data, {
       PositionSrvc: {hasPosition: () => near, probe: () => gps.promise},
-      ChatSrvc: {join: async () => { joins++; }}
+      ChatSrvc: {roomConfirmed: () => true, join: async () => { joins++; }}
     });
     s.updatePosition = () => update.promise;
     const action = s.openPlaceChat();
@@ -322,7 +323,7 @@ test('A delayed confirmation in either chat respects scrolling since send', asyn
     const sent = deferred(), data = {authenticated: true, room: {id: () => 4, inChatRange: () => true}};
     const el = {scrollTop: 0, scrollHeight: 950, clientHeight: 400};
     const current = {...thread(2), addNewMessage() {}};
-    const s = controller(page, data, {ChatSrvc: {join: async () => {}, forThreadId: () => current,
+    const s = controller(page, data, {ChatSrvc: {roomConfirmed: () => true, join: async () => {}, forThreadId: () => current,
       forMessage: () => current, loadThreadMessages: async () => {},
       sendMessage: () => sent.promise, sendQuery: () => sent.promise}, $routeParams: {thread: '102'}}, {el});
     if (page === 'location') { data.selectedTab = 1; await s.openChatTab(); }
@@ -334,7 +335,7 @@ test('A delayed confirmation in either chat respects scrolling since send', asyn
     el.scrollHeight += 90;
     if (page === 'query') s.emit('lup-query-message', {isOwnMessage: () => true});
     else s.emit('lup-room-message', data.room, {isOwnMessage: () => true});
-    sent.resolve();
+    sent.resolve({threadId:() => 102,toId:() => 2,isOwnMessage:() => true});
     await send;
     assert.equal(data.message, '');
     assert.equal(el.scrollTop, 180);
@@ -358,7 +359,7 @@ test('Late in-view callbacks only mark messages from the active private thread',
 test('Room transport matches binary replies and never shows a rejected message', async () => {
   const constructors = {}, replies = [], requests = [];
   const ctx = {
-    console: {log() {}}, window: {addEventListener() {}}, LUP_CONFIG: {}, sprintf: () => '',
+    console: {log() {}}, window: {addEventListener() {}, GWF_USER:contact('1')}, LUP_CONFIG: {}, sprintf: () => '',
     angular: {module: () => ({service(name, fn) { constructors[name] = fn; }})}
   };
   for (const file of ['model/gws-message', 'service/lup-websocket-service', 'service/lup-chat-service']) {
@@ -386,8 +387,179 @@ test('Room transport matches binary replies and never shows a rejected message',
   socket.onBinaryMessage({data: reply(0x1107).write32(100).write32(1).write32(4).writeString('Hallo').binaryBuffer()});
   await ok;
   assert.deepEqual(replies, [['gws-ws-message', 0x1107, 100, 1, 4, 'Hallo']]);
-  const denied = service.sendMessage(target, 'nicht erlaubt');
+  const receipt = {};
+  const denied = service.sendMessage(target, 'nicht erlaubt', receipt);
   socket.onBinaryMessage({data: reply(0).write16(1).writeString('err_not_in_room').binaryBuffer()});
   await assert.rejects(denied, e => e === 'err_not_in_room');
+  assert.equal(receipt.rejected, true);
+  const local = {};
+  const translated = service.sendMessage(target, 'Beispiel', local);
+  const reason = 'Sie befinden sich nicht in diesem Chatraum.';
+  socket.onBinaryMessage({data:reply(0).write16(0x1107).writeString(reason).binaryBuffer()});
+  await assert.rejects(translated, e => e === reason);
+  assert.equal(local.rejected, true);
+  for (const [from, room, body] of [[2,4,'hello'],[1,5,'hello'],[1,4,'other']]) {
+    const wrong = service.sendMessage(target, 'hello');
+    socket.onBinaryMessage({data:reply(0x1107).write32(100).write32(from).write32(room).writeString(body).binaryBuffer()});
+    await assert.rejects(wrong, e => e === 'err_websocket_connection');
+  }
   assert.equal(replies.length, 1);
+});
+
+test('A profile waits for its inbox. The first permanent thread inherits only its own unsent text', async () => {
+  for (const existing of ['', 'new text']) {
+    const data = {authenticated: true}, loaded = deferred(), current = thread(2);
+    const drafts = new Map([[0, {draft:'first'}], [102, {draft:existing}]]);
+    let requests = 0;
+    const chat = {loadChats: () => loaded.promise, forUser: () => current,
+      getQueryView: (user, key) => drafts.get(key),
+      saveQueryView: (user, key, value) => drafts.set(key, value),
+      loadThreadMessages: async () => { ++requests; }};
+    const s = controller('query', data, {ChatSrvc:chat, UserSrvc:{withUser:async () => contact(2)},
+      $routeParams:{user:'2'}});
+    s.init();
+    await flush();
+    assert.equal(requests, 0);
+    assert.equal(data.chat, null);
+    assert.equal(s.canSendQuery(), false);
+    loaded.resolve();
+    await flush();
+    assert.equal(requests, 1);
+    assert.equal(data.message, existing || 'first');
+    assert.equal(data.chat, current);
+    if (!existing) assert.equal(drafts.get(0), null);
+  }
+});
+
+test('Own confirmation for a later conversation of this contact is visible without hijacking another view', async () => {
+  for (const mode of ['follow','edited','left']) {
+    const data = {authenticated:true,navigationRevision:1}, sent = deferred(), routes = [];
+    const current = thread(2), next = {...thread(2), id:() => 999};
+    const chat = {forThreadId: id => Number(id) === 999 ? next : current, loadThreadMessages:async () => {},
+      sendQuery:() => sent.promise};
+    const s = controller('query', data, {ChatSrvc:chat,$routeParams:{thread:'102'},
+      $location:{path: path => {routes.push(path); return {replace:() => routes.push('replace')};}}});
+    s.init(); await flush();
+    data.message='first';
+    const ack=s.sendMessage();
+    if (mode === 'edited') data.message='next';
+    if (mode === 'left') { data.navigationRevision++; data.message='different contact'; }
+    sent.resolve({threadId:() => 999,toId:() => 2,isOwnMessage:() => true});
+    await ack;
+    assert.deepEqual(routes, mode === 'follow' ? ['/query/thread/999','replace'] : []);
+    assert.equal(data.message, {edited:'next',left:'different contact',follow:''}[mode]);
+    assert.equal(Boolean(s.otherQuery), mode === 'edited');
+    assert.deepEqual(s.errors, []);
+  }
+});
+
+test('Local JOIN, stale avatar and timeout do not unlock sending. A late confirmation does', async () => {
+  const room = {id: () => 4, isSelfInRoom: () => true, inChatRange: () => true};
+  const data = {room}, writes = [], joins = [], hints = [];
+  let due, ready = false;
+  function timeout(fn, ms) { if (!ms) return fn(); due = fn; return fn; }
+  timeout.cancel = task => { if (task === due) due = null; };
+  const chat = {roomConfirmed: () => ready, join: async (...args) => {joins.push(args);},
+    sendMessage: async (target, text) => writes.push([target.id(),text])};
+  const s = controller('location', data, {ChatSrvc:chat, $timeout:timeout, HelpSrvc:{showHelp:key => hints.push(key)}});
+  data.selectedTab = 1;
+  await s.openChatTab();
+  data.message = 'draft';
+  assert.equal(s.joinStatus, 'CHAT_JOIN_WAIT');
+  await s.openChatTab();
+  await s.sendMessage();
+  due();
+  assert.equal(s.joinStatus, 'CHAT_JOIN_UNCONFIRMED');
+  assert.equal(data.message, 'draft');
+  assert.equal(joins.length, 1);
+  assert.deepEqual(writes, []);
+  assert.deepEqual(hints, []);
+  ready = true;
+  s.emit('lup-room-confirmed', room);
+  assert.equal(s.joinStatus, null);
+  await s.sendMessage();
+  assert.deepEqual(writes, [[4,'draft']]);
+  ready = false;
+  s.emit('gws-ws-disconnect');
+  chat.interruptedRoom = {id: () => '4'};
+  s.emit('lup-session-restored');
+  await flush();
+  assert.equal(joins.length, 2);
+  assert.equal(s.joinStatus, 'CHAT_JOIN_WAIT');
+  s.emit('$destroy');
+  assert.equal(due, null);
+});
+
+test('Private missing or mismatched confirmation keeps text, including a newer draft', async () => {
+  for (const result of [null,{threadId:()=>102, toId:()=>9, isOwnMessage:()=>true}]) {
+    const sent = deferred(), data = {authenticated:true};
+    const s = controller('query', data, {$routeParams:{thread:'102'}, ChatSrvc:{
+      forThreadId:()=>thread(2), loadThreadMessages:async()=>{}, sendQuery:()=>sent.promise}});
+    s.init(); await flush();
+    data.message='first';
+    const ack=s.sendMessage();
+    assert.equal(data.querySending,true);
+    if (result) data.message='second';
+    sent.resolve(result);
+    await ack;
+    assert.equal(s.querySendError,'CHAT_SEND_UNCLEAR');
+    assert.equal(data.querySending,false);
+    assert.equal(data.message,result ? 'second':'first');
+  }
+});
+
+test('Waiting notice updates without resubmitting and cancels timers when the view changes', () => {
+  let factory, watch, destroy, clock;
+  vm.runInNewContext(source('directives/lup-message-state'), {angular:{module:()=>({
+    directive(name, fn) { if (name==='lupSendStatus') factory=fn; }
+  })}});
+  const timeout=(fn, delay) => {assert.equal(delay,8000); return clock=fn;};
+  timeout.cancel=fn => {if(fn===clock) clock=null;};
+  const s={$watch:(key,fn)=>{watch=fn;},$on:(key,fn)=>{destroy=fn;}};
+  factory(timeout).link(s);
+  s.pending=true;
+  watch(true);
+  assert.equal(s.slow,false);
+  clock();
+  assert.equal(s.slow,true);
+  assert.equal(s.pending,true);
+  watch(false);
+  assert.equal(s.slow,false);
+  watch(true);
+  destroy();
+  assert.equal(clock,null);
+});
+
+test('Lokalisierte Ablehnung zeigt einmal den Beitrittshinweis und behält den Text', async () => {
+  let confirmed = true, attempts = 0;
+  const data = {room:{id:()=>4, inChatRange:()=>true}};
+  const ChatSrvc = {
+    roomConfirmed: () => confirmed,
+    sendMessage(room, text, receipt) {
+      attempts++; receipt.rejected = true; confirmed = false;
+      return Promise.reject('Sie befinden sich nicht in diesem Chatraum.');
+    }
+  };
+  const s = controller('location', data, {ChatSrvc});
+  data.selectedTab = 1;
+  data.message = 'Noch nicht gesendet';
+  await s.sendMessage();
+  assert.equal(s.joinStatus, 'CHAT_SEND_DENIED');
+  assert.equal(data.message, 'Noch nicht gesendet');
+  assert.deepEqual(s.errors, []);
+  await s.sendMessage();
+  assert.equal(attempts, 1);
+});
+
+test('Standort während des Verbindungsaufbaus verloren, keine technische Fehlermeldung im Dialog', async () => {
+  const data = {room:{id:()=>4,inChatRange:()=>true}};
+  const s = controller('location',data,{ChatSrvc:{roomConfirmed:()=>false,join:()=>Promise.reject('err_room_not_near')}});
+  s.init();
+  data.selectedTab=1;
+  await s.chatVisible();
+  assert.equal(s.joinStatus,'PLACE_CHAT_RANGE');
+  assert.equal(data.chatJoining,false);
+  assert.deepEqual(s.errors,[]);
+  assert.equal(s.roomChatReady(),false);
+  s.emit('$destroy');
 });

@@ -1,6 +1,6 @@
 "use strict";
 angular.module('LUP').
-service('DialogSrvc', function($q, $mdDialog, $mdSidenav, RequestSrvc) {
+service('DialogSrvc', function($q, $mdDialog, $mdSidenav, RequestSrvc, LoadingSrvc) {
 	
 	var DialogSrvc = this;
 	DialogSrvc.versionedTemplate = function(templateUrl) {
@@ -65,9 +65,12 @@ service('DialogSrvc', function($q, $mdDialog, $mdSidenav, RequestSrvc) {
 		var ErrorSrvc = window.angular.element(window.document.body).injector().get('ErrorSrvc')
 		$mdSidenav('left').close();
 //		$mdSidenav('right').close();
-		return RequestSrvc.gwfPage(module, method).then(
-				DialogSrvc.loadedPage.bind(DialogSrvc, title), 
-				ErrorSrvc.showGDOAjaxError);
+		var opened = LoadingSrvc.viewRevision;
+		return RequestSrvc.gwfPage(module, method).then(function(result) {
+			if (opened === LoadingSrvc.viewRevision) return DialogSrvc.loadedPage(title, result);
+		}, function(error) {
+			if (opened === LoadingSrvc.viewRevision) return ErrorSrvc.showGDOAjaxError(error);
+		});
 	};
 
 	DialogSrvc.loadedPage = function(title, response) {

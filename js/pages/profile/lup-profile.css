@@ -400,211 +400,323 @@ div.ug-tile {
 	height:52px;
 }
 .profile-page .user-top-information .profile-heart-stat .profile-heart-list {flex:1;}
-.profile-page .lup-heart-face svg {
-	display:block;
-	color:#db1746;
-	filter:drop-shadow(0 1px 1px #82173199);
+/* Keep the lever and its hit area stationary. The solid profile heart is decorative. Feedback stays tied to confirmation. */
+.profile-page .user-top-information .profile-heart-stat .profile-heart-button .lup-heart-face {
+	background:linear-gradient(145deg,#ffe6db,#ffc5be);
+	border-color:#fff1e899;
+	box-shadow:inset 0 1px 0 #ffffff96,0 3px 8px #70133224;
 }
-@media (prefers-reduced-motion:no-preference) {
-	.profile-page .profile-heart-button.is-pulling .lup-heart-face svg {
-		transform:scale(1.12) rotate(-8deg);
-	}
+.profile-page.profile-journal .profile-stats .profile-heart-button .lup-heart-face svg {
+	color:#d11136;fill:currentColor;stroke:currentColor;stroke-width:2;filter:drop-shadow(0 1px 1px #8f11322e);
 }
-.gallery-viewer .photo-actions .photo-heart {
-	display:inline-flex;
-	align-items:center;
-	justify-content:center;
-	gap:7px;
-	margin:3px 0 0;
-	border:0;
-	border-radius:14px;
-	background:linear-gradient(155deg,#ffeff4,#ffd7e2);
-	color:#982345;
-	box-shadow:inset 0 2px 0 #fff,0 3px 0 #d892a2,0 6px 12px #16061340;
+.profile-page.profile-journal .profile-stats .profile-heart-button.up-sent .lup-heart-face svg {
+	color:#bd1446;fill:currentColor;
 }
-.profile-page .user-top-information .profile-heart-stat .profile-heart-button.has-heartbeat .lup-heart-face,
-.gallery-viewer .photo-actions .photo-heart[aria-pressed="true"] {
-	background:linear-gradient(145deg,#f83269,#cf1549);
-	color:white;
-	box-shadow:inset 0 2px 0 #ff89aa,0 3px 0 #902547,0 6px 20px #db14402b;
-}
-.profile-page .has-heartbeat .lup-heart-face svg,
-.gallery-viewer .photo-heart[aria-pressed="true"] svg {color:white;}
-.profile-page .user-top-information .profile-heart-stat > button:focus-visible,
-.profile-page .profile-gallery .gallery-tile:focus-visible {outline:2px solid #a9eaff;outline-offset:-2px;}
-.profile-page .profile-heart-button[aria-busy="true"],.gallery-viewer [aria-disabled="true"] {cursor:progress;}
-@keyframes lup-photo-heartbeat {
-	0%,100% {transform:scale(1);}
-	20%,70% {transform:scale(1.3);}
-	45% {transform:scale(.88);}
-}
-@keyframes lup-photo-rays {
-	0% {transform:scale(.5);opacity:0;}
-	30% {opacity:1;}
-	100% {transform:scale(1.45);opacity:0;}
-}
-@media (prefers-reduced-motion:no-preference) {
-	.profile-page .has-heartbeat .lup-heart-face svg,
-	.gallery-viewer .photo-heart.has-heartbeat svg {animation:lup-photo-heartbeat .55s both;}
-	.profile-page .profile-heart-button.has-heartbeat .lup-heart-face::before,
-	.gallery-viewer .photo-heart.has-heartbeat::before {
-		content:"";
-		position:absolute;
-		width:42px;
-		height:42px;
-		pointer-events:none;
-		background:repeating-conic-gradient(#fff4d7 0 5deg,transparent 5deg 45deg);
-		mask:radial-gradient(transparent 46%,black 47% 65%,transparent 66%);
-		animation:lup-photo-rays .53s both;
-	}
-	.profile-page .profile-heart-button.has-heartbeat .lup-heart-face::before {
-		inset:50% auto auto 50%;
-		margin:-21px 0 0 -21px;
-	}
-	.gallery-viewer .photo-heart.has-heartbeat::before {left:4px;}
-}
-
-/* Der native Bildstreifen bleibt im eigenen Rasterfeld. Eingaben verkleinern
-   ausschließlich den sichtbaren Bereich und schieben das Foto nicht weg. */
-.profile-gallery .photo-stage {position:relative;min-width:0;min-height:0;width:100%;height:100%;}
-.profile-gallery .gallery-loading {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 14px;}
-.profile-gallery .gallery-loading span {aspect-ratio:1;border-radius:18px;background:linear-gradient(130deg,#d9efff10,#85c8ff08);}
-.profile-gallery .photo-retry {min-height:44px;border:0;background:transparent;color:#a6e2ff;font:600 14px/1.35 Ubuntu,Roboto,sans-serif;cursor:pointer;}
-.profile-gallery .gallery-viewer.has-photo-social[open] {
-	--rail-bottom:calc(18px + env(safe-area-inset-bottom,0px));
-	display:grid;
-	grid-template-columns:minmax(0,1fr);
-	grid-template-rows:minmax(0,1fr);
-	top:var(--lup-viewport-top,0px);
-	height:var(--lup-viewport-height,100dvh);
-	background:radial-gradient(ellipse at 42% 24%,#172940 0,#0a1223 60%,#060c19);
-}
-.profile-gallery .gallery-viewer.has-comments[open] {grid-template-rows:minmax(0,1fr) clamp(244px,46%,480px);--rail-bottom:12px;}
-.profile-gallery .gallery-viewer .gallery-track:focus-visible {outline:2px solid #9edbff7d;outline-offset:-3px;}
-.profile-gallery .gallery-viewer.has-photo-social figure {
-	padding:calc(76px + env(safe-area-inset-top,0px)) 14px calc(74px + var(--rail-bottom));
-	grid-template-rows:minmax(0,1fr);
-	grid-template-columns:minmax(0,1fr);
-}
-.profile-gallery .gallery-viewer.has-photo-social figure:has(figcaption) {padding-bottom:calc(110px + var(--rail-bottom));}
-.gallery-viewer.has-photo-social .photo-stage img {min-width:0;box-shadow:0 12px 32px #0005;}
-.gallery-viewer.has-photo-social .photo-stage figcaption {
-	bottom:calc(62px + var(--rail-bottom));max-height:38px;overflow:auto;line-height:19px;color:#d7e7fa;overflow-wrap:anywhere;
-}
-.profile-gallery .gallery-viewer.has-photo-social .gallery-remove {
-	top:calc(14px + env(safe-area-inset-top,0px));right:72px;left:auto;bottom:auto;
-	width:48px;padding:0;transform:none;color:#ffafbe;
-}
-.profile-gallery .gallery-viewer.has-photo-social .gallery-remove span {display:none;}
-.gallery-viewer.has-photo-social .photo-stage :is(.is-prev,.is-next) {bottom:var(--rail-bottom);}
-.gallery-viewer .photo-actions {
-	position:absolute;
-	inset:auto 68px var(--rail-bottom);
-	display:flex;
-	height:48px;
-	gap:10px;
-	align-items:center;
-	justify-content:center;
+.profile-page .profile-stats .profile-action-warning {
+	position:absolute;top:-3px;right:-5px;display:grid;place-items:center;
+	width:16px;height:16px;border-radius:50%;background:#a31e39;color:#fff;
+	box-shadow:0 0 0 1.5px var(--lu-surface);font:700 12px/1 Ubuntu,Roboto,sans-serif;
 	pointer-events:none;
 }
+.profile-page .profile-action-announcement {
+	position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.profile-page .profile-friend-check {text-align:center;padding:0 12px}
+.profile-page .profile-friend-check button {
+	min-height:44px;padding:8px 14px;max-width:100%;overflow-wrap:anywhere;cursor:pointer;
+	border:0;border-radius:16px;background:var(--lu-soft);color:var(--lu-accent);font:inherit;
+}
+.profile-page .profile-friend-check button:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.profile-page .profile-stats .profile-palm-pair {width:30px;height:27px;flex:none;pointer-events:none}
+.profile-page .user-top-information .profile-heart-stat > button:focus-visible,
+.profile-page .profile-gallery .gallery-tile:focus-visible {outline:2px solid var(--lu-accent);outline-offset:-2px;}
+.profile-page .profile-stats [aria-busy="true"],.gallery-viewer [aria-disabled="true"] {cursor:progress;}
+@keyframes lup-photo-heartbeat {
+	from {transform:scale(.88);opacity:.74}
+	55% {transform:scale(1.12)}
+	to {transform:scale(1);opacity:1}
+}
+@keyframes lup-discussion-in {
+	from {opacity:.55;transform:translateY(9px)}
+	to {opacity:1;transform:translateY(0)}
+}
+@keyframes lup-bubble-in {
+	from {transform:translateY(2px) scale(.9)}
+	65% {transform:translateY(-1px) scale(1.06)}
+	to {transform:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+	.gallery-viewer .photo-heart.has-heartbeat svg {animation:lup-photo-heartbeat 220ms ease-out}
+	/* The second hand is mirrored. Both palms follow only the deliberate pull. */
+	.profile-page .stat-cuddles .profile-palm-pair path {
+		transform:translateX(min(1.2px, calc(var(--pull-distance, 0) * .046px)));
+		transition:transform 180ms ease-out;
+	}
+	.profile-page .stat-cuddles.is-pulling .profile-palm-pair path {transition:none}
+	.gallery-viewer[open] .photo-discussion {animation:lup-discussion-in 200ms ease-out}
+	.gallery-viewer .photo-comments-toggle[aria-expanded=true] .photo-bubble {animation:lup-bubble-in 180ms ease-out}
+}
+
+.profile-gallery .gallery-loading {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 14px;}
+.profile-gallery .gallery-loading span {aspect-ratio:1;border-radius:18px;background:linear-gradient(130deg,#d9efff10,#85c8ff08);}
+.profile-gallery .photo-retry {min-height:44px;border:0;background:transparent;color:var(--lu-accent);font:600 14px/1.35 Ubuntu,Roboto,sans-serif;cursor:pointer;}
+/* One modal surface. The image, its navigation and the editor never overlap. */
+.gallery-viewer {
+	--photo-line:color-mix(in srgb,var(--lu-ink) 13%,transparent);
+	--photo-danger:#ffadba;
+	--photo-love:#ff90a8;
+	--photo-sheet:#132641;
+	--photo-canvas:radial-gradient(ellipse at 42% 24%,#172940,#0a1223 60%,#060c19);
+	box-sizing:border-box;position:fixed;inset:var(--lup-viewport-top,0px) 0 auto;
+	width:100%;height:100dvh;height:var(--lup-viewport-height,100dvh);max-width:none;max-height:none;
+	padding:0;margin:0;border:0;overflow:hidden;overscroll-behavior:contain;
+	background:var(--photo-canvas);color:var(--lu-ink);font:400 15px/1.45 Ubuntu,Roboto,sans-serif;
+}
+html[data-theme=light] .gallery-viewer {
+	--photo-sheet:#fff;--photo-danger:#b01c38;--photo-love:#bc214e;
+	--photo-canvas:linear-gradient(180deg,var(--lu-surface),var(--lu-bg) 42%,var(--lu-soft));
+}
+.gallery-viewer::backdrop {background:var(--lu-bg)}
+.gallery-viewer[open] {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.gallery-viewer.has-comments[open] {grid-template-rows:minmax(0,1fr) clamp(246px,53%,560px)}
+.gallery-viewer .photo-stage {
+	display:grid;position:relative;min-width:0;min-height:0;
+	grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+	padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));
+}
+.gallery-viewer :is(.photo-toolbar,.photo-rail) {
+	display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;
+	gap:6px;max-width:760px;width:100%;margin-inline:auto;
+}
+.gallery-viewer .photo-toolbar {padding-block:max(8px,env(safe-area-inset-top)) 10px}
+.gallery-viewer .photo-rail {padding-block:12px max(16px,env(safe-area-inset-bottom))}
+.gallery-viewer.has-comments .photo-rail {padding-block:8px 10px}
+.gallery-viewer button {
+	box-sizing:border-box;border:0;padding:0;cursor:pointer;font:inherit;touch-action:manipulation;
+	color:var(--lu-ink);background:none;min-height:44px;
+}
+.gallery-viewer :is(.gallery-round,.gallery-remove,.photo-icon,.photo-send) {
+	display:grid;place-items:center;width:44px;height:44px;border-radius:50%;flex:none;
+}
+.gallery-viewer .gallery-round {
+	box-shadow:inset 0 0 0 1px var(--photo-line);background:var(--lu-surface);
+}
+.gallery-viewer .gallery-remove {color:var(--photo-danger)}
+.gallery-viewer .gallery-round:disabled {opacity:.35;cursor:default}
+.gallery-viewer .gallery-count {
+	display:flex;justify-content:center;align-items:center;gap:10px;font-size:17px;
+}
+.gallery-viewer .gallery-count span,.gallery-viewer .photo-discussion h2 span {
+	border-radius:12px;padding:3px 9px;background:var(--lu-soft);color:var(--lu-accent);
+	font:600 13px/1.35 Ubuntu,Roboto,sans-serif;font-variant-numeric:tabular-nums;
+}
+.gallery-viewer .gallery-track {
+	display:flex;min-width:0;min-height:0;overflow:auto hidden;scroll-snap-type:x mandatory;
+	overscroll-behavior:contain;scrollbar-width:none;outline:0;
+}
+.gallery-viewer figure {
+	display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+	min-width:0;min-height:0;place-items:center;flex:0 0 100%;height:100%;margin:0;
+	scroll-snap-align:center;scroll-snap-stop:always;
+}
+.gallery-viewer img {
+	display:block;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;
+	border-radius:14px;box-shadow:0 4px 16px #0e234415;
+}
+.gallery-viewer figcaption {
+	box-sizing:border-box;max-width:min(100%,760px);max-height:52px;overflow:auto;
+	margin:0;padding:8px 7px 0;text-align:center;overflow-wrap:anywhere;font-size:14px;color:var(--lu-muted);
+}
+.gallery-viewer .photo-actions {
+	display:flex;justify-content:center;align-items:center;gap:8px;min-width:0;width:min(100%,224px);justify-self:center;
+}
 .gallery-viewer .photo-actions button {
-	position:relative;pointer-events:auto;
-	display:inline-flex;align-items:center;justify-content:center;gap:8px;
-	cursor:pointer;border:0;padding:0 12px;min-width:0;min-height:44px;
-	font:700 16px/1.1 Ubuntu,Roboto,sans-serif;font-variant-numeric:tabular-nums;
+	flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+	min-width:44px;padding-inline:3px;border-radius:16px;background:var(--lu-soft);
+	font:600 16px/1.2 Ubuntu,Roboto,sans-serif;font-variant-numeric:tabular-nums;
 }
-.gallery-viewer .photo-actions .photo-heart {margin:0 0 3px;}
-.gallery-viewer .photo-actions .photo-comments-toggle {
-	background:#243552;color:#e6f4ff;border-radius:15px;box-shadow:inset 0 0 0 1px #c2e0ff36;
+.gallery-viewer .photo-actions button span {min-width:0;overflow-wrap:anywhere}
+.gallery-viewer .photo-actions svg {display:block;width:23px;height:23px;flex:none}
+.gallery-viewer .photo-discussion .ng-leave {display:none}
+.gallery-viewer .photo-heart[aria-pressed=false] svg {fill:none}
+.gallery-viewer .photo-actions .photo-heart[aria-pressed=true] {
+	background:color-mix(in srgb,var(--photo-love) 11%,var(--photo-sheet));color:var(--photo-love);
 }
-.gallery-viewer .photo-actions .photo-comments-toggle[aria-expanded="true"] {background:#a6e2ff;color:#10273a;}
-.gallery-viewer .photo-actions .photo-retry {flex-direction:column;gap:1px;font-size:13px;}
-.gallery-viewer .photo-retry span,.gallery-viewer .photo-read-state {color:#cedff1;font-size:12px;line-height:1.2;text-align:center;}
+.gallery-viewer .photo-actions .photo-comments-toggle[aria-expanded=true] {
+	color:var(--lu-accent);background:color-mix(in srgb,var(--lu-accent) 12%,var(--photo-sheet));
+}
+.gallery-viewer .photo-send:enabled {background:var(--lu-fill);color:var(--lu-on-fill)}
+.gallery-viewer .photo-read-state {color:var(--lu-muted);font-size:13px;text-align:center;overflow-wrap:anywhere}
 .gallery-viewer .photo-feedback {
-	position:absolute;bottom:calc(56px + var(--rail-bottom));left:50%;transform:translateX(-50%);
-	width:max-content;max-width:90%;padding:7px 12px;border-radius:10px;background:#491e33;color:#ffe1e7;font-size:14px;text-align:center;
+	position:absolute;bottom:74px;left:8%;right:8%;padding:8px;border-radius:12px;
+	color:var(--photo-danger);background:var(--lu-surface);box-shadow:0 4px 20px #0001;text-align:center;
 }
 .gallery-viewer .photo-discussion {
-	display:flex;flex-direction:column;min-width:0;min-height:0;
-	background:linear-gradient(145deg,#1b2b42,#101b30 84%);border-top:1px solid #accfff30;
-	border-radius:24px 24px 0 0;color:#f2f8ff;text-align:left;
+	box-sizing:border-box;display:flex;flex-direction:column;min-width:0;min-height:0;
+	background:var(--photo-sheet);border-top:1px solid var(--photo-line);box-shadow:0 -6px 26px #0b295604;
+	border-radius:26px 26px 0 0;color:var(--lu-ink);text-align:left;overflow:auto;overscroll-behavior:contain;
+	padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
 }
 .gallery-viewer .photo-discussion header {
-	display:flex;flex:none;align-items:center;justify-content:space-between;min-height:54px;
-	padding:0 10px 0 20px;border-bottom:1px solid #bddcff16;
+	display:flex;flex:none;align-items:center;justify-content:space-between;min-height:56px;
+	padding:0 12px 0 20px;border-bottom:1px solid var(--photo-line);
 }
-.gallery-viewer .photo-discussion h2 {margin:0;color:inherit;font:600 17px/1.3 Ubuntu,Roboto,sans-serif;}
-.gallery-viewer .photo-discussion h2 span {margin-left:5px;color:#a8cee7;font-size:14px;font-variant-numeric:tabular-nums;}
-.gallery-viewer .photo-icon,.gallery-viewer .photo-send {
-	display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;
-	border:0;border-radius:14px;color:#d7eeff;background:transparent;cursor:pointer;
+.gallery-viewer .photo-discussion h2 {
+	display:flex;align-items:center;gap:9px;margin:0;color:inherit;font:600 18px/1.3 Ubuntu,Roboto,sans-serif;
 }
-.gallery-viewer .photo-icon .material-icons {font-size:21px;}
-.gallery-viewer .photo-icon:hover {background:#acdfff13;}
+.gallery-viewer .photo-icon {color:var(--lu-muted)}
 .gallery-viewer .photo-discussion-list {
-	min-height:0;flex:1 1 auto;padding:0 14px;overflow:auto;overflow-wrap:anywhere;
-	overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#97c9f155 transparent;
+	box-sizing:border-box;min-height:76px;flex:1 1 0;padding:0 18px;overflow:auto;overflow-wrap:anywhere;
+	overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--photo-line) transparent;
 }
-.gallery-viewer .photo-discussion-list:focus-visible {outline:2px solid #96c8ea77;outline-offset:-3px;}
 .gallery-viewer .photo-quiet {
-	display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:100%;
-	box-sizing:border-box;padding:12px 0;text-align:center;color:#abc1dc;font-size:14px;line-height:1.4;
+	display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+	min-height:100%;box-sizing:border-box;padding:12px 0;text-align:center;color:var(--lu-muted);font-size:14px;
 }
-.gallery-viewer .photo-quiet .material-icons {color:#a7dafa;font-size:26px;}
-.gallery-viewer .photo-quiet strong {color:#eaf6ff;font-size:15px;}
+.gallery-viewer .photo-quiet .material-icons {
+	display:grid;place-items:center;width:44px;height:44px;background:var(--lu-soft);
+	color:var(--lu-accent);font-size:23px;border-radius:16px;margin-bottom:5px;
+}
+.gallery-viewer .photo-quiet strong {color:var(--lu-ink);font-size:16px}
 .gallery-viewer .photo-comment {
-	display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:11px;
-	align-items:start;margin:0;padding:15px 0;border-bottom:1px solid #b5dfff16;
+ --thread:color-mix(in srgb,var(--lu-accent) 28%,var(--photo-sheet));
+ display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:0 10px;
+ position:relative;align-items:start;margin:0;padding:13px 0 0;
+}
+.gallery-viewer .photo-comment:focus {
+ outline:2px solid var(--lu-accent);outline-offset:-2px;border-radius:14px;
+ background:color-mix(in srgb,var(--lu-accent) 7%,var(--photo-sheet));
+}
+.gallery-viewer .photo-text {min-width:0}
+.gallery-viewer .photo-comment:not(:has(.photo-remove-comment)) .photo-text {grid-column:2/-1}
+.gallery-viewer .photo-comment + .photo-comment:not(.is-reply) {border-top:1px solid var(--photo-line)}
+/* Only immediate children get an elbow on the root rail. */
+.gallery-viewer .photo-comment.is-reply {
+ grid-template-columns:28px minmax(0,1fr) auto;padding:4px 0 0 36px;column-gap:8px;
+}
+.gallery-viewer .photo-comment.has-rail::after,
+.gallery-viewer .photo-comment.is-reply::before {
+ content:"";position:absolute;pointer-events:none;left:16px;border-left:1.5px solid var(--thread);
+}
+.gallery-viewer .photo-comment.has-rail::after {top:51px;bottom:0}
+.gallery-viewer .photo-comment.is-reply.has-rail::after {top:0}
+.gallery-viewer .photo-comment.is-reply::before {
+ top:0;height:18px;width:15px;border-bottom:1.5px solid var(--thread);border-bottom-left-radius:14px;
+}
+/* A second, shallow step stays fixed at any further depth. Never draw a
+   connection across an unrelated row. The quote always targets the exact parent. */
+.gallery-viewer .photo-comment.is-nested {padding-left:62px}
+.gallery-viewer .photo-comment.is-nested::before {content:none}
+.gallery-viewer .photo-comment.is-reply:has(+ .is-continuation) .photo-initial::after {
+ content:"";position:absolute;pointer-events:none;left:49px;top:37px;bottom:-18px;width:9px;
+ border-left:1.5px solid var(--thread);border-bottom:1.5px solid var(--thread);
+ border-bottom-left-radius:9px;
+}
+.gallery-viewer .photo-comment.is-nested:has(+ .is-continuation) .photo-initial::after {
+ left:75px;bottom:0;border-bottom:0;border-radius:0;
 }
 .gallery-viewer .photo-initial {
-	display:grid;place-items:center;width:34px;height:34px;font-size:14px;
-	border-radius:50%;color:#e6dcff;background:linear-gradient(145deg,#574883,#344569);box-shadow:inset 0 1px 1px #e4d4ff44;
+	display:grid;place-items:center;width:34px;height:34px;font-weight:600;
+	border-radius:50%;color:var(--lu-accent);background:var(--lu-soft);
 }
-.gallery-viewer .photo-initial.is-mine {background:linear-gradient(145deg,#296971,#24435c);color:#aff7e4;}
-.gallery-viewer .photo-text strong {font-size:13px;color:#aedaff;font-weight:600;}
-.gallery-viewer .photo-text p {white-space:pre-wrap;margin:4px 0 0;color:#edf6ff;font:400 15px/1.45 Ubuntu,Roboto,sans-serif;}
-.gallery-viewer .photo-remove-comment {margin-top:-6px;color:#c3d1e4;}
+.gallery-viewer .is-reply .photo-initial {width:28px;height:28px;font-size:13px}
+.gallery-viewer .photo-initial.is-mine {background:var(--lu-fill);color:var(--lu-on-fill)}
+.gallery-viewer .is-target .photo-initial {outline:2px solid var(--lu-accent);outline-offset:2px}
+.gallery-viewer .photo-byline {display:flex;align-items:center;gap:4px 6px;min-width:0;flex-wrap:wrap}
+.gallery-viewer .photo-text strong {font:650 14px/1.35 system-ui,sans-serif;color:var(--lu-ink);overflow-wrap:anywhere}
+.gallery-viewer .photo-text p {white-space:pre-wrap;margin:2px 0 0;color:var(--lu-ink);font:400 15px/1.38 system-ui,sans-serif}
+.gallery-viewer .photo-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gallery-viewer .photo-target {
+ min-width:0;max-width:100%;flex:1 1 6rem;display:flex;align-items:center;gap:4px;
+ color:var(--lu-muted);text-align:start;font:500 13px/1.3 system-ui,sans-serif;border-radius:9px;
+ margin-block:-8px;
+}
+.gallery-viewer .photo-target i {color:var(--lu-accent);font-size:15px;flex:none}
+.gallery-viewer .photo-target bdi,.gallery-viewer .photo-quote {
+ display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
+}
+.gallery-viewer .photo-target bdi {max-width:65%;flex-shrink:0}
+.gallery-viewer .photo-target .photo-quote {border-inline-start:1px solid var(--thread);padding-inline-start:6px;opacity:.86}
+.gallery-viewer .photo-replying .photo-quote {color:var(--lu-ink);font-size:13px}
+.gallery-viewer .photo-replying div {min-width:0}
+.gallery-viewer .photo-target:is(:hover,:focus-visible) {color:var(--lu-accent);background:var(--lu-soft)}
+.gallery-viewer .photo-reply {color:var(--lu-accent);font-size:13px;font-weight:600}
+.gallery-viewer .photo-replying {display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;color:var(--lu-muted);font-size:14px;}
+.gallery-viewer .photo-replying bdi {color:var(--lu-accent);font-weight:600}
+.gallery-viewer .photo-replying div {overflow-wrap:anywhere;max-height:4.4em;overflow:auto}
+.gallery-viewer .photo-remove-comment {margin-top:-6px}
+.gallery-viewer .photo-remove-comment i,.gallery-viewer .photo-reply-cancel i {font-size:19px}
 .gallery-viewer .photo-confirm {
-	grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:0 10px;
-	margin:8px 0 0;padding:10px 10px 0;background:#ffffff0b;border-radius:14px;color:#ffe9ed;font-size:14px;
+	grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+	padding:12px;margin:0 0 12px;border:1px solid var(--photo-line);background:var(--lu-bg);
+	border-radius:18px;text-align:center;color:var(--lu-ink);font-size:14px;
 }
-.gallery-viewer .photo-confirm span {flex-basis:100%;}
-.gallery-viewer .photo-confirm button {background:none;border:0;color:#b6defb;font:inherit;min-height:44px;cursor:pointer;}
-.gallery-viewer .photo-confirm .photo-yes {color:#ffabb8;font-weight:600;}
-.gallery-viewer .photo-compose {margin:0;padding:10px 14px max(9px,env(safe-area-inset-bottom));border-top:1px solid #badcff1a;}
+.gallery-viewer .photo-confirm span {grid-column:1/-1;font-weight:500}
+.gallery-viewer .photo-confirm button {background:var(--photo-sheet);border-radius:14px;font-weight:600;overflow-wrap:anywhere}
+.gallery-viewer .photo-confirm .photo-yes {background:color-mix(in srgb,var(--photo-danger) 10%,var(--photo-sheet));color:var(--photo-danger)}
+.gallery-viewer .photo-compose .is-error {color:var(--photo-danger)}
+.place-dialog.photo-delete-sheet .place-dialog-body {display:flex;align-items:center;gap:14px}
+.place-dialog.photo-delete-sheet .place-dialog-picture {flex:none;width:68px;height:82px;border-radius:12px;object-fit:cover}
+.place-dialog.photo-delete-sheet .place-dialog-body p {margin:0;overflow-wrap:anywhere;}
+.gallery-viewer .photo-compose {
+	box-sizing:border-box;flex:none;margin:0;padding:8px 14px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--photo-line);
+}
 .gallery-viewer .photo-entry {
-	display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border:1px solid #bfe1ff3d;border-radius:18px;background:#0b1528;
+	display:flex;align-items:center;gap:6px;padding:3px 4px 3px 15px;border-radius:27px;
+	border:1px solid var(--photo-line);background:var(--lu-bg);
 }
-.gallery-viewer .photo-entry:focus-within {border-color:#9aceff;box-shadow:0 0 0 2px #9aceff19;}
+.gallery-viewer .photo-entry:focus-within {border-color:var(--lu-accent);box-shadow:0 0 0 1px var(--lu-accent)}
 .gallery-viewer .photo-entry textarea {
-	flex:1;min-width:0;width:0;resize:none;margin:0;padding:0;border:0;outline:none;
-	background:none;color:#f5fbff;font:400 16px/1.35 Ubuntu,Roboto,sans-serif;
+	display:block;box-sizing:border-box;flex:1;min-width:0;width:0;resize:none;margin:0;padding:11px 0;field-sizing:content;min-height:44px;max-height:90px;
+	border:0;outline:none;background:none;color:var(--lu-ink);font:400 16px/1.35 Ubuntu,Roboto,sans-serif;
 }
-.gallery-viewer .photo-entry textarea::placeholder {color:#9cb7ce;}
-.gallery-viewer .photo-send {background:#acf0df;color:#103846;}
-.gallery-viewer .photo-send:disabled {background:#243649;color:#8198ae;cursor:default;}
-.gallery-viewer .photo-status {display:block;color:#a5e8da;font-size:13px;line-height:1.4;margin-bottom:6px;}
-.gallery-viewer .photo-compose small {display:block;text-align:right;font-size:12px;line-height:1.3;color:#aac0d9;margin-top:4px;font-variant-numeric:tabular-nums;}
-.gallery-viewer .photo-compose .is-error {color:#ffadb9;}
-@media (min-width:860px) and (min-height:480px) {
-	.profile-gallery .gallery-viewer.has-comments[open] {grid-template-columns:minmax(0,1fr) clamp(320px,32vw,420px);grid-template-rows:minmax(0,1fr);--rail-bottom:24px;}
-	.gallery-viewer .photo-discussion {border-radius:0;border:0;border-left:1px solid #c8dfff22;}
-	.gallery-viewer .photo-discussion header {min-height:76px;}
-	.gallery-viewer .photo-discussion-list {padding:0 20px;}
-	.gallery-viewer .photo-compose {padding:16px 20px;}
+.gallery-viewer .photo-entry textarea::placeholder {color:var(--lu-muted);opacity:1}
+.gallery-viewer .photo-send {border-radius:50%}
+.gallery-viewer .photo-send:disabled {background:none;color:var(--lu-muted);cursor:default}
+.gallery-viewer .photo-quiet .photo-retry {color:var(--lu-accent);background:var(--lu-soft);border-radius:20px;padding-inline:16px}
+.gallery-viewer .photo-status {display:block;color:var(--lu-accent);font-size:13px;margin:0 0 6px}
+.gallery-viewer .photo-compose small {display:block;text-align:right;font-size:12px;line-height:1.35;color:var(--lu-muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.gallery-viewer button:focus-visible {outline:2px solid var(--lu-accent);outline-offset:2px}
+.gallery-viewer :is(.gallery-track,.photo-discussion-list):focus-visible {outline:2px solid var(--lu-accent);outline-offset:-3px}
+@media (hover:hover) {
+	.gallery-viewer :is(.gallery-round,.gallery-remove,.photo-icon):enabled:hover {background:var(--lu-soft)}
 }
-@media (max-width:359px) {
-	.gallery-viewer .photo-actions {gap:6px;}
-	.gallery-viewer .photo-actions button {font-size:14px;padding:0 8px;gap:5px;}
+@media (min-width:860px), (min-width:600px) and (orientation:landscape) {
+	.gallery-viewer.has-comments[open] {grid-template-columns:minmax(0,1fr) clamp(285px,36vw,420px);grid-template-rows:minmax(0,1fr)}
+	.gallery-viewer .photo-discussion {border-radius:0;border:0;border-left:1px solid var(--photo-line)}
+	.gallery-viewer .photo-discussion header {min-height:64px}
+	.gallery-viewer .photo-discussion header i {transform:rotate(-90deg)}
+	.gallery-viewer .photo-stage {container-type:inline-size}
 }
-@media (max-height:480px), (max-width:859px) and (max-height:580px) {
-	.profile-gallery .gallery-viewer.has-comments[open] {grid-template-rows:minmax(0,1fr) min(60%,300px);}
-	.profile-gallery .gallery-viewer.has-comments figure {padding-block:6px 62px;}
-	.profile-gallery .gallery-viewer.has-comments .gallery-count,.profile-gallery .gallery-viewer.has-comments .gallery-round.is-close {top:5px;height:40px;}
-	.gallery-viewer .photo-discussion header {min-height:44px;}
-	.gallery-viewer .photo-compose {padding-block:4px;}
+@media (max-width:359px), (max-width:700px) and (orientation:landscape) {
+	.gallery-viewer .photo-actions {gap:5px}
+	.gallery-viewer .photo-actions button {font-size:14px;gap:4px}
+	.gallery-viewer .photo-discussion-list {padding-inline:12px}
 }
+@media (max-height:590px) {
+	.gallery-viewer .photo-toolbar,.gallery-viewer.has-comments .photo-rail {padding-block:4px}
+	.gallery-viewer .photo-discussion header {min-height:44px}
+	.gallery-viewer .photo-compose {padding-block:5px}
+	.gallery-viewer figcaption {padding-top:3px;max-height:24px}
+}
+@media (max-width:599px) and (max-height:465px) {
+	.gallery-viewer.has-comments[open] {grid-template-rows:minmax(104px,1fr) min(69%,282px)}
+	.gallery-viewer.has-comments .photo-stage {grid-template-rows:44px minmax(0,1fr) 48px}
+	.gallery-viewer.has-comments :is(.photo-toolbar,.photo-rail) {padding-block:0}
+}
+/* Allow space for a reply target, draft, status and counter on a short screen. */
+@media (max-width:599px) and (max-height:700px) {
+	.gallery-viewer.has-comments[open]:has(.photo-replying,.photo-status.is-error) {
+		grid-template-rows:minmax(108px,1fr) min(65%,346px);
+	}
+	.gallery-viewer .photo-compose textarea {max-height:68px}
+}
+.gallery-viewer .photo-compose .photo-entry textarea:focus-visible {outline:none!important;box-shadow:none!important}
+html.lup-short-keyboard .gallery-viewer .photo-discussion-list {min-height:44px}
+html.lup-soft-keyboard-open .gallery-viewer.has-comments[open]:has(textarea:focus) {
+	grid-template-columns:minmax(0,1fr);grid-template-rows:0 minmax(0,1fr);
+}
+html.lup-soft-keyboard-open .gallery-viewer.has-comments:has(textarea:focus) .photo-stage {visibility:hidden;overflow:hidden}
 @media (prefers-reduced-motion:reduce) {
-	.profile-gallery .gallery-viewer[open],.profile-gallery .gallery-viewer[open] .gallery-track,
-	.profile-page .profile-heart-stat .profile-up-pull-lever {animation:none;transition:none;}
+	.profile-page .profile-heart-stat .profile-up-pull-lever {animation:none;transition:none}
 }

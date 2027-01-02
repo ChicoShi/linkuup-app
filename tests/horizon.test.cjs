@@ -10,7 +10,7 @@ const page = read(backend ? 'thm/lup/UI/tpl/page_html.php' : 'index_debug.php');
 const initial = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes('window.LinkUUpTheme'))[1];
 const legacy = backend ? 'linkuup.backend.theme' : 'linkuup.app.theme';
 const mode = backend ? 'lupTheme' : 'theme';
-function mount({host, blocked, values={}, cookie='', motion=false, fail=false}={}) {
+function mount({host, blocked, readOnly, values={}, cookie='', motion=false, fail=false}={}) {
     const changes = [], handlers = {}, attributes = {}, classes = new Set();
     if (backend) classes.add('lup-backend-ui');
     const root = {lang:'de', dataset:{}, style:{setProperty(){},removeProperty(){}},
@@ -21,7 +21,7 @@ function mount({host, blocked, values={}, cookie='', motion=false, fail=false}={
     const document = {documentElement:root, querySelector(){}, addEventListener:on,
         createElement:()=>control, body:{append(){}},
         get cookie(){if (blocked) throw Error();return cookie;},
-        set cookie(value){if (blocked) throw Error();changes.push(value);cookie=value.split(';')[0];}};
+        set cookie(value){if (blocked) throw Error();if(readOnly) return;changes.push(value);cookie=value.split(';')[0];}};
     let element;
     const context = {
         location:{protocol:'https:',hostname:host||((backend?'backend':'app')+'.www.linkuup.de')},
@@ -39,10 +39,12 @@ function mount({host, blocked, values={}, cookie='', motion=false, fail=false}={
     vm.createContext(context);
     vm.runInContext(initial,context);
     const first = root.dataset[mode];
+    const tone = root.dataset.lupAccent;
     vm.runInContext(read('js/lup-horizon.js'),context);
     if (backend) context.LinkUUpSky.mount(control, 'de');
     else element.connectedCallback();
-    return {get mode(){return root.dataset[mode];},first,changes,attributes,classes,handlers,
+    return {get mode(){return root.dataset[mode];},first,tone,accent:context.LinkUUpAccent,
+        get current(){return root.dataset.lupAccent;},changes,attributes,classes,handlers,
         toggle:()=>control.onclick(), revisit(value){cookie=value;handlers.pageshow({persisted:true});}};
 }
 test('first paint honours existing preference, ignores invalid data and does not write',()=>{
@@ -82,4 +84,88 @@ test('blocked storage and a failed snapshot still leave a usable switch',()=>{
     assert.ok(!ui.classes.has('lup-turning'));
     ui.toggle();
     assert.equal(ui.mode,'dark');
+});
+
+test('explicit device colour is independent of mode and may be reset to Mix',()=>{
+    const values={'lup.ui.accent.v1':'sunset'};
+    const ui=mount({values,cookie:'x=y; linkuup_accent=iris; linkuup_theme=light'});
+    assert.equal(ui.tone,'iris');
+    const seen=[];
+    const off=ui.accent.subscribe((value,temporary)=>seen.push([value,temporary]));
+    ui.revisit('linkuup_theme=light; linkuup_accent=mint');
+    assert.equal(ui.current,'mint');
+    ui.handlers.focus();
+    off();
+    ui.revisit('linkuup_accent=auto');
+    assert.equal(ui.current,undefined);
+    assert.deepEqual(seen,[['iris',false],['mint',false]]);
+    assert.equal(ui.mode,'light');
+    assert.deepEqual(ui.changes,[]);
+    ui.accent.choose('iris');
+    assert.equal(ui.changes.length,backend?0:1);
+    if (!backend) {
+        assert.match(ui.changes[0],/^linkuup_accent=iris; Domain=www\.linkuup\.de; Path=\/; Max-Age=15552000; Secure; SameSite=Lax$/);
+        assert.equal(values['lup.ui.accent.v1'],'iris');
+        ui.accent.choose('auto');
+        assert.equal(ui.current,undefined);
+        assert.match(ui.changes[1],/^linkuup_accent=auto;/);
+    }
+});
+test('unknown tones, lookalike domains and storage failures are isolated',()=>{
+    const values={'lup.ui.accent.v1':'mint'};
+    const ui=mount({values,host:'app.www.linkuup.de.invalid',cookie:'linkuup_accent=sunset'});
+    assert.equal(ui.tone,'mint');
+    values['lup.ui.accent.v1']='iris';
+    ui.handlers.storage({key:'lup.ui.accent.v1'});
+    assert.equal(ui.current,'iris');
+    ui.accent.choose('iris; Domain=invalid');
+    ui.accent.choose('sunset');
+    assert.deepEqual(ui.changes,[]);
+    assert.equal(ui.current,backend?'iris':'sunset');
+    const blocked=mount({blocked:true});
+    blocked.accent.choose('iris');
+    blocked.handlers.focus();
+    assert.equal(blocked.current,backend?undefined:'iris');
+    assert.equal(mount({cookie:'linkuup_accent=sunsetX'}).tone,undefined);
+});
+
+test('read-only cookies cannot undo a choice on focus or claim a cross-host update',()=>{
+    const ui=mount({readOnly:true,cookie:'linkuup_theme=dark; linkuup_accent=iris'});
+    ui.toggle();
+    ui.handlers.focus();
+    assert.equal(ui.mode,'light');
+    if (!backend) {
+        const flags=[];
+        ui.accent.subscribe((tone,temp,shared)=>flags.push([tone,temp,shared]));
+        ui.accent.choose('mint');
+        ui.handlers.focus();
+        assert.equal(ui.current,'mint');
+        assert.deepEqual(flags,[['iris',false,true],['mint',true,false]]);
+        const local=mount({readOnly:true});
+        local.accent.subscribe((tone,temp,shared)=>flags.push([tone,temp,shared]));
+        local.accent.choose('sunset');
+        assert.deepEqual(flags.pop(),['sunset',false,false]);
+    }
+});
+
+if (!backend) test('all device accents survive the next first paint, independent of the public profile', () => {
+    const values = {};
+    const host = 'app.localhost';
+    const ui = mount({values, host});
+    const tones = ['auto', 'mint', 'sunset', 'iris', 'azure', 'honey', 'berry', 'forest'];
+    assert.deepEqual([...ui.accent.tones], tones);
+    for (const id of [...tones.slice(1), 'auto']) {
+        const attr = id === 'auto' ? undefined : id;
+        ui.accent.choose(id);
+        assert.equal(ui.current, attr);
+        assert.equal(mount({values, host}).tone, attr);
+        assert.equal(mount({cookie:'linkuup_accent=' + id}).tone, attr);
+    }
+    assert.equal(mount({cookie:'linkuup_accent=forest2'}).tone, undefined);
+    for (const lang of ['de', 'en', 'ko']) {
+        const strings = JSON.parse(read('locale/locale-' + lang + '.json'));
+        const labels = tones.map(id => strings['UI_TONE_' + id]);
+        assert.ok(labels.every(label => label?.trim()));
+        assert.equal(new Set(labels).size, tones.length);
+    }
 });

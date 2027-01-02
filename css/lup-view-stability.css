@@ -7,8 +7,18 @@ body > [ng-view].ng-leave {
   pointer-events: none;
   display: none;
 }
-.profile-journal .profile-portrait > .profile-portrait-image.ng-leave {
-  display: none;
+/* Keep the same physical slots through cold includes and Angular's teardown.
+   No other-person action or additional portrait row while identity resolves. */
+.profile-journal .inc-top-profile {
+  flex: none;
+  min-height: 60px;
+  min-height: calc(52px + max(8px, env(safe-area-inset-top)));
+}
+.profile-journal .inc-top-profile > ng-include {display:block}
+.profile-journal .profile-view-action {display:grid;flex:0 0 44px;height:44px}
+.profile-journal :is(.profile-view-action,.profile-portrait-image) > * {grid-area:1/1}
+.profile-journal :is(.profile-view-action,.profile-portrait-image,.profile-status-slot) > .ng-leave {
+  display:none !important;
 }
 
 .lup-avatar > .lup-avatar-placeholder {
@@ -39,4 +49,101 @@ body > [ng-view].ng-leave {
 body > :is(ng-view,[ng-view]).ng-leave > :is(.lup-place,.navigator-view,.profile-page,.auth-shell) {
   display:none;
   pointer-events:none;
+}
+
+/* Hide the previous route immediately, including its fixed-position children.
+   A cached route completes in the same digest, without a spinner flash. */
+body > .lup-previous-view,
+body:is(.lup-changing-view,.lup-awaiting-session) > :is(ng-view,[ng-view]),
+body > :is(.lup-route-message,.lup-session-stage,.lup-loading).ng-leave,
+body.lup-awaiting-session > .lup-loading { display:none !important; }
+.lup-session-stage {
+  display:flex;
+  width:100%;
+  height:100%;
+  min-height:0;
+}
+.lup-session-stage .session-settings {align-items:center;justify-content:center;overflow:auto}
+.lup-session-stage .session-settings .auth-panel {max-width:28rem}
+.lup-route-message {
+  position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:16px;padding:24px;
+  background:var(--lu-bg);color:var(--lu-ink);text-align:center;
+}
+.lup-route-message button, .navigator-view .nav-empty .nav-retry {
+  border:0;border-radius:14px;padding:12px 20px;min-height:44px;
+  background:var(--lu-fill);color:var(--lu-on-fill);font:inherit;
+}
+/* Reserve the normal size while nested controls and profile status arrive.
+   Larger labels and multiline status messages are free to grow. */
+.login.entry-view .entry-code {min-height:146px}
+.login.entry-view .entry-challenge {min-height:62px}
+/* ngClass can lag one frame behind ngIf. Derive the number of columns
+   from the actions in this frame, including Chat on other profiles. */
+.profile-journal.profile-page .user-top-information .countitems {
+  grid-template-columns:none;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0, 1fr);
+}
+.profile-journal.profile-page .user-top-information .countitem {justify-content:flex-start}
+.profile-journal.profile-page .user-top-information .countitem .item {
+  white-space:normal;
+  overflow-wrap:anywhere;
+  max-width:100%;
+  text-align:center;
+}
+/* Reserve two ordinary lines for the asynchronously filtered status.
+   Never hide overflow or constrain the height of longer text. */
+.profile-journal .profile-status-slot {
+  display:grid;
+  align-items:center;
+  min-height:max(44px, 2.9em);
+  font-size:14px;
+}
+.profile-journal .profile-portrait .profile-status-slot .profile-status-line {
+  padding-block:0;
+}
+
+.profile-status-copy > span {display:block}
+.profile-status-slot .profile-status-toggle {display:none}
+.profile-status-slot.has-detail {grid-template-columns:minmax(0,1fr) 44px}
+.profile-status-slot.can-fold:not(.is-expanded) .profile-status-copy {
+  max-height:2.9em;
+  overflow:hidden;
+}
+.profile-status-slot.has-detail .profile-status-toggle {
+  display:grid;
+  place-items:center;
+  align-self:start;
+  width:44px;
+  height:44px;
+  padding:0;
+  color:var(--ink-action);
+  background:none;
+  border:0;
+  border-radius:50%;
+  cursor:pointer;
+}
+.profile-status-toggle:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+.profile-status-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+
+.lup-voices-retry {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 12px;
+  padding:12px 0;
+  font-size:14px;
+  color:var(--lu-ink);
+}
+.lup-voices-retry button {
+  min-height:44px;
+  padding:0 16px;
+  border:0;
+  border-radius:14px;
+  background:var(--lu-fill);
+  color:var(--lu-on-fill);
+  font:inherit;
+  font-weight:600;
+  cursor:pointer;
 }

@@ -60,7 +60,7 @@ function visitorSetup(clock,timeout){
  const user={id:()=>2,isSelf:()=>false,isMember:()=>true,isFriend:()=>!!user.JSON.relationship,JSON:{relationship:null}};
  const room={USERS:[own,user],inChatRange:()=>state.range,isSelfInRoom:()=>state.joined};
  s.data.room=room;s.data.user=own;s.gotoProfile=()=>state.calls.push('profile');s.gotoQuery=()=>state.calls.push('chat');
- const friends={};for(const method of ['addFriend','cancelFriendRequest','acceptFriendRequest','denyFriendRequest','removeFriend'])friends[method]=()=>{state.calls.push(method);return Promise.resolve()};
+ const friends={needsCheck(user){return !!this.unconfirmed?.[user.id()]}};for(const method of ['addFriend','cancelFriendRequest','acceptFriendRequest','denyFriendRequest','removeFriend'])friends[method]=()=>{state.calls.push(method);return Promise.resolve()};
  controller('js/pages/location/lup-location.js','LocationCtrl',{$scope:s,$timeout:timeout,RoomSrvc:{BLANK_ROOM:room},PositionSrvc:{hasPosition:()=>state.gps},FriendSrvc:friends},clock);
  s.data.roomReady=true;return {s,state,user,room,friends};
 }
@@ -100,7 +100,7 @@ function requestSetup(sendBinary){
  const context=vm.createContext({console:{log(){}},window:{t:key=>key},GWS_Message:Message,
   angular:{noop(){},module:()=>({service(n,fn){ctor=fn}})}});
  vm.runInContext(fs.readFileSync(path.join(root,'js/service/lup-friend-service.js'),'utf8'),context);
- const service=new ctor({},{sendBinary},{showMessage(){}},{},{withUser:()=>Promise.resolve()});
+ const service=new ctor({reject:Promise.reject.bind(Promise)},{sendBinary},{showMessage(){}},{},{withUser:()=>Promise.resolve()});
  Object.assign(setup.friends,service);
  function advance(ms){
   now+=ms;
@@ -157,4 +157,31 @@ test('A confirmation opened on site cannot remove a friend after leaving',async(
  service.reallyRemoveFriend=()=>calls.push('remove');let onSite=true;
  const operation=service.removeFriend({id:()=>2},()=>onSite);onSite=false;confirm();
  assert.equal(await operation,null);assert.deepEqual(calls,[]);
+});
+
+test('Visitor status after disconnect requires a manual read and cannot become a cancellation on double tap',async()=>{
+ const {s,user,state,friends,advance}=requestSetup(()=>Promise.reject('err_websocket_connection'));
+ let reads=0;
+ friends.checkStatus=async person=>{
+  assert.equal(person,user);
+  reads++;
+  delete friends.unconfirmed[user.id()];
+  user.JSON.relation_pending=1;
+ };
+ await s.changeVisitorFriend(user);
+ assert.equal(s.visitorFriendState(user),'unknown');
+ await s.changeVisitorFriend(user);
+ assert.equal(reads,0);
+ advance(350);
+ state.range=false;
+ await s.changeVisitorFriend(user);
+ state.range=true;
+ await s.changeVisitorFriend(user,'decline');
+ assert.equal(reads,0);
+ await s.changeVisitorFriend(user);
+ assert.equal(reads,1);
+ assert.equal(s.visitorFriendState(user),'pending');
+ assert.equal(s.changeVisitorFriend(user),undefined);
+ advance(350);
+ assert.equal(s.visitorActionPending[user.id()],undefined);
 });

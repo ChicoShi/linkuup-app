@@ -1,5 +1,5 @@
 /* Studio · Einstellungen und Lesefenster. Material hängt die Listen direkt an body. */
-:is(.place-settings-scroll, .place-settings-select, .gallery-viewer, .place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header), .studio-menu)) {
+:is(.place-settings-scroll, .place-settings-select, .place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header), .studio-menu)) {
   --ctl-base: var(--lup-night, #0d1d35);
   --ctl-glass: #193450;
   --ctl-text: #f2f8ff;
@@ -15,7 +15,7 @@
     radial-gradient(circle at 73% 50%, var(--ctl-ok) 2px, transparent 2.8px),
     linear-gradient(90deg, transparent, var(--ctl-ice), var(--ctl-ok), transparent) center / 100% 1px no-repeat;
 }
-html[data-theme="light"] :is(.place-settings-scroll, .place-settings-select, .gallery-viewer, .place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header), .studio-menu)) {
+html[data-theme="light"] :is(.place-settings-scroll, .place-settings-select, .place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header), .studio-menu)) {
   --ctl-base: #f0f7ff;
   --ctl-glass: #fff;
   --ctl-text: #102b46;
@@ -126,8 +126,7 @@ html[data-theme="light"] .place-settings .lup-setting-input input {color-scheme:
 /* Lichtlinie auf dem Fenster, unabhängig vom scrollbaren Inhalt. */
 .place-settings .lup-choice-dialog,
 body .md-dialog-container > md-dialog.place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header)),
-.md-select-menu-container.place-settings-select md-select-menu,
-.gallery-viewer .photo-discussion {
+.md-select-menu-container.place-settings-select md-select-menu {
   background: var(--ctl-panel);
   color: var(--ctl-text);
   border-color: var(--ctl-edge);
@@ -135,7 +134,6 @@ body .md-dialog-container > md-dialog.place-dialog:is(.control-sheet, .place-leg
 }
 .place-settings .lup-choice-dialog::before,
 .md-dialog-container > .place-dialog:is(.control-sheet, .place-legal-dialog, .is-message:has(> .place-dialog-header))::before,
-.gallery-viewer .photo-discussion header::before,
 .place-settings-select md-select-menu::before {
   content: "";
   position: absolute;
@@ -216,39 +214,14 @@ body .md-dialog-container > md-dialog.place-dialog:is(.control-sheet, .place-leg
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ctl-alert) 32%, transparent);
 }
 .place-dialog:is(.control-sheet, .is-message:has(> .place-dialog-header)) .place-dialog-actions button.place-dialog-primary {border-radius: 17px;}
-.gallery-viewer .photo-discussion header {position: relative; border-color: var(--ctl-edge);}
-.gallery-viewer .photo-discussion :is(.photo-quiet, .photo-compose small, .photo-icon) {color: var(--ctl-sub);}
-.gallery-viewer .photo-discussion :is(.photo-text strong, h2 span, .photo-quiet i) {color: var(--ctl-ice);}
-.gallery-viewer .photo-discussion :is(.photo-text p, .photo-quiet strong, .photo-entry textarea) {color: var(--ctl-text);}
-.gallery-viewer .photo-discussion .photo-entry {background: var(--ctl-glass); border-color: var(--ctl-edge);}
-.gallery-viewer .photo-discussion .photo-entry textarea::placeholder {color: var(--ctl-sub);}
-.gallery-viewer .photo-discussion .photo-send:enabled,
-.gallery-viewer .photo-actions .photo-comments-toggle[aria-expanded=true] {background: var(--ctl-selected); color: #0d1d35;}
-.gallery-viewer .photo-discussion .photo-status {color: var(--ctl-ok);}
-.gallery-viewer .photo-discussion .photo-confirm {
-  color: var(--ctl-text);
-  background: var(--ctl-glass);
-  box-shadow: inset 0 0 0 1px var(--ctl-edge);
-}
-.gallery-viewer .photo-discussion .photo-confirm button {color: var(--ctl-ice);}
-.gallery-viewer .photo-discussion :is(.photo-confirm .photo-yes, .photo-status.is-error) {color: var(--ctl-alert);}
-.gallery-viewer .photo-stage :is(.gallery-round, .gallery-count, .photo-comments-toggle) {
-  background: #193450ed;
-  color: #e4f3ff;
-  box-shadow: inset 0 0 0 1px #a7d6ff40;
-}
-.gallery-viewer .photo-stage .gallery-remove {background: #0d1d35; color: #ffad98;}
-
 /* Tastatur und kurze Orientierung. Bestehende Material-Sperre gegen Doppeltippen bleibt erhalten. */
 .place-settings .place-shell .lup-settings-list :is(button,input,textarea,md-select,md-switch):focus-visible,
 .place-dialog:is(.control-sheet,.place-legal-dialog,.is-message:has(> .place-dialog-header),.studio-menu) :is(button,a,md-dialog-content):focus-visible,
-.gallery-viewer .photo-discussion :is(button,textarea,.photo-discussion-list):focus-visible,
 .md-select-menu-container.place-settings-select md-select-menu md-content md-option:focus-visible {
   outline: 2px solid var(--ctl-ice);
   outline-offset: 2px;
 }
 .place-dialog.place-legal-dialog md-dialog-content:focus-visible,
-.gallery-viewer .photo-discussion .photo-discussion-list:focus-visible,
 .md-select-menu-container.place-settings-select md-select-menu md-content md-option:focus-visible {outline-offset: -3px;}
 .md-select-menu-container.place-settings-select md-select-menu md-content md-option[selected]:focus-visible {outline-color: #0d1d35;}
 @media (prefers-reduced-motion: no-preference) {
@@ -257,7 +230,6 @@ body .md-dialog-container > md-dialog.place-dialog:is(.control-sheet, .place-leg
     to {opacity: 1; transform: none;}
   }
   .place-settings .lup-choice-dialog[open],
-  .gallery-viewer .photo-discussion,
   .md-dialog-container > md-dialog:is(.control-sheet,.place-legal-dialog,.is-message:has(> .place-dialog-header),.studio-menu).md-transition-in:not(.md-transition-in-remove) {
     animation: ctl-enter var(--lup-turn, 180ms) var(--lup-ease, ease-out) both;
   }

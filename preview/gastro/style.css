@@ -50,7 +50,7 @@ button{border-radius:10px}.tabs{gap:24px;margin:12px 0 20px}.tabs button.active{
 .category{margin-top:0}.section-title{margin:14px 0 0}.dish,.embedded .dish{padding:19px 0}.dish h3{letter-spacing:.05px}.dish .price{display:block;margin-top:8px}.allergen{font-size:12px}
 .checkout-heading small,.receipt-label{font-size:10px;letter-spacing:1.2px;color:var(--muted)}.checkout-heading h2{font-size:24px;margin:8px 0 14px}.payment-summary{display:grid;grid-template-columns:1fr auto;gap:10px 12px;font-size:12px;padding:17px 0;border-bottom:1px solid var(--line);margin-top:8px}.payment-summary span{color:var(--muted)}.payment-summary b{font-weight:500}.checkout-note{margin-top:14px!important}
 .receipt-label{margin-bottom:15px}.receipt{padding:22px}.receipt-items{padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.receipt-items>div{display:flex;justify-content:space-between;gap:15px;font-size:13px;margin:8px 0}.receipt-items b{font-weight:500;white-space:nowrap}.receipt-contact{display:flex;width:100%;justify-content:space-between;align-items:center;background:transparent;font-size:12px}.receipt-contact .ico{width:18px;height:18px}
-.order-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:22px 0 25px;padding:0;gap:4px}.order-progress li{display:flex;flex-direction:column;gap:8px;position:relative;color:#7d8da3}.order-progress li:after{content:'';position:absolute;top:11px;left:29px;right:5px;height:1px;background:#405166}.order-progress li:last-child:after{display:none}.order-progress li>span{width:23px;height:23px;border-radius:50%;border:1px solid #52627a;display:grid;place-items:center;font-size:10px}.order-progress small{font-size:9px;color:inherit}.order-progress .reached{color:#c7deef}.order-progress .reached>span{background:#b7d1e8;color:#162434;border-color:#b7d1e8}.order-progress .reached:after{background:#b7d1e8}
+.order-progress{display:flex;flex-wrap:wrap;list-style:none;margin:22px 0 25px;padding:0;gap:14px 4px}.order-progress li{display:flex;flex-direction:column;gap:8px;position:relative;color:#7d8da3}.order-progress li:after{content:'';position:absolute;top:11px;left:29px;right:5px;height:1px;background:#405166}.order-progress li:last-child:after{display:none}.order-progress li>span{width:23px;height:23px;border-radius:50%;border:1px solid #52627a;display:grid;place-items:center;font-size:10px}.order-progress small{font-size:9px;color:inherit}.order-progress .reached{color:#c7deef}.order-progress .reached>span{background:#b7d1e8;color:#162434;border-color:#b7d1e8}.order-progress .reached:after{background:#b7d1e8}
 
 .order-history{margin:22px 0}.order-history summary{padding:14px 0;font-size:12px;color:var(--muted);cursor:pointer}.order-history summary span{float:right}.order-history .receipt{margin-top:14px}
 #dialog-body .cart-row{padding:10px 0}#dialog-body .qty{margin-top:6px}#dialog-body .total{margin-top:16px}#dialog-body .balance-strip{padding:10px 0;margin:8px 0 14px}#dialog-body .balance-strip b{font-size:18px}#dialog-body .payment-summary{padding:12px 0;gap:8px}#dialog-body .preview-note{margin:7px 0!important}#submit-order,#checkout-topup{position:sticky;bottom:0;z-index:2;}
@@ -260,7 +260,7 @@ dialog p {margin:10px 0;font-size:14px;line-height:1.55;color:#c9d8ec;}
   --tint:#87ceff15; --edge:#9ad5ff50; --focus:#b9edff;
 }
 @media (prefers-color-scheme:light) {
-  :root, body.embedded {
+  :root:not([data-theme]), :root:not([data-theme]) body.embedded {
     color-scheme:light;
     --bg:#f4f8fc; --panel:#fff; --raised:#e8f2fc; --line:#24496e33;
     --ink:#0d2642; --muted:#435f79; --ice:#14578b; --mint:#006655; --warn:#9b3928;
@@ -268,6 +268,19 @@ dialog p {margin:10px 0;font-size:14px;line-height:1.55;color:#c9d8ec;}
     --glass:linear-gradient(140deg,#fff,#edf6fe); --shade:#12365810;
     --tint:#2676ae10; --edge:#3164884d; --focus:#004e8f;
   }
+}
+/* An embedded menu has an explicit app mode. Standalone previews keep the device setting. */
+/* Keep the original blue at night until a personal accent is selected. */
+:root[data-theme=dark][data-lup-accent], :root[data-theme=dark][data-lup-accent] body.embedded {
+  --accent:var(--lu-accent,#a7d6ff);
+}
+:root[data-theme=light], :root[data-theme=light] body.embedded {
+  color-scheme:light;
+  --bg:var(--lu-bg,#f4f8fc); --panel:#fff; --raised:var(--lu-soft,#e8f2fc); --line:var(--lu-line,#24496e33);
+  --ink:var(--lu-ink,#0d2642); --muted:var(--lu-muted,#435f79); --ice:var(--lu-accent,#14578b);
+  --mint:#006655; --warn:#9b3928; --accent:var(--lu-accent,#155988); --on-accent:#fff;
+  --glass:linear-gradient(140deg,#fff,var(--bg)); --shade:#12365810;
+  --tint:#2676ae10; --edge:#3164884d; --focus:var(--lu-accent,#004e8f);
 }
 html {scroll-padding:16px 0 106px; scrollbar-gutter:stable;}
 html:has(dialog[open]) {overflow:hidden;}
@@ -347,7 +360,8 @@ body .wrap :is(.linkbtn,.backlink,.receipt-contact) {color:var(--ice);min-height
 body .wrap :is(.badge,.step-mark) {background:var(--tint);border-color:var(--edge);color:var(--ice);font-size:12px;}
 body .wrap :is(.green,[data-status="delivered"] .badge,.receipt-label),.wrap .order-progress .reached small {color:var(--mint);}
 body .wrap :is(.paused,[data-target="cancelled"],[data-status="cancelled"] .badge),#dialog-body #confirm-transition {color:var(--warn);}
-.wrap .order-progress li {min-width:0;}
+/* Keep the label with its step when large text requires another row. */
+.wrap .order-progress li {flex:1 0 max-content;min-width:0;max-width:100%;}
 .wrap .order-progress li small {font-size:11px;}
 .wrap .order-progress .reached>span {background:var(--mint);color:var(--bg);border-color:transparent;}
 .wrap .order-progress .reached:after {background:var(--mint);}
@@ -375,6 +389,7 @@ body .wrap :is(.paused,[data-target="cancelled"],[data-status="cancelled"] .badg
 body .wrap .empty-order,.wrap .muted,.wrap .empty,.cart>p,.status-note {color:var(--muted);}
 body .wrap .empty-order {padding:25px 12px;line-height:1.6;border-color:var(--line);background:var(--tint);}
 body .wrap .status-note {background:var(--tint);color:var(--warn);border-color:var(--line);}
+body .wrap .location-status.is-ready {color:var(--mint);border-color:currentColor;}
 
 
 /* Ein fester Kopf. Nur der Inhalt rollt, Meldungen stehen neben der Rollfläche. */
@@ -507,3 +522,54 @@ body .wrap .dish .add.is-chosen:hover,body .wrap button.primary:enabled:hover {
   overscroll-behavior:contain;
 }
 #dialog-body .order-conversation:focus-visible {outline:2px solid var(--ice);outline-offset:1px;}
+
+/* Simi design candidate: wide service board, same chronology and controls. */
+body .operator-workspace #edit-form label:has(input[type=checkbox]),
+#dialog-body #edit-form label:has(input[type=checkbox]) {
+  display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 0;cursor:pointer;
+}
+#dialog-body #edit-form input[type=checkbox] {flex:none;width:24px;height:24px;margin:0;accent-color:var(--ice);}
+@media (min-width:760px) {
+  body.embedded .wrap.operator-workspace:has(.order-queue),
+  body .wrap.operator-workspace:has(.order-queue) {max-width:1320px;padding-inline:clamp(20px,3vw,40px);padding-bottom:40px;}
+  body .wrap.operator-workspace:has(.order-queue) :is(.service-status,.stats,#order-sync,.order-queue,.order-history) {max-width:none;}
+  body .operator-workspace .order-queue {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;}
+  body .operator-workspace .order-queue :is(.queue-heading,.empty-order) {grid-column:1/-1;}
+  body .operator-workspace .queue-heading {margin:8px 0 0;}
+  body .operator-workspace .queue-ticket {display:flex;flex-direction:column;margin:0;min-width:0;padding:16px;}
+  body .operator-workspace .queue-ticket ul {margin:10px 0;padding:8px 0;}
+  body .operator-workspace .queue-ticket .ticket-total {margin:12px 0 0;}
+  body .operator-workspace .queue-ticket .ticket-actions {margin-top:auto;padding-top:13px;}
+  body .operator-workspace .queue-ticket .ticket-actions button { min-width:0;overflow-wrap:anywhere;}
+  body .operator-workspace .queue-ticket>[data-target=cancelled] {align-self:flex-start;max-width:100%;margin-top:4px;}
+}
+@media (min-width:1180px) {
+  body .operator-workspace .order-queue {grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (min-width:760px) {
+  body .wrap.operator-workspace:has(.order-queue) .board-header {margin-bottom:10px;padding-bottom:12px;}
+  body .wrap.operator-workspace:has(.order-queue) .operator-tabs {margin:4px 0 9px;}
+  body .wrap.operator-workspace:has(.order-queue) #order-sync {min-height:20px;margin-block:0;}
+  body .wrap.operator-workspace:has(.order-queue) .service-status {min-height:44px;margin-block:5px;}
+  body .wrap.operator-workspace:has(.order-queue) .stats {margin-block:8px 14px;padding-block:12px;}
+}
+
+.wrap.operator-workspace .setup-panel > .eyebrow {color:var(--ink);font-size:12px;line-height:1.4;overflow-wrap:anywhere;}
+
+/* Enge Betreiberansicht: den drei Beschriftungen Platz nach Inhalt geben. */
+@media (max-width:340px) {
+  .wrap.operator-workspace .operator-tabs {grid-auto-columns:minmax(0,auto);}
+  .wrap.operator-workspace .operator-tabs button {padding-inline:1px;hyphens:auto;}
+}
+
+/* Erste Auftragsreihe auch auf flacheren großen Bildschirmen im Blick. */
+@media (min-width:1180px) and (max-height:840px) {
+  body.embedded .wrap.operator-workspace:has(.order-queue) {padding-top:12px;}
+  body .wrap.operator-workspace:has(.order-queue) .board-header {margin-block:0 6px;padding-bottom:8px;}
+  body .wrap.operator-workspace:has(.order-queue) .operator-tabs {margin-block:0 4px;}
+  body .wrap.operator-workspace:has(.order-queue) .service-status {margin-block:0;}
+  body .wrap.operator-workspace:has(.order-queue) .stats {margin-block:4px 10px;padding-block:8px;}
+  body .operator-workspace .order-queue {row-gap:12px;}
+  body .operator-workspace .queue-heading {margin-top:0;}
+  body .operator-workspace .queue-ticket ul {margin-block:8px;padding-block:4px;}
+}

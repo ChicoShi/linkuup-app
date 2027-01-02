@@ -233,67 +233,14 @@ md-input-container:not(.md-input-invalid).md-input-focused label {
 
 
 
-.check{
-  cursor: pointer;
-  position: relative;
-  margin: auto;
-  width: 18px;
-  height: 18px;
-  float: left;
-  -webkit-tap-highlight-color: transparent;
-  transform: translate3d(0,0,0);
-} 
-.check:before{
-    content: "";
-    position: absolute;
-    top: -15px;
-    left: -15px;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: rgba(#223254,.03);
-    opacity: 0;
-    transition: opacity .2s ease;
-} 
-.check svg{
-    position: relative;
-    z-index: 1;
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke: #C8CCD4;
-    stroke-width: 1.5;
-    transform: translate3d(0,0,0);
-    transition: all .2s ease;
+/* Single contour: 71% rounded box, 29% tick. The native checkbox stays focusable. */
+.check {cursor:pointer;-webkit-tap-highlight-color:transparent}
+.check svg {fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.check path {stroke-dasharray:71 110;stroke-dashoffset:0}
+#cbx:checked + .check path {stroke-dasharray:29.2 110;stroke-dashoffset:-70.8;stroke-width:2.7}
+@media (prefers-reduced-motion:no-preference) {
+ .check path {transition:stroke-dashoffset 235ms cubic-bezier(.36,0,.24,1),stroke-dasharray 235ms cubic-bezier(.36,0,.24,1)}
 }
-.check path{
-      stroke-dasharray: 60;
-      stroke-dashoffset: 0;
-}
-.check polyline {
-      stroke-dasharray: 22;
-      stroke-dashoffset: 66;
-}
-.check:hover:before{
-      opacity: 1;
-}
-.check:hover svg{
-      stroke: #4285F4;
-}
-
-#cbx:checked + .check svg{
-    stroke: rgb(57,73,171);
-}
-#cbx:checked + .check path{
-      stroke-dashoffset: 60;
-      transition: all .3s linear;
-}
-#cbx:checked + .check polyline{
-      stroke-dashoffset: 42;
-      transition: all .2s linear;
-      transition-delay: .15s;
-}
-
 :focus{
 	outline:none;
 }
@@ -522,8 +469,7 @@ section.login md-content {
 .auth-panel .tos-line { height:auto; min-height:56px; margin:0 0 12px; }
 .auth-panel .tos-line span { padding-left:31px; color:#aebbd0; font-size:11px; line-height:1.5; }
 .auth-panel .lup-tos-line a { color:#a7d8f8; }
-.auth-panel .check svg { stroke:#a8bdd4; }
-.auth-panel #cbx:checked + .check svg { stroke:#9bd6ff; }
+
 .auth-legal {
 	grid-column:1 / -1;
 	display:flex;
@@ -551,3 +497,251 @@ section.login md-content {
 	.auth-legal { min-height:55px; }
 }
 @media (prefers-reduced-motion:reduce) { .auth-route-light,.auth-route-point { animation:none; } }
+
+/* The login is complete. These two actions remain available without any route. */
+.login.auth-shell.session-settings { height:100%; min-height:0; width:100%; overflow:auto; background:var(--lu-bg,#101522); }
+.login.auth-shell.session-settings > .auth-panel { box-sizing:border-box; margin:auto; overflow-wrap:anywhere; }
+.login.auth-shell.session-settings .auth-panel .md-button { white-space:normal; height:auto; line-height:1.35; padding:12px; }
+
+/* Shared entry canvas. Keep all movement away from the inputs. */
+.login.studio-access {
+ --access-field:#182c45;--access-line:#415873;
+ --access-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --access-gutter:clamp(16px,5.25vw,32px);--access-control:50px;
+ --access-header:clamp(130px,21svh,200px);--access-base:#08152d;--access-veil:#101f36dc;
+ --access-glint:#ffffff42;--access-halo:rgba(var(--lu-rgb),.24);--access-violet:#5346ab53;
+ --lu-wordmark-ink:var(--lu-night-accent);--access-trace:#c1efff;
+}
+html[data-theme=light] .login.studio-access {
+ --access-field:#ffffffb8;--access-line:#becfde;
+ --access-base:var(--lu-day-bg);--access-veil:#ffffffd9;
+ --access-glint:#fff;--access-halo:rgba(var(--lu-rgb),.14);--access-violet:#96acff50;
+ --lu-wordmark-ink:var(--lu-day-accent);--access-trace:var(--lu-day-accent);
+}
+html body .login.auth-shell.entry-view.studio-access .auth-canvas {
+ display:flex;flex-direction:column;align-items:center;isolation:isolate;
+ overflow:auto;min-width:0;padding:0;box-sizing:border-box;
+ background:radial-gradient(ellipse 75% 48% at -3% 3%,var(--access-halo),transparent),
+            radial-gradient(ellipse 76% 57% at 108% 22%,var(--access-violet),transparent),
+            radial-gradient(ellipse 75% 45% at 93% 98%,var(--access-halo),transparent),
+            var(--access-base);
+ color:var(--lu-ink);font-family:var(--access-font);
+}
+html body .login.auth-shell.entry-view.studio-access .auth-canvas::after {
+ content:"";position:absolute;inset:0;pointer-events:none;animation:none;z-index:-1;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-canvas::after {
+ background:radial-gradient(var(--access-trace) .65px,transparent .85px) center/23px 23px;
+ mask-image:linear-gradient(115deg,#000,transparent 39%,transparent 65%,#000);opacity:.2;
+}
+.lup-nightword, .lup-nightword * {transition:none}
+.studio-access .access-brand {
+ position:relative;display:grid;place-items:center;box-sizing:border-box;flex:none;
+ width:100%;height:calc(var(--access-header) + env(safe-area-inset-top,0px));
+ padding-top:env(safe-area-inset-top,0px);margin-top:auto;color:#f6fcff;
+}
+.studio-access .access-claim {display:none}
+.studio-access .access-name,.studio-access lup-wordmark {display:block;width:100%;z-index:1}
+.studio-access .access-brand .lup-nightword {
+ display:block;width:clamp(162px,min(53vw,26svh),242px);max-width:84%;height:auto;
+ margin:auto;overflow:visible;color:inherit;
+}
+.studio-access .access-brand .lup-link-a {stroke:var(--lu-wordmark-ink)}
+.studio-access .access-brand .lup-link-b {stroke:color-mix(in srgb,var(--lu-wordmark-ink) 44%,#7a9dff)}
+html[data-theme=light] .studio-access .access-brand {color:#102340}
+html[data-theme=light] .studio-access .access-brand .lup-link-b {stroke:color-mix(in srgb,var(--lu-wordmark-ink) 48%,#5062ce)}
+/* LinkUUp shell light. Same positions, spread and entrance on both surfaces. */
+.studio-access .access-trails {
+ --thread-accent:#98ebdc;--thread-ribbon:#90ecd9;--thread-glow:#6fdcca29;
+ content:"";display:block;position:absolute;inset:auto 0 8px;height:13px;pointer-events:none;
+ background:radial-gradient(circle at 27% 50%,var(--thread-accent) 2px,var(--thread-glow) 2.5px,transparent 7px),
+  radial-gradient(circle at 73% 50%,var(--thread-ribbon) 2px,var(--thread-glow) 2.5px,transparent 7px),
+  linear-gradient(90deg,transparent 3%,var(--thread-accent) 27%,var(--thread-glow) 50%,var(--thread-ribbon) 73%,transparent 97%) center/100% 1px no-repeat;
+}
+html[data-theme=light] .studio-access .access-trails {
+ --thread-accent:#105569;--thread-ribbon:#137967;--thread-glow:#4999922b;
+}
+@media (prefers-reduced-motion:no-preference) {
+ .studio-access .access-trails {animation:lup-shell-light 190ms ease-out}
+}
+@keyframes lup-shell-light{from{opacity:0;transform:scaleX(.85)}to{opacity:1;transform:scaleX(1)}}
+@media (forced-colors:active) {
+ .studio-access .access-brand .lup-nightword path {stroke:CanvasText}
+ .studio-access .access-trails {display:none}
+}
+.studio-access .access-sheet {
+ position:relative;z-index:1;display:flex;flex:none;flex-direction:column;width:min(100%,504px);
+ min-width:0;box-sizing:border-box;margin-bottom:auto;padding:0 15px env(safe-area-inset-bottom,0px);
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel {
+ box-sizing:border-box;flex:none;width:100%;margin:0 auto;
+ padding:23px max(var(--access-gutter),env(safe-area-inset-right)) 17px max(var(--access-gutter),env(safe-area-inset-left));
+ border:1px solid var(--lu-line);border-radius:26px;
+ background:linear-gradient(140deg,rgba(var(--lu-rgb),.045),transparent 40%),var(--access-veil);
+ box-shadow:inset 0 1px 0 var(--access-glint),0 12px 38px #09173514;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel h1 {
+ text-align:left;color:var(--lu-ink);margin:0;font:700 clamp(23px,6.6vw,27px)/1.18 var(--access-font);letter-spacing:-.04em;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel.login-panel h1 {margin-bottom:20px}
+html body .login.auth-shell.entry-view.studio-access .auth-panel md-input-container.md-block input.md-input {
+ border:1px solid var(--access-line);border-radius:14px;background:var(--access-field);color:var(--lu-ink);
+}
+html body .login.auth-shell.entry-view.studio-access .guest-panel .guest-credentials {
+ background:transparent;
+}
+/* Icons and input share the same grid row even with multi-line errors or labels. */
+html body .login.auth-shell.entry-view.studio-access .login-panel md-input-container.md-block {
+	display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .error:not(:empty) {
+	grid-area:3/1;padding:0;line-height:1.45;font-family:var(--access-font);
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel form > .error:not(:empty) {margin:0 0 16px}
+html body .login.auth-shell.entry-view.studio-access .auth-panel md-input-container.md-block > label:not(.md-container-ignore) {
+	grid-area:1/1;
+	color:var(--lu-ink);font:560 14px/19px var(--access-font);margin-bottom:8px;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .login-credentials md-input-container.md-block input.md-input {
+	grid-area:2/1;padding-inline-start:45px;border-radius:14px;background:var(--access-field);
+	border:1px solid var(--access-line);color:var(--lu-ink);height:var(--access-control);
+	box-shadow:none;font:400 16px/24px var(--access-font);
+}
+.studio-access .access-field-icon {
+	grid-area:2/1;z-index:1;align-self:center;justify-self:start;margin-left:15px;width:20px;height:20px;
+	stroke:var(--lu-muted);fill:none;stroke-width:1.75;stroke-linecap:round;pointer-events:none;
+}
+.studio-access md-input-container:focus-within .access-field-icon {stroke:var(--lu-accent)}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .login-credentials md-input-container.md-block input.md-input:focus {
+	border-color:var(--lu-accent);outline:none;box-shadow:0 0 0 3px var(--lu-soft);
+}
+html body .login.auth-shell.entry-view.studio-access .login-password .login-password-toggle {
+	position:static;grid-area:2/1;z-index:1;align-self:center;justify-self:end;margin-inline-end:4px;
+	display:grid;place-items:center;color:var(--lu-muted);border-radius:12px;font-family:var(--access-font);
+}
+@media (prefers-reduced-motion:reduce) {
+	.studio-access .login-eye > * {transition:none}
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .login-links {width:100%;margin:-11px 0 2px}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .login-links a {
+	color:var(--lu-accent);font:600 13px/1.4 var(--access-font);letter-spacing:0;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .login-links .pwforgot a {
+	color:var(--lu-muted);font-weight:500;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .md-button:is(.login-button,.google-button,.guest-button) {
+	min-height:var(--access-control);border-radius:14px;box-shadow:none;
+	font:620 15px/1.35 var(--access-font);letter-spacing:-.01em;margin-top:12px;
+}
+/* The public sign-in palette is the default. Keep a member's explicit accent. */
+html[data-theme]:not([data-lup-accent]) .login.studio-access {
+ --access-button:#98ebdc;--access-on-button:#102136;
+ --access-relief:inset 0 1px #e1f5ff26;
+}
+html[data-theme=light]:not([data-lup-accent]) .login.studio-access {
+ --access-button:#105569;--access-on-button:#fff;
+ --access-relief:inset 0 1px #ffffff9e,0 6px 20px #1f406109;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .md-button.login-button:not(:disabled) {
+ background:var(--access-button,var(--lu-fill));color:var(--access-on-button,var(--lu-on-fill));
+ border-color:#d9f3ff60;box-shadow:var(--access-relief,none);
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .md-button.login-button:focus-visible {
+ outline:2px solid var(--access-button,var(--lu-accent));outline-offset:3px;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .md-button.google-button {
+	background:transparent;color:var(--lu-ink);border:1px solid var(--lu-line);
+}
+html body .login.auth-shell.entry-view.studio-access .auth-panel .login-guest .md-button.guest-button {
+	border-color:transparent;background:transparent;color:var(--lu-accent);margin-top:5px;font-weight:550;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-legal {
+	margin:0;flex:none;min-height:48px;padding:10px 0 16px;
+}
+html body .login.auth-shell.entry-view.studio-access .auth-legal button {
+	color:var(--lu-muted);font:450 13px/1.35 var(--access-font);text-transform:none;letter-spacing:0;
+}
+@media (hover:hover) {
+	html body .login.auth-shell.entry-view.studio-access .auth-panel .md-button:is(.google-button,.guest-button):hover {
+		background:var(--lu-soft);color:var(--lu-accent);
+	}
+	.studio-access .auth-legal button:hover {text-decoration:underline}
+}
+@media (max-width:359px) {
+ .login.studio-access {--access-gutter:14px}
+ .studio-access .access-sheet {padding-inline:10px}
+ html body .login.auth-shell.entry-view.studio-access .auth-panel .login-links a {font-size:12px}
+}
+@media (max-height:745px) {
+ .login.studio-access {--access-header:clamp(90px,18svh,140px);--access-control:48px}
+ html body .login.auth-shell.entry-view.studio-access .auth-panel {padding-block:17px 12px}
+ html body .login.auth-shell.entry-view.studio-access .auth-panel.login-panel h1 {margin-bottom:15px}
+ html body .login.auth-shell.entry-view.studio-access .auth-panel md-input-container.md-block {margin-bottom:12px}
+ html body .login.auth-shell.entry-view.studio-access .auth-panel .md-button:is(.login-button,.google-button) {margin-top:7px}
+ html body .login.auth-shell.entry-view.studio-access .auth-legal {padding-block:3px;min-height:44px}
+}
+@media (min-width:900px), (min-width:620px) and (max-height:745px) {
+ html body .login.auth-shell.entry-view.studio-access .auth-canvas {
+  display:grid;grid-template-columns:1fr minmax(min(55%,456px),48%);grid-template-rows:auto;
+ }
+ .studio-access .access-brand {position:sticky;top:0;align-self:start;margin:0;height:100svh;padding:0}
+ .studio-access .access-brand .lup-nightword {width:min(68%,390px)}
+ .studio-access .access-claim {
+  display:block;position:absolute;top:calc(50% + min(7vw,72px));margin:0;
+  max-width:min(75%,32ch);line-height:1.45;text-align:center;color:var(--lu-muted);
+ }
+ .studio-access .access-trails {bottom:calc(50% - min(6.2vw,66px))}
+ .studio-access .access-sheet {align-self:center;margin:0;padding:24px 24px 0 12px}
+ html body .login.auth-shell.entry-view.studio-access .auth-panel {padding-block:30px}
+}
+@media (max-height:490px) {
+ .studio-access .access-claim {display:none}
+}
+
+/* Original LinkUUp routes. Only the small windows over each stroke travel. */
+.studio-access .access-sky {
+ --sky-center:59%;--sky-ink:#9bd7ff;--sky-pulse:#bdeaff;--sky-node:#ddf6ff;
+ position:absolute;inset:-28% 0 0;overflow:hidden;pointer-events:none;
+ mask-image:linear-gradient(transparent,#000 20%,#000 85%,transparent);
+}
+html[data-theme=light] .studio-access .access-sky {
+ --sky-ink:var(--lu-day-accent);--sky-pulse:#166e99;--sky-node:#15798a;
+}
+.access-sky::before {
+ content:"";position:absolute;top:43%;left:29%;width:min(82%,650px);aspect-ratio:1;
+ transform:translate(-50%,-50%);border-radius:50%;border:1px solid var(--sky-ink);opacity:.11;
+ box-shadow:0 0 0 34px color-mix(in srgb,var(--sky-ink) 24%,transparent),
+            0 0 0 91px color-mix(in srgb,var(--sky-ink) 12%,transparent);
+}
+.access-sky svg {
+ position:absolute;top:50%;left:0;transform:translateY(-50%);width:100%;height:auto;
+ overflow:visible;stroke:var(--sky-ink);stroke-opacity:.23;stroke-width:1.55;
+ mask-image:radial-gradient(ellipse 32% 21% at 50% var(--sky-center),#0001 58%,#000 100%);
+}
+.access-sky .sky-distance {opacity:.55}
+.access-sky .sky-flare {stroke:var(--sky-pulse);stroke-opacity:.95;stroke-width:3.3}
+.access-sky .sky-run {transform:translateX(554px)}
+.access-sky .sky-return {transform:translateX(124px)}
+.access-sky .sky-late {transform:translateX(404px)}
+.access-sky .sky-node {
+ fill:var(--sky-node);stroke-width:7;stroke-opacity:.3;opacity:.72;
+ transform-origin:center;transform-box:fill-box;
+}
+@keyframes lup-sky-cross {from {transform:translateX(-84px)} to {transform:translateX(742px)}}
+@keyframes lup-sky-blink {0%,100% {opacity:.44;transform:scale(.78)} 45% {opacity:1;transform:scale(1.12)}}
+@media (prefers-reduced-motion:no-preference) {
+ .access-sky .sky-run {animation:lup-sky-cross 13s linear -4s infinite}
+ .access-sky .sky-return {animation-duration:17s;animation-delay:-12s;animation-direction:reverse}
+ .access-sky .sky-late {animation-duration:21s;animation-delay:-15s}
+ .access-sky .sky-node {animation:lup-sky-blink 5.4s ease-in-out infinite}
+ .access-sky .sky-node:last-child {animation-delay:-2.2s}
+ .access-sky:not(.is-visible) :is(.sky-run,.sky-node) {animation-play-state:paused}
+}
+@media (min-width:900px), (min-width:620px) and (max-height:745px) {
+ .studio-access .access-sky {--sky-center:50%;inset:0;mask-image:linear-gradient(90deg,#000 78%,transparent)}
+}
+@media (max-width:619px) and (max-height:745px) {
+ .studio-access .access-sky {--sky-center:50%;inset:0;mask-image:linear-gradient(#000 76%,transparent)}
+ .access-sky svg {top:max(50%,calc(11.4vw + 10px))}
+}
+@media (forced-colors:active) { .studio-access .access-sky {display:none} }

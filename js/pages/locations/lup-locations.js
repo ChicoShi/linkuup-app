@@ -11,9 +11,14 @@ angular.module('LUP').config(function($routeProvider) {
 		LoadingSrvc, WebsocketSrvc, PositionSrvc, RoomSrvc, AuthSrvc, HelpSrvc, UserSrvc, ErrorSrvc, DialogSrvc, CategorySrvc) {
 	
 	$scope.data.title = "Entdecken";
-	// Stage one of the new discovery flow: exactly one nearby page.  Filtering,
-	// selection and pagination will be added only after this basic request and
-	// rendering path is stable.
+	var navigation = $scope.data.navigationRevision, disposed = false, session;
+	function current() {
+		return !disposed && !$scope.$$destroyed && navigation === $scope.data.navigationRevision &&
+			(session === undefined || session === $scope.data.sessionRevision);
+	}
+	// Retain the selection, but restart a search interrupted by navigation.
+	var resumeSearch = $scope.data.searching || $scope.data.searchError;
+	$scope.data.pageFailed = $scope.data.loadingFirstPage = false;
 	$scope.data.rooms = $scope.data.rooms || [];
 	$scope.data.filteredRooms = $scope.data.filteredRooms || [];
 	$scope.data.categoryIds = Array.isArray($scope.data.categoryIds) ? $scope.data.categoryIds : [];
@@ -29,6 +34,28 @@ angular.module('LUP').config(function($routeProvider) {
 	var firstPageRequested = !!$scope.data.locationsInitialized;
 	var categoriesRequested = false;
 	var roomsPosition = $scope.data.roomsPosition || null;
+	var pageOwner = null;
+	$scope.locationAccess = PositionSrvc;
+	$scope.requestLocation = function() {
+		if (!current() || PositionSrvc.PROBING) return;
+		return PositionSrvc.probe().then(function() {
+			if (!current() || $scope.data.searchActive) return;
+			if (!roomsPosition) {
+				firstPageRequested = false;
+				$scope.loadFirstPage();
+			}
+		}, function() { if (current()) $scope.failedPosition(); });
+	};
+	$scope.$on('lup-position-revoked', function() {
+		if (!current()) return;
+		roomsPosition = $scope.data.roomsPosition = null;
+		firstPageRequested = false;
+		if (pageOwner) {
+			pageOwner.finish();
+			pageOwner = null;
+			$scope.data.loadingFirstPage = $scope.data.loadingNextPage = $scope.data.refreshing = false;
+		}
+	});
 	var railElement = null;
 	var railScrollFrame = null;
 	var discoveryGlass = null;
@@ -79,7 +106,7 @@ angular.module('LUP').config(function($routeProvider) {
 		if ($scope.data.currentRoomIndex !== index) {
 			var revision = railSelectionRevision;
 			$scope.$evalAsync(function() {
-				if (revision !== railSelectionRevision) return;
+				if (!current() || revision !== railSelectionRevision) return;
 				$scope.data.currentRoomIndex = index;
 				$scope.data.selectedRoomId = String(rooms[index].id());
 			});
@@ -140,6 +167,7 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	var restoreRailSelection = function(attempt) {
+		if (!current()) return;
 		var revision = railSelectionRevision;
 		bindRail();
 		if (!railElement || railElement.closest('.ng-leave') || !railElement.children.length) {
@@ -173,7 +201,7 @@ angular.module('LUP').config(function($routeProvider) {
 		var left = card.offsetLeft - (railElement.clientWidth - card.offsetWidth) / 2;
 		railElement.scrollLeft = Math.max(0, left);
 		window.requestAnimationFrame(function() {
-			if (revision !== railSelectionRevision) return;
+			if (!current() || revision !== railSelectionRevision) return;
 			if (railElement === getActiveRail()) {
 				railElement.scrollLeft = Math.max(0, left);
 			}
@@ -303,13 +331,19 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.init = function(event) {
 		console.log('LocationsCtrl.init()', event);
-		if (!$scope.data.authenticated) {
+		if (!current() || !$scope.data.authenticated || $scope.data.authRedirectPending) {
 			return;
 		}
+		session = $scope.data.sessionRevision;
 		$scope.loadCategories();
+		if (resumeSearch && $scope.data.searchActive) {
+			resumeSearch = false;
+			return $scope.searchLocations();
+		}
 		if ($scope.data.locationsInitialized) {
 			restoringRail = true;
 			$timeout(function() {
+				if (!current()) return;
 				bindRail();
 				restoreRailSelection();
 			}, 0);
@@ -331,6 +365,8 @@ angular.module('LUP').config(function($routeProvider) {
 		// explicitly refreshes the nearby page when they want this position used.
 	});
 	$scope.$on('$destroy', function() {
+		disposed = true;
+		if (glassMove) glassMove.cancel();
 		searchGeneration++;
 		if (settleFrame !== null) window.cancelAnimationFrame(settleFrame);
 		resetAnimations.forEach(function(animation) { animation.cancel(); });
@@ -357,6 +393,7 @@ angular.module('LUP').config(function($routeProvider) {
 		}
 		categoriesRequested = true;
 		CategorySrvc.withCategories().then(function() {
+			if (!current()) return;
 			$scope.data.navigatorCategories = CategorySrvc.locationGroups().filter(function(category) {
 				return category.ids.length > 0;
 			});
@@ -396,7 +433,7 @@ angular.module('LUP').config(function($routeProvider) {
 		}
 		var revision = railSelectionRevision;
 		$timeout(function() {
-			if (revision !== railSelectionRevision) return;
+			if (!current() || revision !== railSelectionRevision) return;
 			bindRail();
 			if (resetRail && railElement) {
 				railElement.scrollLeft = 0;
@@ -406,6 +443,7 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.searchLocations = function() {
+		if (!current()) return;
 		var query = String($scope.data.locationQuery || '').trim();
 		var generation = ++searchGeneration;
 		$scope.data.searchActive = !!query;
@@ -414,16 +452,20 @@ angular.module('LUP').config(function($routeProvider) {
 		searchRooms = [];
 		$scope.data.locationSearchRooms = searchRooms;
 		applyCategoryFilter(true);
-		if (!query) return;
-		RoomSrvc.searchRooms(query).then(function(rooms) {
-			if (generation !== searchGeneration) return;
+		if (!query) {
+			if (!firstPageRequested && PositionSrvc.hasPosition(true)) $scope.loadFirstPage();
+			return;
+		}
+		function active() { return current() && generation === searchGeneration; }
+		RoomSrvc.searchRooms(query, active).then(function(rooms) {
+			if (!active()) return;
 			searchRooms = Array.isArray(rooms) ? rooms : [];
 			$scope.data.locationSearchRooms = searchRooms;
 			applyCategoryFilter(true);
 		}, function() {
-			if (generation === searchGeneration) $scope.data.searchError = true;
+			if (active()) $scope.data.searchError = true;
 		})['finally'](function() {
-			if (generation === searchGeneration) $scope.data.searching = false;
+			if (active()) $scope.data.searching = false;
 		});
 	};
 	$scope.clearLocationSearch = function() {
@@ -435,7 +477,32 @@ angular.module('LUP').config(function($routeProvider) {
 		return sameIds($scope.data.categoryIds, ids.map(String));
 	};
 
-	$scope.selectCategory = function(ids) {
+	// A transient highlight only. Filtering and aria-pressed never wait for it.
+	var glassMove;
+	function glideCategory(event) {
+		if (glassMove) glassMove.cancel();
+		var target = event && event.currentTarget;
+		if (!target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		var rail = target.parentElement;
+		var glass = rail.querySelector('.category-glass');
+		if (!glass || !glass.animate) return;
+		var from = rail.querySelector('button.active') || target;
+		if (from === target && target.classList.contains('active')) return;
+		var dx = from.offsetLeft - target.offsetLeft;
+		var dy = from.offsetTop - target.offsetTop;
+		glass.style.left = target.offsetLeft + 'px';
+		glass.style.top = target.offsetTop + 'px';
+		glass.style.width = target.offsetWidth + 'px';
+		glass.style.height = target.offsetHeight + 'px';
+		glassMove = glass.animate([
+			{transform:'translate('+dx+'px,'+dy+'px) scale(.83)', opacity:.6},
+			{transform:'translate(0,0) scale(1)', opacity:1, offset:.74},
+			{transform:'translate(0,0) scale(.97)', opacity:0}
+		], {duration:220, easing:'cubic-bezier(.25,.68,.26,1)'});
+	}
+
+	$scope.selectCategory = function(ids, event) {
+		glideCategory(event);
 		ids = ids.map(String);
 		$scope.data.categoryIds = $scope.isCategoryActive(ids) ? [] : ids;
 		applyCategoryFilter(true);
@@ -447,6 +514,7 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.resetCategories = function(event) {
+		if (glassMove) glassMove.cancel();
 		$scope.data.categoryIds = [];
 		applyCategoryFilter(true);
         resetAnimations.forEach(function(animation) { animation.cancel(); });
@@ -486,18 +554,31 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	var loadPage = function(page, replace, minimumMatches) {
-		if ($scope.data.searchActive || LoadingSrvc.hasTask('ws_rooms_page') || (!replace && !$scope.data.hasMoreLocations)) {
+		if (!current() || $scope.data.searchActive || LoadingSrvc.hasTask('ws_rooms_page') || (!replace && !$scope.data.hasMoreLocations)) {
 			return;
 		}
+		if (!PositionSrvc.hasPosition(true) || (!replace && !roomsPosition)) {
+			if (replace) firstPageRequested = false;
+			return;
+		}
+		$scope.data.pageFailed = false;
 		if (replace) {
-			roomsPosition = PositionSrvc.CURRENT;
+			$scope.data.loadingFirstPage = true;
+			// The server pages a distance-sorted result. Movement should update
+			// the action on screen, not silently change the ordering between pages.
+			roomsPosition = { lat: PositionSrvc.CURRENT.lat, lng: PositionSrvc.CURRENT.lng };
 		} else {
 			$scope.data.loadingNextPage = true;
 		}
-		LoadingSrvc.addTask('ws_rooms_page');
+		var release = LoadingSrvc.addTask('ws_rooms_page');
 		var requestedCategory = categoryKey();
 		var loadFurtherForFilter = false;
-		RoomSrvc.loadRoomsPage(roomsPosition, page, $scope.data.per_page).then(function(rooms) {
+		var owner = pageOwner = {
+			finish: release || function() { LoadingSrvc.removeTask('ws_rooms_page'); }
+		};
+		function activePage() { return pageOwner === owner && current(); }
+		RoomSrvc.loadRoomsPage(roomsPosition, page, $scope.data.per_page, activePage).then(function(rooms) {
+			if (!activePage()) return;
 			rooms = Array.isArray(rooms) ? rooms : [];
 			var previousCount = replace ? 0 : $scope.data.rooms.length;
 			var uniqueRooms = new Map();
@@ -511,17 +592,23 @@ angular.module('LUP').config(function($routeProvider) {
 			$scope.data.hasMoreLocations = $scope.data.rooms.length > previousCount && $scope.data.rooms.length < $scope.data.roomsTotal;
 			$scope.data.roomsPosition = roomsPosition;
 			$scope.data.locationsInitialized = true;
-			applyCategoryFilter(replace);
+			if (!$scope.data.searchActive) applyCategoryFilter(replace);
 			minimumMatches = minimumMatches || (replace ? $scope.data.per_page : $scope.data.filteredRooms.length + 1);
 			loadFurtherForFilter = requestedCategory !== '' && requestedCategory === categoryKey() &&
 				$scope.data.filteredRooms.length < minimumMatches && $scope.data.hasMoreLocations;
 		}, function(error) {
+			if (!activePage()) return;
+			$scope.data.pageFailed = true;
 			if (replace) {
 				firstPageRequested = false;
 			}
 			console.warn('LinkUUp: loading location page failed.', error);
 		})['finally'](function() {
-			LoadingSrvc.removeTask('ws_rooms_page');
+			if (pageOwner !== owner) return;
+			pageOwner = null;
+			owner.finish();
+			if (!current()) return;
+			$scope.data.loadingFirstPage = false;
 			$scope.data.loadingNextPage = false;
 			if (loadFurtherForFilter) {
 				$scope.loadNextPage(minimumMatches);
@@ -532,11 +619,18 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.loadFirstPage = function() {
-		if (firstPageRequested) {
+		if (!current() || firstPageRequested || $scope.data.searchActive) {
 			return;
 		}
 		firstPageRequested = true;
 		loadPage(1, true);
+	};
+
+	$scope.retryLocations = function() {
+		if (!current() || !$scope.data.pageFailed) return;
+		$scope.data.pageFailed = false;
+		if (firstPageRequested) $scope.loadNextPage();
+		else $scope.loadFirstPage();
 	};
 
 	$scope.refreshRooms = function() {
@@ -549,7 +643,7 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.loadNextPage = function(minimumMatches) {
-		if (!firstPageRequested) {
+		if (!current() || !firstPageRequested || $scope.data.pageFailed) {
 			return;
 		}
 		minimumMatches = minimumMatches || $scope.data.filteredRooms.length + 1;
@@ -566,12 +660,15 @@ angular.module('LUP').config(function($routeProvider) {
 			$scope.data = {rating: Math.max(1, Math.round(Number(room.rating()) || 0))};
 			$scope.cancel = function() { $mdDialog.cancel(); };
 			$scope.save = function() {
+				if ($scope.working || $scope.$$destroyed || !current()) return;
 				$scope.working = true;
 				WebsocketSrvc.sendBinary(new GWS_Message().cmd(0x1120).sync().write32(room.id()).write8($scope.data.rating)).
 					then(function(message) {
+						if ($scope.$$destroyed || !current()) return;
 						RoomSrvc.parseRoomsMessage(message);
 						$mdDialog.hide();
 					}, function(error) {
+						if ($scope.$$destroyed || !current()) return;
 						$scope.working = false;
 						ErrorSrvc.websocketJSONError(error);
 					});

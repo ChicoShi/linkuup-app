@@ -30,6 +30,92 @@ function setup(files, globals={}) {
     return {scope, events, types};
 }
 
+function eventInbox() {
+    const noop = () => {}, calls = [];
+    class Note {
+        constructor() {this.JSON={};}
+        id() {return this.JSON.note_id;}
+        read() {return !!this.JSON.note_read;}
+        created() {return this.id() * 1000;}
+        resolveData() {this.TYPE=1;}
+    }
+    const {scope, types, events} = setup(['model/gws-message', 'model/gwf-pagination',
+        'service/lup-notification-service', 'pages/notifications/lup-notification'], {
+        GWF_USER:{id:()=>1}, LUPNotification:Note, setTimeout:noop, setInterval:noop, $:()=>({off:noop})
+    });
+    const socket = {sendBinary(packet) {
+        const request = pending();
+        calls.push({cmd:packet.CMD, payload:packet.BUFFER.slice(5), ...request});
+        return request.promise;
+    }};
+    const service = new types.NotificationSrvc({$on:noop,updateNotificationCount:noop}, Promise, socket,
+        {parseBinaryGDO(frame, type, note) {note.JSON.note_id=frame.read32();}}, {}, {});
+    types.NotificationCtrl(scope,{},Promise,{instant:noop},{},{},{},{},{},{},service,{showHelp:noop},{},{});
+    const frame = (...args) => {
+        let index = 0;
+        return {read32:()=>args[index++], hasMore:()=>index<args.length, moveIndex:n=>{index+=n/4;}};
+    };
+    return {scope, service, events, calls, frame};
+}
+
+test('An unread event after an empty page makes the list reload on its next opening', async () => {
+    const {scope, service, calls, frame} = eventInbox();
+    scope.init(); calls[0].resolve(frame(0)); await flush();
+    const count = service.queryUnreadNotificationCount();
+    calls[1].resolve(frame(1,0)); await count;
+    const show = scope.selectNotificationTab(1);
+    assert.deepEqual(calls.map(c=>c.cmd), [0x1141,0x1143,0x1141]);
+    assert.deepEqual(Array.from(calls[2].payload), Array(8).fill(0));
+    calls[2].resolve(frame(1,42)); await show;
+    assert.equal(scope.data.notifications.getItemAtIndex(0).id(), 42);
+    assert.equal(service.UNREAD, 1);
+});
+
+test('Reconnect refreshes the head once, stale pages cannot overwrite it and retry starts at zero', async () => {
+    const {scope, service, calls, frame, events} = eventInbox();
+    scope.init(); calls[0].resolve(frame(2,7)); await flush();
+    scope.showNotifications();
+    assert.equal(calls[1].payload.at(-1),7);
+    const count = service.queryUnreadNotificationCount(true);
+    events['lup-session-restored']();
+    scope.selectNotificationTab(1);
+    assert.deepEqual(calls.map(c=>c.cmd), [0x1141,0x1141,0x1143,0x1141]);
+    calls[2].resolve(frame(1,0)); await count;
+    calls[3].reject('offline'); await flush();
+    assert.equal(scope.data.notifications.error, true);
+    const retry=scope.showNotifications();
+    assert.deepEqual(Array.from(calls[4].payload),Array(8).fill(0));
+    calls[4].resolve(frame(3,10,9)); await retry;
+    calls[1].resolve(frame(2,6)); await flush();
+    assert.equal(scope.data.notifications.error, false);
+    assert.deepEqual(Array.from(scope.data.notifications.items,n=>n.id()),[10,9]);
+    assert.equal(service.OLDEST.id(),9);
+    assert.equal(service.COUNT,3);
+    const next=scope.showNotifications();
+    assert.equal(calls[5].payload.at(-1),9);
+    calls[5].resolve(frame(3,8)); await next;
+    assert.deepEqual(Array.from(scope.data.notifications.items,n=>n.id()),[10,9,8]);
+});
+
+test('A live event stays visible when a late empty snapshot arrives after reconnect', async () => {
+    const {scope, service, calls, frame, events} = eventInbox();
+    scope.init(); calls[0].resolve(frame(0)); await flush();
+    scope.data.activeTab3 = 0;
+    const count = service.queryUnreadNotificationCount(true);
+    events['lup-session-restored']();
+    calls[1].resolve(frame(0,0)); await count;
+    assert.equal(calls.length, 2);
+    const show = scope.selectNotificationTab(1);
+    const note = service.parseNotification(frame(99), true);
+    service.resort();
+    scope.onNotification(null, note);
+    calls[2].resolve(frame(0)); await show;
+    assert.equal(scope.data.notifications.getItemAtIndex(0), note);
+    assert.equal(scope.data.notifications.getLength(), 1);
+    assert.equal(service.UNREAD, 1);
+    assert.equal(calls.length, 3);
+});
+
 test('A swipe can only target the unique notification selected at gesture start', async () => {
     for (const change of ['none','before','after','rebound','missing','duplicate','destroy','vertical','error','logout','cache','tab']) {
         const handlers={}, sent=[], style={};

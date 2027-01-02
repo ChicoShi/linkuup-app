@@ -1,6 +1,5 @@
 "use strict";
 function LUP_QueryMessage(json) {
-	console.log('new LUP_QueryMessage()', json);
 	
 	this.JSON = json||{};
 	

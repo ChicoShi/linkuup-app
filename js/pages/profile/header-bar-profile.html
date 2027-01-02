@@ -2,7 +2,9 @@
 <button class="place-icon-button" type="button" ng-click="openLeft()" aria-label="{{'PLACE_MENU'|translate}}"><i class="material-icons" aria-hidden="true">menu</i></button>
 <button class="place-icon-button" type="button" ng-click="gotoReferrer()" aria-label="{{'PLACE_BACK'|translate}}"><i class="material-icons" aria-hidden="true">arrow_back</i></button>
 <div class="place-topbar-copy" flex><strong>{{(data.user.isSelf() ? 'PLACE_MY_PROFILE' : 'TITLE_PROFILE')|translate}}</strong></div>
-<ng-include src="'js/pages/topnav/lup-topnav-notifications.html?v='+V"></ng-include>
-<button ng-if="data.user.isSelf()" class="place-icon-button profile-discover" type="button" ng-click="gotoNearbyRooms()" aria-label="{{'PLACE_NEARBY'|translate}}" title="{{'PLACE_NEARBY'|translate}}"><i class="material-icons" aria-hidden="true">explore</i></button>
-<button ng-if="!data.user.isSelf()" class="place-profile-button" type="button" ng-click="gotoOwnProfile()" aria-label="{{'PLACE_MY_PROFILE'|translate}}"><lup-avatar ng-user="data.ownUser"></lup-avatar></button>
+<span class="lup-bell-slot"><ng-include src="'js/pages/topnav/lup-topnav-notifications.html?v='+V"></ng-include></span>
+<div class="profile-view-action">
+  <button ng-if="data.user.isSelf()" class="place-icon-button profile-discover" type="button" ng-click="gotoNearbyRooms()" aria-label="{{'PLACE_NEARBY'|translate}}" title="{{'PLACE_NEARBY'|translate}}"><i class="material-icons" aria-hidden="true">explore</i></button>
+  <button ng-if="data.user && !data.user.isSelf()" class="place-profile-button" type="button" ng-click="gotoOwnProfile()" aria-label="{{'PLACE_MY_PROFILE'|translate}}"><lup-avatar ng-user="data.ownUser"></lup-avatar></button>
+</div>
 </div></md-toolbar>

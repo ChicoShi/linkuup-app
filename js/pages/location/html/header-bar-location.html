@@ -3,12 +3,12 @@
     <button class="place-icon-button menutop" type="button" ng-click="openLeft()" aria-label="{{'PLACE_MENU'|translate}}"><i class="material-icons" aria-hidden="true">menu</i></button>
     <button class="place-icon-button" type="button" ng-click="gotoReferrer()" aria-label="{{'PLACE_BACK'|translate}}"><i class="material-icons" aria-hidden="true">arrow_back</i></button>
     <div class="place-topbar-copy" flex>
-      <strong>{{data.roomReady ? headerRoomName() : ('TAB_LOCATION'|translate)}}</strong>
-      <span ng-if="data.roomReady && data.room.isSelfInRoom() && inChatRange()"><b class="place-status-dot" aria-hidden="true"></b>{{'PLACE_CHAT_ACTIVE'|translate}}</span>
-      <span ng-if="!data.roomReady || !data.room.isSelfInRoom() || !inChatRange()">{{(data.roomReady && inChatRange() ? 'PLACE_HERE' : 'PLACE_DISCOVER')|translate}}</span>
+      <strong class="place-topbar-room" ng-attr-title="{{data.roomReady ? headerRoomName() : undefined}}">{{data.roomReady ? headerRoomName() : ('TAB_LOCATION'|translate)}}</strong>
+      <span ng-if="data.roomReady && roomChatReady() && inChatRange()"><b class="place-status-dot" aria-hidden="true"></b>{{'PLACE_CHAT_ACTIVE'|translate}}</span>
+      <span ng-if="!data.roomReady || !roomChatReady() || !inChatRange()">{{(data.roomReady && inChatRange() ? 'PLACE_HERE' : 'PLACE_DISCOVER')|translate}}</span>
     </div>
-    <button class="place-icon-button" type="button" ng-if="data.roomReady && data.room.isSelfInRoom()" ng-click="leaveChat()" aria-label="{{'PLACE_LEAVE_CHAT'|translate}}"><i class="material-icons" aria-hidden="true">logout</i></button>
-    <ng-include src="'js/pages/topnav/lup-topnav-notifications.html?v='+V"></ng-include>
+    <button class="place-icon-button" type="button" ng-if="data.roomReady && roomChatReady()" ng-click="leaveChat()" aria-label="{{'PLACE_LEAVE_CHAT'|translate}}"><i class="material-icons" aria-hidden="true">logout</i></button>
+    <span class="lup-bell-slot"><ng-include src="'js/pages/topnav/lup-topnav-notifications.html?v='+V"></ng-include></span>
     <button class="place-profile-button" type="button" ng-click="gotoOwnProfile()" aria-label="{{'PLACE_MY_PROFILE'|translate}}"><lup-avatar ng-user="data.ownUser"></lup-avatar></button>
   </div>
 </md-toolbar>

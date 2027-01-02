@@ -12,15 +12,18 @@ function LupCourseSummary(visits, filter, order) {
  }
  var frequent=records.slice().sort(byFrequency);
  var frequentBars=bars.slice().sort(byFrequency);
- var items=(filter==='bars' ? bars : records).slice();
- items.sort(order==='recent' ? function(a,b) {
+ // Derive the scale from the selected set, independent of display order.
+ var ranking=filter==='bars' ? frequentBars : frequent;
+ var items=order==='recent' ? ranking.slice().sort(function(a,b) {
   return b.visit_last-a.visit_last || byFrequency(a,b);
- } : byFrequency);
+ }) : ranking;
  return {
   places:records.length,
   visits:records.reduce(function(total,visit){return total+Number(visit.visit_count);},0),
   bars:bars.length,
   items:items,
+  visibleVisits:items.reduce(function(total,visit){return total+Number(visit.visit_count);},0),
+  maxVisits:ranking.length ? Number(ranking[0].visit_count) : 0,
   featured:frequentBars[0] || frequent[0] || null,
   featuredIsBar:frequentBars.length>0
  };

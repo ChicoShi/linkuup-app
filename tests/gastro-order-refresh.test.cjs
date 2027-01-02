@@ -1,7 +1,7 @@
 const test=require('node:test'), assert=require('node:assert/strict'), vm=require('node:vm'), fs=require('node:fs');
 const source=fs.readFileSync(require.resolve('../preview/gastro/app.js'),'utf8').split('// Automatic order refresh:')[1];
 function fixture(){
- const events={}, label={}, x={state:{orders:[]},view:'operator',tab:'menu',activityEpoch:0,lastOrderSync:0,busy:false,integrated:false,csrf:'',calls:0,renders:0};
+ const events={}, label={}, x={state:{orders:[]},table:'',view:'operator',tab:'menu',activityEpoch:0,lastOrderSync:0,busy:false,integrated:false,csrf:'',calls:0,renders:0};
  x.notices=[];Object.assign(x,{notice:text=>x.notices.push(text),document:{documentElement:{lang:"de"},hidden:false,activeElement:null,addEventListener:(k,f)=>events[k]=f},dialog:{open:false,addEventListener:(k,f)=>events[k]=f},window:{addEventListener:(k,f)=>events[k]=f},$ :()=>label,render:()=>x.renders++,setInterval:(f,ms)=>{x.tick=f;x.interval=ms},api:async()=>{x.calls++;return {orders:[{id:'new',status:'new'}]}}});
  vm.createContext(x);vm.runInContext('// Automatic order refresh:'+source,x);return {x,events,label};
 }
@@ -103,4 +103,23 @@ test('failed public poll disables ordering until a successful refresh even with 
  x.api=async()=>({...x.state});
  await x.tick();
  assert.equal(x.renders,1);
+});
+
+test('guest refresh drops only an inactive table, including after a reduction to one',async()=>{
+ const {x}=fixture();
+ Object.assign(x,{view:'guest',tab:'orders',table:'99'});
+ x.api=async()=>({orders:[],tableCount:99});
+ await x.tick();assert.equal(x.table,'99');
+ x.api=async()=>({orders:[],tableCount:1});
+ await x.tick();assert.equal(x.table,'');
+ x.table='1';await x.tick();assert.equal(x.table,'1');
+});
+test('a guest returning to the menu reads current prices and stays on orders if offline',async()=>{
+ const js=fs.readFileSync(require.resolve('../preview/gastro/app.js'),'utf8');
+ const x={busy:false,view:'guest',tab:'orders',render:()=>assert.fail('stale menu rendered'),run:f=>f(),refresh:async()=>{throw Error('offline')}};
+ vm.runInNewContext(js.slice(js.indexOf('function switchTab('),js.indexOf('function bind(){')),x);
+ await assert.rejects(x.switchTab('menu'),/offline/);
+ assert.equal(x.tab,'orders');
+ let calls=0;x.refresh=async()=>{calls++};
+ await x.switchTab('menu');assert.equal(x.tab,'menu');assert.equal(calls,1);
 });

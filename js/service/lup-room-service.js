@@ -9,6 +9,31 @@ service('RoomSrvc', function($q, UserSrvc, LogoSrvc, CategorySrvc, PositionSrvc,
 	RoomSrvc.displayUsers = function(room) { return room && room.USERS || []; };
 
 
+	// One addressed response, never part of the shared roster or room cache.
+	RoomSrvc.readVisitorBios = function(roomId, ids) {
+		var wanted = new Set(ids);
+		if (!roomId || !ids.length || ids.length > 24 || ids.length !== wanted.size ||
+			ids.some(function(id) { return !Number.isInteger(id) || id < 1 || id > 0xFFFFFFFF; })) {
+			return $q.reject('Invalid visitor list');
+		}
+		var msg = new GWS_Message().cmd(0x1128).sync().write32(roomId).write8(ids.length);
+		ids.forEach(function(id) { msg.write32(id); });
+		return WebsocketSrvc.sendBinary(msg).then(function(reply) {
+			var texts = Object.create(null);
+			if (reply.CMD !== 0x1128 || !reply.canRead(5) || (reply.read32() >>> 0) !== roomId) throw new Error('Unexpected room');
+			var n = reply.read8();
+			if (n > wanted.size) throw new Error('Unexpected count');
+			for (var i = 0; i < n; i++) {
+				if (!reply.canRead(5)) throw new Error('Incomplete guest');
+				var id = reply.read32() >>> 0;
+				if (!wanted.delete(id)) throw new Error('Unexpected guest');
+				texts[id] = reply.readString();
+			}
+			if (reply.TRUNCATED || reply.hasMore()) throw new Error('Incomplete guest list');
+			return texts;
+		});
+	};
+
 	// Assign services to LUPRoom model.
 	LUPRoom.LogoSrvc = LogoSrvc;
 	LUPRoom.UserSrvc = UserSrvc;
@@ -90,8 +115,11 @@ service('RoomSrvc', function($q, UserSrvc, LogoSrvc, CategorySrvc, PositionSrvc,
 		});
 	}
 	RoomSrvc.ROOM_LOADING = {};
-	RoomSrvc.withRoom = function(roomId, refresh) {
-		if (RoomSrvc.ROOM_LOADING[roomId]) return RoomSrvc.ROOM_LOADING[roomId];
+	RoomSrvc.withRoom = function(roomId, refresh, shouldApply) {
+		var loading = RoomSrvc.ROOM_LOADING, cache = RoomSrvc.CACHE;
+		var pending = loading[roomId];
+		// Share a request only while its owning view is still active.
+		if (pending && (!pending.currentView || pending.currentView())) return pending;
 		var cached = RoomSrvc.CACHE[roomId];
 		// getOrCreate installs a blank immediately for legacy model references.
 		// That placeholder is not a completed room and must not mask a retry.
@@ -100,13 +128,16 @@ service('RoomSrvc', function($q, UserSrvc, LogoSrvc, CategorySrvc, PositionSrvc,
 		var message = new GWS_Message().cmd(0x1102).sync().write32(roomId);
 		var request = WebsocketSrvc.sendBinary(message).then(function(response) {
 			return withRoomTypes(function() {
+				if (cache !== RoomSrvc.CACHE || loading[roomId] !== request ||
+					(shouldApply && !shouldApply())) return;
 				var room = RoomSrvc.parseRoomMessage(response);
 				RoomSrvc.CACHE[room.id()] = room;
 				return room;
 			});
 		});
-		RoomSrvc.ROOM_LOADING[roomId] = request;
-		function finished() {delete RoomSrvc.ROOM_LOADING[roomId];}
+		request.currentView = shouldApply;
+		loading[roomId] = request;
+		function finished() { if (loading[roomId] === request) delete loading[roomId]; }
 		request.then(finished, finished);
 		return request;
 	};
@@ -184,11 +215,13 @@ service('RoomSrvc', function($q, UserSrvc, LogoSrvc, CategorySrvc, PositionSrvc,
 		return nameOrder || (a.id() - b.id());
 	};
 	
-	RoomSrvc.loadRoomsPage = function(position, page, per_page) {
+	RoomSrvc.loadRoomsPage = function(position, page, per_page, current) {
+		var cache = RoomSrvc.CACHE;
 		var gwsMessage = new GWS_Message().cmd(0x1101).sync()
 			.writeFloat(position.lat).writeFloat(position.lng).write32(page).write32(per_page);
 		return WebsocketSrvc.sendBinary(gwsMessage).then(function(msg) {
 			return withRoomTypes(function() {
+				if (cache !== RoomSrvc.CACHE || (current && !current())) return [];
 				RoomSrvc.NUM_ROOMS = msg.read32();
 				return RoomSrvc.parseRoomsMessage(msg);
 			});
@@ -206,14 +239,21 @@ service('RoomSrvc', function($q, UserSrvc, LogoSrvc, CategorySrvc, PositionSrvc,
 		}
 		var position = PositionSrvc.CURRENT;
 		var request = RoomSrvc.loadRoomsPage(position, 1, 10);
-		RoomSrvc.ROOMS_LOADING = request['finally'](function() { RoomSrvc.ROOMS_LOADING = null; });
+		var busy = request['finally'](function() {
+			if (RoomSrvc.ROOMS_LOADING === busy) RoomSrvc.ROOMS_LOADING = null;
+		});
+		RoomSrvc.ROOMS_LOADING = busy;
 		return RoomSrvc.ROOMS_LOADING;
 	};
 
-	RoomSrvc.searchRooms = function(query) {
+	RoomSrvc.searchRooms = function(query, current) {
+		var cache = RoomSrvc.CACHE;
 		var gwsMessage = new GWS_Message().cmd(0x1163).sync().writeString(query);
 		return WebsocketSrvc.sendBinary(gwsMessage).then(function(msg) {
-			return withRoomTypes(function() { return RoomSrvc.parseRoomsMessage(msg); });
+			return withRoomTypes(function() {
+				if (cache !== RoomSrvc.CACHE || (current && !current())) return [];
+				return RoomSrvc.parseRoomsMessage(msg);
+			});
 		});
 	};
 	

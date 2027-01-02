@@ -1,5 +1,3 @@
-<h1 class="register-title" translate="TITLE_SIGNUP"></h1>
-
 <form ng-submit="register()" novalidate>
 <div class="error" role="alert">{{data.error}}</div>
 
@@ -31,23 +29,15 @@
     <input type="checkbox" ng-model="data.tos" id="cbx" aria-labelledby="signup-tos-text"
            aria-describedby="signup-tos-error" ng-attr-aria-invalid="{{!!data.errors.tos}}">
     <label for="cbx" class="check">
-        <svg width="24px" height="24px" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M1,9 L1,3.5 C1,2 2,1 3.5,1 L14.5,1 C16,1 17,2 17,3.5 L17,14.5 C17,16 16,17 14.5,17 L3.5,17 C2,17 1,16 1,14.5 L1,9 Z"></path>
-            <polyline points="1 9 7 14 15 4"></polyline>
-        </svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+             <path pathLength="100" d="M2 12V7a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-5l7 7.5L22 5.5"/>
+         </svg>
     </label>
     <span id="signup-tos-text" class="lup-tos-line" compile="data.tosLine"></span>
     <div id="signup-tos-error" class="error" aria-live="polite">{{data.errors.tos}}</div>
 </div>
 
-<md-input-container class="md-icon-float md-block" ng-if="ConfigSrvc.signupCaptcha()">
-  <img ng-src="{{captchaUrl()}}" alt="{{'CAPTCHA'|translate}}" />
-</md-input-container>
-<md-input-container class="md-icon-float md-block" ng-if="ConfigSrvc.signupCaptcha()">
-  <label translate="CAPTCHA"></label>
-  <input ng-model="data.captcha" autocomplete="off" aria-label="{{'CAPTCHA'|translate}}" type="text">
-  <div class="error">{{data.errors.captcha}}</div>
-</md-input-container>
+<div class="entry-code" lup-security-code ng-if="ConfigSrvc.signupCaptcha()"></div>
 
 <section layout="row" flex>
   <md-button type="submit" class="md-primary md-raised login-button" aria-label="{{'BTN_REGISTER'|translate}}" ng-disabled="data.registerPending" translate="BTN_REGISTER"></md-button>
@@ -60,5 +50,5 @@
    class="md-raised google-button"><span class="google-mark" aria-hidden="true">G</span><span>{{'LOGIN_GOOGLE'|translate}}</span></md-button>
 </section>
 <section layout="row" flex>
-  <md-button type="button" aria-label="{{'BACK_TO_LOGIN'|translate}}" ng-click="gotoLogin()" class="md-primary md-raised backtologin" translate="BACK_TO_LOGIN"></md-button>
+  <md-button type="button" aria-label="{{'BACK_TO_LOGIN'|translate}}" ng-click="gotoLogin()" class="backtologin" translate="BACK_TO_LOGIN"></md-button>
 </section>

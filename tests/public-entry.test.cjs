@@ -30,7 +30,7 @@ function recovery() {
     const config={recoveryLogin:()=>true,recoveryEmail:()=>true,recoveryCaptcha:()=>false};
     const socket={withConnection:async()=>{},sendBinary:async m=>posted.push(m)};
     const scope={data:{},catchUnknown:e=>{throw e;}};
-    create(scope,{},socket,config,{showMessage:s=>results.push(s),populateScope:()=>results.push('failed')});
+    create(scope,{},socket,config,{showMessage:s=>results.push(s),populateScope:(_,code)=>results.push(code)});
     return {scope,socket,config,window,posted,results};
 }
 
@@ -62,7 +62,7 @@ test('recovery never sends from a destroyed view, changed session, or failed con
         if (event==='left') scope.$$destroyed=true;
         await pending;
         assert.equal(posted.length,0);
-        assert.deepEqual(results,event==='offline'?['failed']:[]);
+        assert.deepEqual(results,event==='offline'?['err_websocket_connection']:[]);
         assert.equal(!!scope.recoverPending,false);
     }
 });
@@ -97,5 +97,24 @@ test('all shipped languages contain the same keys and interpolation names',()=>{
         for (const [k,v] of Object.entries(english)) {
             assert.deepEqual(placeholders(labels[k]),placeholders(v),lang+' '+k);
         }
+    }
+});
+
+test('recovery distinguishes connection loss from a refusal without displaying server details',async()=>{
+    for (const [error,expected] of [
+        [{type:'error'},'err_websocket_connection'],[{type:'close'},'err_websocket_connection'],
+        ['{"form":{"form_error":"<em>details</em>"}}','ERR_RECOVERY_REJECTED']
+    ]) {
+        const {scope,socket,results}=recovery();
+        scope.data.identifier='test';
+        socket.sendBinary=async()=>{throw error;};
+        await scope.recover();
+        assert.deepEqual(results,[expected]);
+        assert.equal(scope.recoverPending,false);
+        scope.data.error='old';
+        socket.sendBinary=async()=>{};
+        await scope.recover();
+        assert.equal(scope.data.error,null);
+        assert.deepEqual(results,[expected,'MSG_RECOVERY_SENT']);
     }
 });

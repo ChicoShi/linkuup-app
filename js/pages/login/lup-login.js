@@ -32,45 +32,25 @@ angular.module('LUP').config(function($routeProvider) {
 	}
 	$scope.$on('lup-inited', refreshTerms);
 	$scope.$on('$translateChangeSuccess', refreshTerms);
-	$scope.$on('$viewContentLoaded', function () {
-		setTimeout(function () {
-			requestAnimationFrame(function () {
-				setTimeout(function () {
-					$scope.showGuestDialog();
-				}, 200);
-			});
-		}, 200);
-	});
-
-	$scope.showGuestDialog = function () {
-		// if (window.localStorage.getItem('lup_guest')) {
-		// 	return;
-		// }
-		// else {
-		// 	window.localStorage.setItem('lup_guest', '1');
-		// }
-
-		// const $scope2 = $scope;
-		// function DialogController($scope, $mdDialog) {
-		// 	$scope.gotoGuestLogin = function () {
-		// 		$mdDialog.cancel();
-		// 		$scope2.goto('/guest-login');
-		// 	};
-		// 	$scope.cancel = function() {
-		// 		$mdDialog.cancel();
-		// 	};
-		// };
-		//
-		// // Return promise
-		// return $mdDialog.show({
-		// 	controller: DialogController,
-		// 	templateUrl: 'js/dialogs/lup-login-choice-dialog.html',
-		// 	parent: angular.element(document.body),
-		// 	// targetEvent: event,
-		// 	clickOutsideToClose: true,
-		// });
-
-	};
+	// A rejected form belongs only to its originating view. A confirmed login
+	// can already have rotated the HTTP cookie after that view was destroyed:
+	// let the shell reconcile it, without applying the old form or redirect.
+	function handleLogin(promise) {
+		var data = $scope.data, session = data.sessionRevision, navigation = data.navigationRevision;
+		var checkSession = $scope.checkReturningSession;
+		function current() {
+			return !$scope.$$destroyed && !data.logoutPending &&
+				session === data.sessionRevision && navigation === data.navigationRevision;
+		}
+		return promise.then(function(response) {
+			if (current()) return $scope.loginSuccess(response);
+			if (checkSession) return checkSession();
+		}, function(error) {
+			if (current()) return $scope.loginFailure(error);
+		})['catch'](function(error) {
+			if (current()) return $scope.catchUnknown(error);
+		});
+	}
 
 	////////////////
 	/// Register ///
@@ -81,26 +61,15 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.login = function() {
-		console.log('LoginCtrl.login()');
-		if ($scope.data.loginPending) {
-			return;
-		}
-		$scope.data.loginPending = true;
-		$scope.data.passwordVisible = false;
-		var submitLogin = function(pos) {
-			console.log('LoginCtrl.login() has position', pos);
-			$scope.data.error = null;
-			$scope.data.errors = {};
-			var data = $scope.data;
-			// Some local keyboard layouts emit æ for AltGr+Q. Normalise it here so
-			// an e-mail login reaches the server as an actual e-mail address.
-			var login = String(data.email || '').trim().replace(/[æÆ]/g, '@');
-			data.email = login;
-			AuthSrvc.login(login, data.password).then($scope.loginSuccess, $scope.loginFailure)['catch']($scope.catchUnknown);
-		};
-		// A location is helpful for nearby places, but must never delay login.
-		// It is requested again after authentication for nearby rooms.
-		submitLogin(null);
+		var data = $scope.data;
+		if (data.loginPending || data.authRedirectPending || AuthSrvc.isChanging()) return;
+		data.loginPending = true;
+		data.passwordVisible = false;
+		data.error = null;
+		data.errors = {};
+		// Some local keyboard layouts emit æ for AltGr+Q.
+		data.email = String(data.email || '').trim().replace(/[æÆ]/g, '@');
+		return handleLogin(AuthSrvc.login(data.email, data.password));
 	};
 
 	$scope.loginSuccess = function(response) {
@@ -145,11 +114,10 @@ angular.module('LUP').config(function($routeProvider) {
 		$location.path('/guest-login');
 	};
 	$scope.loginAsGuest = function() {
-		if ($scope.data.loginPending) return;
+		if ($scope.data.loginPending || $scope.data.authRedirectPending || AuthSrvc.isChanging()) return;
 		$scope.data.loginPending = true;
 		$scope.data.error = null; $scope.data.errors = {};
-		return AuthSrvc.guest({user_guest_name:$scope.data.nickname,tos:$scope.data.tos?'1':'0',captcha:$scope.data.captcha || ''})
-			.then($scope.loginSuccess, $scope.loginFailure)['finally'](function() { $scope.data.loginPending = false; });
+		return handleLogin(AuthSrvc.guest({user_guest_name:$scope.data.nickname,tos:$scope.data.tos?'1':'0',captcha:$scope.data.captcha || ''}));
 	};
 
 	//////////////////////////

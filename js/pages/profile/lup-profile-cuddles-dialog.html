@@ -1,9 +1,9 @@
-<md-dialog class="place-dialog control-sheet place-qr-dialog" aria-label="{{'HIGHFIVE_MENU_QR_TITLE'|translate}}">
+<md-dialog class="place-dialog control-sheet bond-dialog place-qr-dialog" aria-label="{{'HIGHFIVE_MENU_QR_TITLE'|translate}}">
   <header class="place-dialog-header"><h2>{{'HIGHFIVE_MENU_QR_TITLE'|translate}}</h2><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
   <md-dialog-content><div class="place-dialog-body">
     <span class="place-qr-code" ng-show="!qrUnavailable"><img class="qrcode" lup-studio-qr ng-src="{{data.url}}" alt="{{'HIGHFIVE_MENU_QR_TITLE'|translate}}"></span>
-    <p ng-if="qrUnavailable" role="status">{{'STUDIO_QR_UNAVAILABLE'|translate}}</p>
+    <p ng-if="qrUnavailable" class="bond-qr-error" role="status"><i class="material-icons" aria-hidden="true">qr_code_2</i>{{'STUDIO_QR_UNAVAILABLE'|translate}}</p>
     <p ng-if="!qrUnavailable">{{'CUDDLES_QR_COPY'|translate}}</p>
-    <p class="place-dialog-note">{{'HIGHFIVE_RULE_COPY'|translate}}</p>
+    <p class="place-dialog-note">{{'CUDDLES_RULE'|translate}}</p>
   </div></md-dialog-content>
 </md-dialog>

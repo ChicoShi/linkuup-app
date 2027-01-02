@@ -21,7 +21,11 @@
     </button>
    </article>
   </div>
-  <section class="place-empty" ng-if="!data.loadingChats && !sortedQueries().length"><span class="place-empty-mark"><i class="material-icons" aria-hidden="true">chat_bubble_outline</i></span><h3>{{'PLACE_MESSAGES_EMPTY'|translate}}</h3><p>{{'MSG_NO_PRIVATE_MESSAGES'|translate}}</p></section>
+  <div class="place-voices-retry" ng-if="data.chatsError">
+   <p role="status">{{'PLACE_MESSAGES_ERROR'|translate}}</p>
+   <button class="place-tool" type="button" ng-click="loadChats()">{{'PLACE_RETRY'|translate}}</button>
+  </div>
+  <section class="place-empty" ng-if="!data.chatsError && !data.loadingChats && !sortedQueries().length"><span class="place-empty-mark"><i class="material-icons" aria-hidden="true">chat_bubble_outline</i></span><h3>{{'PLACE_MESSAGES_EMPTY'|translate}}</h3><p>{{'MSG_NO_PRIVATE_MESSAGES'|translate}}</p></section>
   <p class="place-voices-loading" role="status" ng-if="data.loadingChats && !sortedQueries().length">{{'PLACE_MESSAGES_LOADING'|translate}}</p>
  </div>
 </md-content>

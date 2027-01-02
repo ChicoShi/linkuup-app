@@ -12,7 +12,7 @@ body .md-dialog-container > md-dialog {box-sizing:border-box;display:flex;flex-d
 .place-dialog-header > :first-child {flex:1;min-width:0;}
 .place-dialog-header h2,.place-dialog.is-moment h2,.place-dialog .md-title {margin:0;padding:8px 0;font:500 22px/1.28 Ubuntu,Roboto,sans-serif;letter-spacing:-.015em;color:#f4f8ff;overflow-wrap:anywhere;}
 .place-dialog-header > div > h2 {padding-bottom:0;}
-.place-dialog-header p {margin:4px 0 0;font-size:14px;color:#b3c6e0;}.place-dialog-header b {font-weight:500;color:#eef4ff;}
+.place-dialog-header p {margin:4px 0 0;hyphens:auto;overflow-wrap:anywhere;font-size:14px;color:#b3c6e0;}.place-dialog-header b {font-weight:500;color:#eef4ff;}
 .place-dialog-close {display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#dcebff1a;color:#eef4ff;cursor:pointer;}
 .place-dialog-close i {font-size:22px;}
 body .md-dialog-container .place-dialog md-dialog-content {order:1;flex:1 1 auto;min-height:0;padding:0;overflow:hidden auto;overscroll-behavior:contain;background:none;color:inherit;scrollbar-width:thin;scrollbar-color:#9bcfff40 transparent;-webkit-mask-image:linear-gradient(#0000,#000 12px,#000 calc(100% - 14px),#0000);mask-image:linear-gradient(#0000,#000 12px,#000 calc(100% - 14px),#0000);}
@@ -163,3 +163,121 @@ md-backdrop.md-dialog-backdrop.ng-leave {transition:none;animation:lup-fade-out 
  .place-dialog :is(button,a),.place-stars svg {transition:none;}.place-dialog :is(button,a):active {transform:none!important;}
 }
 @media (max-width:359px) {.place-dialog-header {padding:14px 12px 0 18px;}.place-dialog-body {padding-inline:18px;}.place-dialog-actions,.place-dialog md-dialog-actions {padding-inline:18px;padding-bottom:18px;}.place-dialog-actions {gap:8px;}.place-dialog-actions > :is(button,a) {padding-inline:12px;}.topup-amounts {gap:7px;}.topup-amounts button {padding:12px 10px;}.topup-amounts strong {font-size:18px;}.topup-amounts span {font-size:11px;}}
+
+/* Material attaches dialogs directly to body. They cannot inherit the page palette. */
+html:is([data-theme=light],[data-lup-accent]) body .md-dialog-container > md-dialog,
+html:is([data-theme=light],[data-lup-accent]) .place-settings dialog.lup-choice-dialog,
+html:is([data-theme=light],[data-lup-accent]) body .md-select-menu-container {
+ --ctl-ice:var(--lu-accent);--ctl-selected:var(--lu-fill);--ctl-focus:var(--lu-accent);
+ --lup-knopf:var(--lu-fill);--lup-knopf-tinte:var(--lu-on-fill);
+ --lup-akzent:var(--lu-accent);--lup-akzent-tinte:var(--lu-on-fill);
+ --ctl-edge:var(--lu-line);--ctl-glass:var(--lu-surface);--ctl-thread:none;
+ accent-color:var(--lu-accent);
+}
+html[data-theme=light] body .md-dialog-container > md-dialog.place-dialog,
+html[data-theme=light] body .md-dialog-container > md-dialog:is(.lup-location-cuddle-dialog,.lup-login-choice-dialog),
+html[data-theme=light] body .place-settings dialog.lup-choice-dialog,
+html[data-theme=light] body .md-select-menu-container md-select-menu {
+ --ctl-panel:var(--lu-surface);--ctl-text:var(--lu-ink);--ctl-sub:var(--lu-muted);
+ --lup-glas:var(--lu-soft);--lup-glas-kante:inset 0 0 0 1px var(--lu-line);--lup-rot:#9c253c;
+ background:var(--lu-surface);color:var(--lu-ink);border:1px solid var(--lu-line);
+ box-shadow:0 12px 40px #0e1e3e28;border-radius:20px;
+}
+html[data-theme=light] body .md-dialog-container > md-dialog.place-dialog :is(
+ .place-dialog-header h2,.place-dialog-header b,.place-dialog-body h2,.place-dialog-body h3,.place-dialog-body strong,
+ .place-dialog-value span,.place-dialog-body label,.place-hours,.place-dialog-rating,.topup-methods .is-ready
+) {color:var(--lu-ink);}
+html[data-theme=light] body .md-dialog-container > md-dialog.place-dialog :is(
+ .place-dialog-header p,.place-dialog-body,.place-dialog-body .place-dialog-note,.md-dialog-content-body,
+ .topup-amounts span,.topup-methods li,.topup-methods em,.place-dialog-list small
+) {color:var(--lu-muted);}
+html[data-theme=light] body .md-dialog-container .place-dialog .topup-methods li + li {box-shadow:0 -1px 0 var(--lu-line);}
+html[data-theme=light] body .md-dialog-container .place-dialog .topup-methods .is-ready em {color:#006659;}
+html[data-theme=light] body .md-dialog-container > md-dialog.place-dialog :is(
+ .place-dialog-close,.place-dialog-mark.is-quiet,.topup-methods i,.place-dialog-list i,.place-legal-document a
+),
+html[data-theme=light] body .place-settings dialog.lup-choice-dialog :is(.lup-choice-close,.lup-choice-sheet header span,.lup-choice-list i) {
+ color:var(--lu-accent);
+}
+html[data-theme=light] body .md-dialog-container > md-dialog .place-dialog-close,
+html[data-theme=light] body .place-settings dialog.lup-choice-dialog .lup-choice-close {
+ background:var(--lu-soft);box-shadow:none;border:0;
+}
+html[data-theme=light] body .place-settings dialog.lup-choice-dialog .lup-choice-list button:disabled {
+ background:var(--lu-bg);color:var(--lu-muted);
+}
+html[data-theme=light] body .md-dialog-container > md-dialog.place-dialog :is(
+ .topup-amounts button,.place-dialog-actions > :is(button,a):not(.place-dialog-danger,.place-dialog-primary),
+ .place-dialog-list button:not(.place-dialog-danger),.place-dialog-steps li
+) {
+ background:var(--lu-bg);color:var(--lu-ink);box-shadow:inset 0 0 0 1px var(--lu-line);border-radius:14px;
+}
+html[data-theme=light] body .md-dialog-container .place-dialog :is(.place-dialog-actions button,.place-dialog-list button).place-dialog-danger {
+ background:#fff1f2;color:#9c253c;box-shadow:none;
+}
+html[data-theme=light] body .md-dialog-container > md-dialog.place-dialog :is(.place-dialog-actions .place-dialog-primary,.md-button):disabled {
+ color:var(--lu-muted);background:var(--lu-line);box-shadow:none;border:0;
+}
+html:is([data-theme=light],[data-lup-accent]) body .md-dialog-container > md-dialog.place-dialog :is(
+ .topup-amounts button[aria-pressed=true],.place-dialog-list button.is-main,.place-dialog-actions .place-dialog-primary:not(:disabled),
+ md-dialog-actions .md-button.md-confirm-button:not(:disabled)
+),
+html:is([data-theme=light],[data-lup-accent]) body .place-settings dialog.lup-choice-dialog .lup-choice-list button[aria-pressed=true],
+html:is([data-theme=light],[data-lup-accent]) body .md-select-menu-container md-select-menu md-content md-option[selected] {
+ background:var(--lu-fill);color:var(--lu-on-fill);box-shadow:none;
+}
+html:is([data-theme=light],[data-lup-accent]) body .md-dialog-container > md-dialog.place-dialog :is(
+ .topup-amounts button[aria-pressed=true],.place-dialog-actions .place-dialog-primary,.place-dialog-list button.is-main
+) :is(small,span,strong,i),
+html:is([data-theme=light],[data-lup-accent]) body .place-settings dialog.lup-choice-dialog .lup-choice-list button[aria-pressed=true] i {color:inherit;}
+html[data-theme=light] body .md-dialog-container > md-dialog.place-dialog :is(textarea,.place-dialog-value input) {
+ background:var(--lu-surface);border:1px solid var(--lu-edge);color:var(--lu-ink);
+ caret-color:var(--lu-accent);box-shadow:none;border-radius:13px;
+}
+html[data-theme=light] body .md-dialog-container .place-dialog textarea::placeholder {color:var(--lu-muted);}
+html[data-theme=light] body .md-dialog-container .place-dialog .lup-shout-map {background:var(--lu-bg);}
+html[data-theme=light] body .md-dialog-container .lup-shout-dialog input[type=range]::-webkit-slider-runnable-track {
+ background:var(--lu-fill) 0 0/var(--lup-fill,0%) 100% no-repeat,var(--lu-line);
+}
+html[data-theme=light] body .md-dialog-container .lup-shout-dialog input[type=range]::-moz-range-track {background:var(--lu-line);}
+html[data-theme=light] body .md-dialog-container .place-dialog input[type=range]::-webkit-slider-thumb {box-shadow:0 0 0 2px var(--lu-accent),0 2px 6px #10173120;}
+html[data-theme=light] body .md-dialog-container .place-dialog input[type=range]::-moz-range-thumb {box-shadow:0 0 0 2px var(--lu-accent),0 2px 6px #10173120;}
+html[data-theme=light] body .md-dialog-container .place-vote-dialog .place-stars label:not(.is-selected) {background:var(--lu-bg);}
+html:is([data-theme=light],[data-lup-accent]) body .md-dialog-container .place-vote-dialog .place-stars label.is-selected {
+ background:var(--lu-fill);color:var(--lu-on-fill);box-shadow:none;
+}
+html[data-theme=light] body .md-select-menu-container md-select-menu md-content md-option:not([selected]) {color:var(--lu-ink);}
+html[data-theme=light] body .md-select-menu-container md-select-menu md-content md-option:not([selected]):is(:hover,:focus) {background:var(--lu-soft);}
+html:is([data-theme=light],[data-lup-accent]) body :is(.md-dialog-container md-dialog,.place-settings dialog.lup-choice-dialog) :is(a,button,textarea,input):focus-visible {
+ outline:2px solid var(--lu-accent);outline-offset:2px;
+}
+
+/* These two sheets use their own content markup instead of .place-dialog. */
+.lup-location-cuddle-dialog .lup-location-cuddle-content h2 {overflow-wrap:anywhere;}
+html[data-theme=light] body .lup-location-cuddle-content h2 {color:var(--lu-ink);}
+html[data-theme=light] body .lup-location-cuddle-content :is(p,.lup-location-cuddle-note) {
+ color:var(--lu-muted);text-shadow:none;
+}
+html[data-theme=light] body .lup-location-cuddle-content :is(.lup-location-cuddle-eyebrow,.lup-location-cuddle-scan,.lup-location-cuddle-scan i,.lup-location-cuddle-rule i) {
+ color:var(--lu-accent);
+}
+html[data-theme=light] body .lup-location-cuddle-content :is(.lup-location-cuddle-rule,.lup-location-cuddle-close) {
+ color:var(--lu-ink);background:var(--lu-soft);border-color:var(--lu-line);
+}
+html[data-theme=light] body .lup-location-cuddle-content .lup-location-cuddle-frame {
+ background:#fff;border-color:var(--lu-line);box-shadow:0 6px 18px #17244215;
+}
+html[data-theme=light] body .lup-location-cuddle-content .lup-location-cuddle-frame-corner {border-color:var(--lu-accent);}
+html:is([data-theme=light],[data-lup-accent]) body .lup-location-cuddle-content :is(.lup-location-cuddle-done,.lup-location-cuddle-seal) {
+ background:var(--lu-fill);color:var(--lu-on-fill);box-shadow:none;
+}
+.lup-login-choice-dialog md-dialog-actions.layout-row {flex-direction:column;align-items:stretch;gap:6px;padding:12px;}
+body .lup-login-choice-dialog md-dialog-actions .md-button {
+ margin:0;width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;text-transform:none;line-height:1.35;
+}
+html[data-theme=light] body .lup-login-choice-dialog :is(md-toolbar,.md-toolbar-tools,md-dialog-content,.md-dialog-content) {
+ color:var(--lu-ink);background:var(--lu-surface);
+}
+html[data-theme=light] body .lup-login-choice-dialog md-toolbar :is(button,h2) {color:var(--lu-ink);}
+html body .lup-login-choice-dialog md-dialog-actions .md-button {color:var(--lu-accent);background:var(--lu-soft);}
+html body .lup-login-choice-dialog md-dialog-actions .md-button:first-child {color:var(--lu-on-fill);background:var(--lu-fill);}

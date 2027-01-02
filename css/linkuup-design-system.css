@@ -128,31 +128,6 @@ body .md-dialog-container md-dialog {
 md-dialog, md-dialog-content, .md-dialog-content { background: var(--lup-surface); color: var(--lup-text); }
 md-dialog md-toolbar, md-dialog md-toolbar .md-toolbar-tools { background: var(--lup-surface-raised); }
 
-/* Keep the original notification markup; only give the bell a calmer dark treatment. */
-.md-toolbar-tools .navnotification {
-  width: 34px;
-  height: 34px;
-  margin: 0;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 12px;
-  background-color: rgba(255,255,255,.06);
-  background-position: center;
-  background-size: 20px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.09);
-  transition: background-color .18s ease, transform .18s ease;
-}
-.md-toolbar-tools .md-button:hover .navnotification { background-color: rgba(122,92,255,.22); transform: translateY(-1px); }
-.md-toolbar-tools .navnotification-count {
-  top: 3px;
-  right: 2px;
-  left: auto;
-  width: 9px;
-  height: 9px;
-  border: 2px solid #20233a;
-  background: #ff5d7c;
-  box-shadow: 0 3px 8px rgba(255,93,124,.45);
-}
-
 md-input-container .md-input, input, textarea {
   color: inherit;
   border-radius: 10px;
@@ -198,13 +173,12 @@ md-input-container .md-input, input, textarea {
 .login .login-credentials md-input-container > label { padding-left: 3px; color: #bdb5d4; font-size: 12px; font-weight: 650; }
 .login .login-credentials input[type=text], .login .login-credentials input[type=password] { color: #f8f7ff; font-size: 16px; }
 .login .login-credentials md-input-container.md-input-focused { border-bottom-color:rgba(214,207,243,.38); box-shadow:none; }.login .login-credentials input:focus, .login .login-credentials input:focus-visible { outline:0; box-shadow:none; }
-.login .login-credentials md-input-container { --login-input-top:25px; }
-.login .login-credentials md-input-container .md-input { position:relative; top:var(--login-input-top); line-height:24px; }
+.login .login-credentials md-input-container .md-input { line-height:24px; }
 .login .login-credentials .login-password { position:relative; }
 .login .login-credentials .login-password .md-input { padding-inline-end:52px; }
 .login-password-toggle {
   position:absolute;
-  top:calc(var(--login-input-top) + 2px);
+  top:27px;
   inset-inline-end:7px;
   display:grid;
   place-items:center;
@@ -1275,7 +1249,7 @@ md-list .md-list-item-text .username,
 
 /* A clean location beacon: LinkUUp starts with finding each other in a real place. */
 .login .login-monogram { display:none; }.login .login-symbol { position:relative; z-index:2; display:grid; place-items:center; width:58px; height:58px; margin:30px auto 12px; border:1px solid rgba(235,231,255,.32); border-radius:50%; background:radial-gradient(circle at 34% 25%,rgba(255,255,255,.33),transparent 29%),linear-gradient(145deg,#9b7bf1,#497bce); box-shadow:0 10px 0 rgba(43,43,105,.44),0 20px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.42); }.login .login-symbol::before { content:''; position:absolute; inset:-7px; border:1px solid rgba(194,177,255,.20); border-radius:50%; }.login .login-symbol::after { content:''; position:absolute; bottom:-16px; width:32px; height:12px; border-radius:50%; background:rgba(114,160,255,.37); filter:blur(7px); }.login .login-symbol .material-icons { position:relative; z-index:1; color:#fff; font-size:36px; filter:drop-shadow(0 2px 0 rgba(47,47,116,.36)); }.recovery-page .recovery-brand-stage .login-symbol { margin-top:24px; }.recovery-page .recovery-panel .recovery-explainer { margin:-7px 0 16px; color:#c4bdd6; font-size:12px; line-height:1.45; }.recovery-page .recovery-panel { padding-top:25px; }
-.recovery-page .recovery-panel md-input-container .md-input { position:relative; top:25px; line-height:24px; }
+.recovery-page .recovery-panel md-input-container .md-input { line-height:24px; }
 @media (min-width:760px) { .login .login-symbol { margin-top:38px; } }
 
 /* Sidebar: understated navigation that stays with the dark LinkUUp language. */
@@ -4049,11 +4023,6 @@ md-list.usernavigation .presence-actions .usericon {
 .recovery-ambient-point { fill:#dff7ff; stroke:#99d6f2; stroke-width:2; vector-effect:non-scaling-stroke; filter:drop-shadow(0 0 6px rgba(121,211,255,.72)); animation:recovery-point-pulse 5.8s ease-in-out infinite; }
 .recovery-ambient-point-late { animation-delay:2.9s; }
 .recovery-page .auth-panel.recovery-panel { border:1px solid rgba(192,221,252,.13); background:linear-gradient(145deg,rgba(26,35,57,.76),rgba(12,18,32,.76)); box-shadow:0 26px 64px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
-.recovery-page .recovery-mail-note { display:flex; gap:9px; align-items:flex-start; margin:0 0 16px; padding:10px 11px; border-left:2px solid rgba(149,211,247,.64); border-radius:0 11px 11px 0; background:rgba(125,171,216,.08); color:#b9cce0; font-size:11px; line-height:1.4; }
-.recovery-page .recovery-mail-note .material-icons { flex:0 0 auto; color:#bde7fb; font-size:17px; }
-.recovery-page md-input-container.recovery-captcha-image { display:flex; align-items:center; min-height:60px; height:60px; margin:1px 0 15px; padding:5px; border:1px solid rgba(170,208,242,.18); border-radius:13px; background:linear-gradient(120deg,rgba(116,169,215,.11),rgba(255,255,255,.025)); box-shadow:inset 0 1px 0 rgba(255,255,255,.07); }
-.recovery-page md-input-container.recovery-captcha-image::before { content:'SICHERHEITSCODE'; align-self:stretch; display:flex; align-items:center; padding:0 9px 0 4px; color:#9dbad4; font-size:8px; font-weight:850; letter-spacing:.11em; }
-.recovery-page md-input-container.recovery-captcha-image img { display:block; width:256px; max-width:calc(100% - 97px); height:48px; margin:0; border:0; border-radius:8px; background:#f7fbff; object-fit:contain; box-shadow:0 4px 10px rgba(2,8,20,.19); }
 .recovery-page .recovery-submit .login-button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; height:48px; border:1px solid rgba(214,238,255,.34); border-radius:14px; background:linear-gradient(108deg,#5b84df 0%,#368fdf 52%,#55b8ef 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 12px 24px rgba(35,112,205,.22); }
 .recovery-page .recovery-submit .login-button .material-icons { font-size:18px; }
 .recovery-page .recovery-return .backtologin { display:flex; align-items:center; justify-content:center; gap:7px; line-height:42px; }
@@ -5895,52 +5864,6 @@ md-list.usernavigation .presence-actions .usericon {
   text-shadow:0 1px 1px rgba(18,29,67,.42),0 0 7px rgba(255,255,255,.18);
 }
 
-/* Header actions share one physical size. Material's default icon-button
-   clipping used to cut the notification seal at the lower-right corner. */
-.lup-top-bar .md-toolbar-tools > .md-icon-button.lup-top-notification {
-  position:relative;
-  display:grid;
-  place-items:center;
-  flex:0 0 36px;
-  width:36px;
-  min-width:36px;
-  height:36px;
-  min-height:36px;
-  margin:0;
-  padding:0;
-  overflow:visible;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
-}
-.lup-top-bar .md-toolbar-tools .navnotification {
-  display:grid;
-  place-items:center;
-  box-sizing:border-box;
-  width:32px;
-  height:32px;
-  margin:0;
-  border:0;
-  border-radius:50%;
-  background-color:transparent;
-  background-image:none;
-  background-size:0;
-  color:#d9eaff;
-  font-size:20px;
-  line-height:1;
-  text-shadow:0 0 7px rgba(151,211,255,.32);
-}
-.lup-top-bar .md-toolbar-tools .navnotification-count {
-  position:absolute;
-  z-index:3;
-  top:3px;
-  right:3px;
-  bottom:auto;
-  left:auto;
-  box-sizing:border-box;
-  margin:0;
-}
 .lup-top-bar .md-toolbar-tools > div.lup-avatar {
   box-sizing:border-box;
   flex:0 0 36px;
@@ -5950,13 +5873,8 @@ md-list.usernavigation .presence-actions .usericon {
   padding:2px;
 }
 .lup-top-bar,
-.lup-top-bar .md-toolbar-tools,
-.lup-top-bar .md-toolbar-tools > .md-icon-button.lup-top-notification {
+.lup-top-bar .md-toolbar-tools {
   overflow:visible;
-}
-.lup-top-bar .md-toolbar-tools .navnotification {
-  overflow:visible;
-  font-size:20px;
 }
 
 /* The shared list-avatar stylesheet keeps an old two-pixel inset. Inside the

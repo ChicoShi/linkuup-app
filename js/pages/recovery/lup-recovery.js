@@ -30,12 +30,11 @@ angular.module('LUP').config(function($routeProvider) {
 			!!String($scope.data.identifier || '').trim() &&
 			(!ConfigSrvc.recoveryCaptcha() || !!String($scope.data.captcha || '').trim());
 	};
-	$scope.captchaUrl = function() {
-		return window.LUP_CONFIG.server + 'index.php?_mo=Captcha&_me=Image&_ajax=1';
-	};
 	
 	$scope.recover = function() {
 		if (!$scope.canRecover()) return;
+		$scope.data.error = null;
+		$scope.data.errors = {};
 		var gwsMessage = new GWS_Message().cmd(0x0106).sync();
 		var identifier = String($scope.data.identifier || '').trim();
 		var isEmail = identifier.indexOf('@') !== -1;
@@ -51,14 +50,16 @@ angular.module('LUP').config(function($routeProvider) {
 		// Confirmed logout intentionally closes the previous user's socket.
 		// Reconnect as a guest only on explicit submit; never replay a request.
 		var secret = window.LUP_CONFIG.ws_secret;
+		var connected = false, view = $scope.data.navigationRevision;
 		$scope.recoverPending = true;
-		function current() { return !$scope.$$destroyed && window.LUP_CONFIG.ws_secret === secret; }
+		function current() { return !$scope.$$destroyed && view === $scope.data.navigationRevision && window.LUP_CONFIG.ws_secret === secret; }
 		return WebsocketSrvc.withConnection().then(function() {
+			connected = true;
 			if (current()) return WebsocketSrvc.sendBinary(gwsMessage);
 		}).then(function(result) {
 			if (current()) $scope.recoverySuccess(result);
 		}, function(error) {
-			if (current()) $scope.recoveryFailure(error);
+			if (current()) $scope.recoveryFailure(connected, error);
 		})['finally'](function() {
 			$scope.recoverPending = false;
 		})['catch']($scope.catchUnknown);
@@ -68,8 +69,10 @@ angular.module('LUP').config(function($routeProvider) {
 		ErrorSrvc.showMessage(t('MSG_RECOVERY_SENT'), t('TITLE_RECOVERY'));
 	};
 
-	$scope.recoveryFailure = function(response) {
-		ErrorSrvc.populateScope($scope, response)
+	$scope.recoveryFailure = function(connected, error) {
+		var offline = !connected || !error || error.type === 'error' || error.type === 'close' ||
+			error === 'err_websocket_connection' || error === 'err_no_connection';
+		ErrorSrvc.populateScope($scope, offline ? 'err_websocket_connection' : 'ERR_RECOVERY_REJECTED');
 	};
 	
 });

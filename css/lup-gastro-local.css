@@ -6,3 +6,9 @@
 /* A window inside the card brings its own close button. */
 #lup-gastro-sheet.has-dialog > .place-dialog-close {display:none;}
 @media (prefers-reduced-motion:reduce) {#lup-gastro-sheet[open] {animation:lup-fade-in .12s linear both;}}
+
+/* The existing operator entry has its own presentation mode. Give the service
+   board room on large displays; public cards and mobile layouts stay as before. */
+@media (min-width:1180px) {
+  #lup-gastro-sheet[data-mode="operator"] {width:min(1320px,calc(100vw - 48px));}
+}

@@ -3,6 +3,7 @@ angular.module('LUP').service('NotificationSrvc', function($rootScope, $q,
 		WebsocketSrvc, TypeSrvc, ErrorSrvc, ChatSrvc) {
 	
 	var NotificationSrvc = this;
+	var unreadRevision = 0, refreshHead = false;
 	
 	//////////////////
 	// --- Data --- //
@@ -17,6 +18,8 @@ angular.module('LUP').service('NotificationSrvc', function($rootScope, $q,
 	
 	$rootScope.$on('lup-clear-cache', function(event) {
 		console.log('NotificationSrvc$lup-clear-cache()', event);
+		++unreadRevision;
+		refreshHead = false;
 		NotificationSrvc.COUNT = 1;
 		NotificationSrvc.UNREAD = 0;
 		NotificationSrvc.OLDEST = null;
@@ -27,29 +30,42 @@ angular.module('LUP').service('NotificationSrvc', function($rootScope, $q,
 	});
 	
 	NotificationSrvc.shouldLoadMore = function() {
-  return !NotificationSrvc.WORKING && NotificationSrvc.SORTED.length < NotificationSrvc.COUNT;
- };
- NotificationSrvc.loadMore = function() {
-  if (NotificationSrvc.WORKING) return NotificationSrvc.WORKING;
-  if (!NotificationSrvc.shouldLoadMore()) return $q.resolve(NotificationSrvc.SORTED);
-  // The wire uses Unix seconds, the decoded model uses milliseconds.
-  var oldest=NotificationSrvc.OLDEST;
-  var time=oldest ? Math.floor(Number(oldest.created())/1000) : 0;
-  var message=new GWS_Message().cmd(0x1141).sync().write32(time).write32(oldest ? oldest.id() : 0);
-  var request=WebsocketSrvc.sendBinary(message).then(NotificationSrvc.gotPage);
-  NotificationSrvc.WORKING=request;
-  request.then(function(){NotificationSrvc.WORKING=false;},function(){NotificationSrvc.WORKING=false;});
-  return request;
- };
+		return !NotificationSrvc.WORKING && (refreshHead || NotificationSrvc.SORTED.length < NotificationSrvc.COUNT);
+	};
+	NotificationSrvc.loadMore = function() {
+		if (NotificationSrvc.WORKING) return NotificationSrvc.WORKING;
+		if (!NotificationSrvc.shouldLoadMore()) return $q.resolve(NotificationSrvc.SORTED);
+		// After a disconnect, only the head can include events missed while offline.
+		// Keep the old rows until a successful response, even if the request fails.
+		var previous = refreshHead ? new Set(Object.keys(NotificationSrvc.CACHE)) : null;
+		var oldest = refreshHead ? null : NotificationSrvc.OLDEST;
+		var time = oldest ? Math.floor(Number(oldest.created()) / 1000) : 0;
+		var message = new GWS_Message().cmd(0x1141).sync().write32(time).write32(oldest ? oldest.id() : 0);
+		var request = WebsocketSrvc.sendBinary(message).then(function(reply) {
+			if (NotificationSrvc.WORKING !== request) return [];
+			var items = NotificationSrvc.gotPage(reply, previous);
+			refreshHead = false;
+			return items;
+		});
+		NotificationSrvc.WORKING = request;
+		function release() { if (NotificationSrvc.WORKING === request) NotificationSrvc.WORKING = false; }
+		request.then(release, release);
+		return request;
+	};
 
-	NotificationSrvc.gotPage = function(gwsMessage) {
-		console.log('NotificationSrvc.gotPage()', gwsMessage);
+	NotificationSrvc.gotPage = function(gwsMessage, previous) {
+		if (previous) NotificationSrvc.OLDEST = null;
 		NotificationSrvc.COUNT = gwsMessage.read32();
 		while (gwsMessage.hasMore()) {
 			var notification = NotificationSrvc.parseNotification(gwsMessage);
+			if (previous) previous.delete(String(notification.id()));
 		}
-		$rootScope.updateNotificationCount();
+		// Drop the old tail so the next page cannot skip a gap. A push received
+		// after this request started was not in the snapshot and stays visible.
+		if (previous) previous.forEach(function(id) { delete NotificationSrvc.CACHE[id]; });
 		NotificationSrvc.resort();
+		NotificationSrvc.COUNT = Math.max(NotificationSrvc.COUNT, NotificationSrvc.SORTED.length);
+		$rootScope.updateNotificationCount();
 		return NotificationSrvc.SORTED;
 	};
 
@@ -125,16 +141,22 @@ angular.module('LUP').service('NotificationSrvc', function($rootScope, $q,
 	////////////////////
 	// --- Unread --- //
 	////////////////////
-	NotificationSrvc.queryUnreadNotificationCount = function() {
-		console.log('NotificationSrvc.queryUnreadNotificationCount()');
+	NotificationSrvc.queryUnreadNotificationCount = function(restored) {
+		if (restored) {
+			refreshHead = true;
+			NotificationSrvc.WORKING = false;
+		}
 		var gwsMessage = new GWS_Message().cmd(0x1143).sync();
-		return WebsocketSrvc.sendBinary(gwsMessage).then(
-				NotificationSrvc.gotUnreadCount);
+		var revision = ++unreadRevision;
+		return WebsocketSrvc.sendBinary(gwsMessage).then(function(reply) {
+			if (revision === unreadRevision) return NotificationSrvc.gotUnreadCount(reply);
+		});
 	};
 
 	NotificationSrvc.gotUnreadCount = function(gwsMessage) {
 		var countNotifications = gwsMessage.read32();
 		var countQueries = gwsMessage.read32();
+		if (!NotificationSrvc.WORKING && countNotifications > NotificationSrvc.COUNT) refreshHead = true;
 		NotificationSrvc.UNREAD = countNotifications;
 		ChatSrvc.UNREAD = countQueries;
 		console.log('NotificationSrvc.gotUnreadCount()', countNotifications, countQueries);
@@ -152,8 +174,10 @@ angular.module('LUP').service('NotificationSrvc', function($rootScope, $q,
 	NotificationSrvc.deleteNotification = function(notification) {
 		console.log('NotificationSrvc.deleteNotification()', notification);
 		var gwsMessage = new GWS_Message().cmd(0x1144).sync().write32(notification.id());
-		return WebsocketSrvc.sendBinary(gwsMessage).then(
-				NotificationSrvc.deletedNotification.bind(NotificationSrvc, notification));
+		var cache = NotificationSrvc.CACHE;
+		return WebsocketSrvc.sendBinary(gwsMessage).then(function(reply) {
+			if (cache === NotificationSrvc.CACHE) return NotificationSrvc.deletedNotification(notification, reply);
+		});
 
 	};
 	

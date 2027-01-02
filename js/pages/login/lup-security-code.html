@@ -1,0 +1,18 @@
+  <label for="entry-answer" translate="CAPTCHA"></label>
+  <div class="recovery-captcha-image" ng-attr-aria-busy="{{!!codeLoading}}">
+    <div class="entry-challenge">
+      <img ng-show="!codeFailed && !codeLoading" alt="{{'CAPTCHA'|translate}}">
+      <span role="status" ng-if="codeLoading">{{'CODE_LOADING'|translate}}</span>
+      <span role="alert" ng-if="codeFailed">{{'CODE_MISSING'|translate}}</span>
+    </div>
+    <button class="entry-refresh" type="button" ng-click="newCode()"
+            ng-disabled="codeLoading || recoverPending || data.registerPending"
+            title="{{'CODE_REFRESH'|translate}}" aria-label="{{'CODE_REFRESH'|translate}}">
+      <i class="material-icons" aria-hidden="true">refresh</i>
+    </button>
+  </div>
+  <input id="entry-answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+         ng-model="data.captcha" ng-disabled="codeFailed || codeLoading || recoverPending || data.registerPending"
+         placeholder="{{'CODE_ENTER'|translate}}" aria-describedby="entry-answer-error"
+         ng-attr-aria-invalid="{{!!data.errors.captcha}}" ng-change="data.errors.captcha=null">
+  <div class="error" id="entry-answer-error" role="alert">{{data.errors.captcha}}</div>

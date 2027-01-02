@@ -1,7 +1,7 @@
 "use strict";
 angular.module('LUP').
 service('UserSrvc', function($q, $rootScope, WebsocketSrvc, EnumSrvc, RequestSrvc, AuthSrvc) {
-	var UserSrvc = this;
+	var UserSrvc = this, pendingUsers = Object.create(null);
 
 	UserSrvc.CACHE = {};
 
@@ -125,19 +125,32 @@ service('UserSrvc', function($q, $rootScope, WebsocketSrvc, EnumSrvc, RequestSrv
 			if (!UserSrvc.CACHE[userId]) {
 				UserSrvc.CACHE[userId] = GWF_User.ghost(userId);
 			}
-			UserSrvc.withRequestUser(userId, deferred);
+			UserSrvc.withRequestUser(userId, deferred, refresh);
 		}
 		return deferred.promise;
 	};
 
-	UserSrvc.withRequestUser = function(userId, deferred) {
+	UserSrvc.withRequestUser = function(userId, deferred, refresh) {
 		console.log('UserSrvc.withRequestUser()', userId);
 		var gwsMessage = new GWS_Message().cmd(0x1106).sync().write32(userId);
 		var cache = UserSrvc.CACHE;
+		var previous = pendingUsers[userId];
+		if (previous && previous.cache === cache) {
+			if (!refresh) return deferred.resolve(previous.deferred.promise);
+			// Earlier waiters also need the newest copy, even on reversed arrival.
+			previous.deferred.resolve(deferred.promise);
+		}
+		var ticket = pendingUsers[userId] = {cache:cache, deferred:deferred};
 		return WebsocketSrvc.sendBinary(gwsMessage).then(function(message) {
 			if (cache !== UserSrvc.CACHE) return deferred.reject('err_authentication_required');
-			UserSrvc.gotUser(deferred, message);
-		}, deferred.reject.bind(deferred));
+			if (pendingUsers[userId] !== ticket) return;
+			delete pendingUsers[userId];
+			try { UserSrvc.gotUser(deferred, message); }
+			catch (error) { deferred.reject(error); }
+		}, function(error) {
+			if (pendingUsers[userId] === ticket) delete pendingUsers[userId];
+			deferred.reject(error);
+		});
 	};
 
 	UserSrvc.gotUser = function(deferred, gwsMessage) {
@@ -159,7 +172,7 @@ service('UserSrvc', function($q, $rootScope, WebsocketSrvc, EnumSrvc, RequestSrv
 		if (!UserSrvc.CACHE[userId]) {
 			console.log('UserSrvc.getOrCreate()', userId);
 			UserSrvc.CACHE[userId] = GWF_User.ghost(userId);
-			UserSrvc.withUser(userId, true);
+			UserSrvc.withUser(userId, true)['catch'](angular.noop);
 		}
 		return UserSrvc.CACHE[userId];
 	};

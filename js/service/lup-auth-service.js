@@ -40,16 +40,32 @@ service('AuthSrvc', function($q, $location, $translate, WebsocketSrvc, LoadingSr
 		}, function() { return superseded() ? 'superseded' : 'unknown'; });
 	};
 
+	// GDT_Success renders {message: ...}, normally in an unnamed response
+	// tuple. A different tab can rotate the cookie even when this POST failed.
+	// Require only success fields, never inspect or forward their private text.
+	function confirmed(response) {
+		if (!response || (response.status != null && (response.status < 200 || response.status >= 300))) return false;
+		var fields = Array.isArray(response.data) ? response.data : [response.data];
+		return fields.length > 0 && fields.every(function(field) {
+			return field && typeof field.message === 'string' && field.message.trim() &&
+				Object.keys(field).length === 1;
+		});
+	}
+
 	// Cookie rotation belongs to HTTP. Reconnect WS only after verifying that
 	// the browser has accepted the new server-issued authentication cookie.
 	function httpAuthentication(method, data, expectedType) {
 		var previous = window.LUP_CONFIG.ws_secret;
+		var rejected = method === 'Form' ? 'ERR_LOGIN_REJECTED' : 'SESSION_UNCONFIRMED';
 		return RequestSrvc.sendGWF('Login', method, data, 'POST').then(function(formResponse) {
+			if (!confirmed(formResponse)) return $q.reject(rejected);
 			return RequestSrvc.sendGWF('Websocket', 'GetSecret').then(function(response) {
 				var session = response && response.data && response.data.data;
+				var id = session && session.user && session.user.user_id;
 				if (previous !== window.LUP_CONFIG.ws_secret || !session || !session.user || session.user.user_type !== expectedType ||
+					(typeof id !== 'string' && !Number.isSafeInteger(id)) || !/^\d+$/.test(id) || (expectedType === 'member' ? Number(id) <= 0 : String(id) !== '0') ||
 					!/^\d+-[a-zA-Z0-9]{32}$/.test(session.secret || '') || session.secret === previous) {
-					return $q.reject(formResponse.data || 'err_authentication_required');
+					return $q.reject('SESSION_UNCONFIRMED');
 				}
 				WebsocketSrvc.disconnect();
 				window.LUP_CONFIG.ws_secret = session.secret;
@@ -58,8 +74,12 @@ service('AuthSrvc', function($q, $location, $translate, WebsocketSrvc, LoadingSr
 				if (expectedType === 'ghost') return JSON.stringify(session.user);
 				return WebsocketSrvc.withConnection().then(function() {
 					return JSON.stringify(session.user);
-				});
-			});
+				}, function() { return $q.reject('err_websocket_connection'); });
+			}, function() { return $q.reject('SESSION_UNCONFIRMED'); });
+		}, function(response) {
+			// Angular HTTP failures can include the submitted credentials in config.
+			var status = response && response.status;
+			return $q.reject(method === 'Form' && (status <= 0 || status >= 500) ? 'err_websocket_connection' : rejected);
 		});
 	}
 	AuthSrvc.httpAuthentication = function(method, data, expectedType) {

@@ -10,6 +10,9 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.data.title = 'TITLE_ADD_ROOM';
 	// Editing uses a draft, never the active LUPRoom read by the location views.
 	$scope.data = Object.create($scope.data);
+	var navigation = $scope.data.navigationRevision;
+	function active() { return !$scope.$$destroyed && navigation === $scope.data.navigationRevision; }
+	function report(error) { if (active()) return $scope.catchUnknown(error); }
 	$scope.data.categories = [];
 	$scope.creatingRoom = false;
 	$scope.data.room = { name: '', category: '', info: '', viewRadius: .28, cost: 0 };
@@ -149,7 +152,7 @@ angular.module('LUP').config(function($routeProvider) {
 
 	function initMap() {
 		const element = document.getElementById('lup-add-room-map');
-		if ($scope.$$destroyed || !element || !position || map) { return; }
+		if (!active() || !element || !position || map) { return; }
 		const center = {lat: Number(position.lat), lng: Number(position.lng)};
 		map = new google.maps.Map(element, {
 			center: center, zoom: 17, mapTypeId: google.maps.MapTypeId.HYBRID,
@@ -204,7 +207,7 @@ angular.module('LUP').config(function($routeProvider) {
 
 	var initialized = false;
 	$scope.init = function() {
-		if (initialized || $scope.$$destroyed) return;
+		if (initialized || !active()) return;
 		initialized = true;
 		if (!window.GWF_USER.isVIP()) {
 			// A route change closes the modal and rejects its dismissal promise.
@@ -214,30 +217,30 @@ angular.module('LUP').config(function($routeProvider) {
 		}
 		updateCost();
 		CategorySrvc.withCategories().then(function(response) {
-			if ($scope.$$destroyed) return;
+			if (!active()) return;
 			var categories = response.data ? response.data.data : response;
 			$scope.data.categories = Object.keys(categories).map(function(id) { return categories[id]; });
-		})['catch']($scope.catchUnknown);
+		})['catch'](report);
 		PositionSrvc.probe().then(function() {
-			if ($scope.$$destroyed) return;
+			if (!active()) return;
 			position = PositionSrvc.CURRENT;
 			if (!position) throw new Error('position-unavailable');
 			return loadMapScript();
 		}).then(function() {
-			if (!$scope.$$destroyed) return $timeout(initMap);
+			if (active()) return $timeout(initMap);
 		})['catch'](function(error) {
-			if ($scope.$$destroyed) return;
+			if (!active()) return;
 			if (position || (error && error.message === 'missing-key')) {
 				$scope.data.mapStatus = 'ERR_ROOM_MAP_UNAVAILABLE';
 				return;
 			}
 			$scope.data.mapStatus = 'ERR_GPS_REQUIRED';
 			return ErrorSrvc.showError($translate.instant('ERR_GPS_REQUIRED'), $translate.instant('TITLE_ADD_ROOM'));
-		})['catch']($scope.catchUnknown);
+		})['catch'](report);
 	};
 
 	$scope.create = function() {
-		if ($scope.creatingRoom || $scope.$$destroyed || !$scope.data.mapReady ||
+		if ($scope.creatingRoom || !active() || !$scope.data.mapReady ||
 			($scope.addRoomForm && $scope.addRoomForm.$invalid)) return;
 		var room = $scope.data.room;
 		if (!room.name || !room.category) {
@@ -261,9 +264,9 @@ angular.module('LUP').config(function($routeProvider) {
 		// One intentional submit. Do not retry a possibly accepted creation.
 		$scope.creatingRoom = true;
 		return WebsocketSrvc.sendBinary(request).then(function(reply) {
-			if (!$scope.$$destroyed) return $location.path('/location/' + reply.read32());
+			if (active()) return $location.path('/location/' + reply.read32());
 		}, function(error) {
-			if (!$scope.$$destroyed) return ErrorSrvc.websocketError(error);
+			if (active()) return ErrorSrvc.websocketError(error);
 		})['finally'](function() { $scope.creatingRoom = false; });
 	};
 

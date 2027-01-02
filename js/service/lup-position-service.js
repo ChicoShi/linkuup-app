@@ -74,12 +74,66 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 			lng: null
 	};
 	
+	// One browser watch per account. A late read, retry or watch callback from
+	// an earlier session must not publish coordinates into the next one.
+	var generation = 0, refreshTimer, expiryTimer, retryTimer, probeOwner;
 	PositionSrvc.age = function() {
-		console.log('PositionSrvc.age()');
-		var c = PositionSrvc.CURRENT;
-		return c.real.timestamp <= 0? 1999999999 : new Date().getTime() - c.real.timestamp;
+		var timestamp = PositionSrvc.CURRENT.real.timestamp;
+		return timestamp > 0 ? Date.now() - timestamp : Infinity;
 	};
-	
+
+	function usableFix() {
+		var age = PositionSrvc.age();
+		return age >= 0 && age < PositionSrvc.OPTIONS.maximumAge;
+	}
+
+	function clearFix() {
+		clearTimeout(refreshTimer);
+		clearTimeout(expiryTimer);
+		var c = PositionSrvc.CURRENT;
+		c.real = {timestamp:0, lat:null, lng:null};
+		if (!PositionSrvc.patching()) {
+			c.lat = c.lng = null;
+			c.position = {coords:{latitude:null, longitude:null}};
+			PositionSrvc.setState(PositionSrvc.UNKNOWN);
+			PositionSrvc.LAST = null;
+		}
+	}
+
+	function forgetPosition() {
+		++generation;
+		PositionSrvc.stop();
+		clearTimeout(retryTimer);
+		clearFix();
+		PositionSrvc.REFRESHING = false;
+		PositionSrvc.LAST_REFRESH = 0;
+		PositionSrvc.PROBED = PositionSrvc.patching();
+		PositionSrvc.POSITIONS_RECORDED = 0;
+		if (probeOwner) {
+			LoadingSrvc.stopTask('positioning');
+			probeOwner.reject({code:PositionSrvc.PERMISSION_DENIED});
+			PositionSrvc.PROBING = probeOwner = null;
+		}
+		if (PositionSrvc.patching()) PositionSrvc.startInterval();
+	}
+
+	$rootScope.$on('lup-clear-cache', function() {
+		forgetPosition();
+		PositionSrvc.KEYPRESS_TIMES = [];
+	});
+
+	function onBrowserError(error, owner) {
+		if (error && error.code === PositionSrvc.PERMISSION_DENIED) {
+			$rootScope.$evalAsync(function() {
+				if (owner !== generation) return;
+				forgetPosition();
+				PositionSrvc.unavailable = true;
+				PositionSrvc.permissionDenied = true;
+				$rootScope.$broadcast('lup-position-revoked');
+			});
+		}
+	}
+
 	PositionSrvc.togglePrecision = function() {
 		console.log('PositionSrvc.togglePrecision()');
 		PositionSrvc.OPTIONS.enableHighAccuracy = !PositionSrvc.OPTIONS.enableHighAccuracy;
@@ -96,7 +150,7 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 	PositionSrvc.probe = function() {
 		console.log('PositionSrvc.probe()', PositionSrvc.PROBED);
 		var defer = $q.defer();
-		if (PositionSrvc.PROBED) {
+		if (PositionSrvc.PROBED && PositionSrvc.hasPosition(true)) {
 			defer.resolve(PositionSrvc.CURRENT);
 		}
 		else if (PositionSrvc.PROBING) {
@@ -105,12 +159,14 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 			return PositionSrvc.PROBING;
 		}
 		else if (!navigator.geolocation) {
+			PositionSrvc.unavailable = true;
 			defer.reject('Browser has no geolocation');
 		}
 		else {
+			probeOwner = defer;
 			PositionSrvc.PROBING = defer.promise;
 			var clearProbe = function() {
-				PositionSrvc.PROBING = null;
+				if (probeOwner === defer) PositionSrvc.PROBING = probeOwner = null;
 			};
 		// Keep the original probe promise for callers. This bookkeeping branch
 		// must resolve on both outcomes, otherwise a rejected GPS probe creates
@@ -132,16 +188,19 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 		if (PositionSrvc.REFRESHING || (!force && now - PositionSrvc.LAST_REFRESH < PositionSrvc.REFRESH_INTERVAL)) {
 			return;
 		}
+		var owner = generation;
 		PositionSrvc.REFRESHING = true;
 		PositionSrvc.LAST_REFRESH = now;
 		navigator.geolocation.getCurrentPosition(function(position) {
-			PositionSrvc.REFRESHING = false;
 			$rootScope.$evalAsync(function() {
-				PositionSrvc.setReal(position.coords.latitude, position.coords.longitude);
+				if (owner !== generation) return;
+				PositionSrvc.REFRESHING = false;
+				PositionSrvc.setReal(position.coords.latitude, position.coords.longitude, position.timestamp);
 			});
 		}, function(error) {
+			if (owner !== generation) return;
 			PositionSrvc.REFRESHING = false;
-			console.debug('LinkUUp: silent GPS refresh unavailable.', error);
+			onBrowserError(error, owner);
 		}, {
 			enableHighAccuracy: true,
 			maximumAge: 0,
@@ -161,25 +220,30 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 	};
 	
 	PositionSrvc.probeSuccess = function(defer, position) {
-		console.log('PositionSrvc.probeSuccess()', defer, position);
+		if (probeOwner !== defer) return;
 		$rootScope.$evalAsync(function() {
+			if (probeOwner !== defer) return;
+			var p = position.coords;
+			if (!PositionSrvc.setReal(p.latitude, p.longitude, position.timestamp) && !PositionSrvc.hasPosition(true)) {
+				return PositionSrvc.probeFailure(defer, {code:PositionSrvc.POSITION_UNAVAILABLE});
+			}
 			LoadingSrvc.stopTask('positioning');
 			PositionSrvc.PROBED = true;
-			var p = position.coords;
-			PositionSrvc.setReal(p.latitude, p.longitude);
 			PositionSrvc.start();
 			defer.resolve(PositionSrvc.CURRENT);
 		});
 	};
 
 	PositionSrvc.probeFailure = function(defer, error) {
-		console.log('PositionSrvc.probeFailure()', defer, error);
-		LoadingSrvc.stopTask('positioning');
+		if (probeOwner !== defer) return;
 		if (error && error.code === PositionSrvc.PERMISSION_DENIED) {
-			return defer.reject(error);
+			// forgetPosition releases the task and rejects the owning probe.
+			return onBrowserError(error, generation);
 		}
+		LoadingSrvc.stopTask('positioning');
 		PositionSrvc.MAX_TRY++;
 		if (PositionSrvc.MAX_TRY >= PositionSrvc.MAX_TRIES) {
+			PositionSrvc.unavailable = true;
 			defer.reject(error);
 		}
 		else {
@@ -188,7 +252,7 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 			// out despite a usable network position being available. Try that normal
 			// fallback immediately once instead of leaving distances blank for 15s.
 			var retryDelay = PositionSrvc.MAX_TRY === 1 ? 0 : PositionSrvc.MAX_TRY_TIMEOUT;
-			setTimeout(PositionSrvc.sendProbe.bind(this, defer), retryDelay);
+			retryTimer = setTimeout(function() { if (probeOwner === defer) PositionSrvc.sendProbe(defer); }, retryDelay);
 		}
 	};
 	
@@ -198,7 +262,10 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 	PositionSrvc.start = function() {
 		console.log('PositionSrvc.start()');
 		if (PositionSrvc.WATCH === null) {
-			PositionSrvc.WATCH = navigator.geolocation.watchPosition(PositionSrvc.watchSuccess, PositionSrvc.watchFailure, PositionSrvc.OPTIONS);
+			var owner = generation;
+			PositionSrvc.WATCH = navigator.geolocation.watchPosition(
+				function(fix) { PositionSrvc.watchSuccess(fix, owner); },
+				function(error) { if (owner === generation) PositionSrvc.watchFailure(error); }, PositionSrvc.OPTIONS);
 		}
 		PositionSrvc.startInterval();
 	};
@@ -232,20 +299,18 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 		}
 	};
 	
-	PositionSrvc.watchSuccess = function(position) {
-		console.log('PositionSrvc.watchSuccess()', position);
+	PositionSrvc.watchFailure = function(error) {
+		onBrowserError(error, generation);
+	};
+
+	PositionSrvc.watchSuccess = function(position, owner) {
 		$rootScope.$evalAsync(function() {
+			if (owner !== generation) return;
 			var p = position.coords;
-			PositionSrvc.setReal(p.latitude, p.longitude);
+			PositionSrvc.setReal(p.latitude, p.longitude, position.timestamp);
 		});
 	};
-	
-	PositionSrvc.watchFailure = function(error) {
-		console.log('PositionSrvc.watchFailure()', error);
-//		PositionSrvc.PROBED = false;
-//		PositionSrvc.probe();
-	};
-	
+
 	//////////////
 	// Patching //
 	//////////////
@@ -280,17 +345,40 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 	/////////
 	// Set //
 	/////////
-	PositionSrvc.setReal = function(lat, lng) {
-		console.log('PositionSrvc.setReal()', lat, lng);
-		var c = PositionSrvc.CURRENT;
-		c.real.timestamp = new Date().getTime();
+	PositionSrvc.setReal = function(lat, lng, timestamp) {
+		var c = PositionSrvc.CURRENT, now = Date.now();
+		if (timestamp === undefined) timestamp = now;
+		var remaining = PositionSrvc.OPTIONS.maximumAge - (now - timestamp);
+		if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180 ||
+			!Number.isFinite(timestamp) || timestamp > now + 1000 || timestamp < c.real.timestamp || remaining <= 0) return false;
+		// A provider can return the very same cached fix even on a fresh read.
+		// Keep the original expiry timer and avoid rearming an immediate read.
+		if (timestamp === c.real.timestamp && lat === c.real.lat && lng === c.real.lng) return true;
+		c.real.timestamp = Math.min(now, timestamp);
 		c.real.lat = lat;
 		c.real.lng = lng;
-		PositionSrvc.setCurrent(lat, lng, PositionSrvc.CURRENT.state.val === PositionSrvc.UNKNOWN ? PositionSrvc.KNOWN : PositionSrvc.CURRENT.state.val);
+		PositionSrvc.unavailable = PositionSrvc.permissionDenied = false;
+		// Watch callbacks may stop on a stationary device. Allow a fresh read
+		// shortly before expiry, without extending the life of a cached sample.
+		clearTimeout(refreshTimer);
+		clearTimeout(expiryTimer);
+		var owner = generation;
+		refreshTimer = setTimeout(function() {
+			if (owner === generation && PositionSrvc.PROBED && !document.hidden &&
+				!PositionSrvc.patching() && !PositionSrvc.PROBING) PositionSrvc.refresh(true);
+		}, Math.max(0, remaining - 30000, PositionSrvc.LAST_REFRESH + PositionSrvc.REFRESH_INTERVAL - now));
+		expiryTimer = setTimeout(function() {
+			$rootScope.$evalAsync(function() {
+				if (generation !== owner || usableFix()) return;
+				clearFix();
+				if (!PositionSrvc.patching()) PositionSrvc.unavailable = true;
+			});
+		}, remaining);
+		PositionSrvc.setCurrent(lat, lng, PositionSrvc.patching() ? PositionSrvc.PATCHED : PositionSrvc.KNOWN);
+		return true;
 	};
-	
+
 	PositionSrvc.setCurrent = function(lat, lng, state) {
-		console.log('PositionSrvc.setCurrent()', lat, lng, state);
 		var c = PositionSrvc.CURRENT;
 		PositionSrvc.setState(state);
 		switch (c.state.val) {
@@ -313,7 +401,6 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 	PositionSrvc.POSITIONS_RECORDED = 0;
 	PositionSrvc.EVENT_TOLERANCE_KM = 0.025;
 	PositionSrvc.setCoordinates = function(lat, lng) {
-		console.log('PositionSrvc.setCoordinates()', lat, lng);
 		var c = PositionSrvc.CURRENT;
 		c.lat = lat;
 		c.lng = lng;
@@ -369,7 +456,7 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 	///////////////////
 	PositionSrvc.hasPosition = function(allowPatched) {
 		var c = PositionSrvc.CURRENT;
-		return c.real.lat !== null || (allowPatched && c.patch.lat !== null);
+		return PositionSrvc.patching() ? !!allowPatched && c.patch.lat !== null : usableFix();
 	};
 	
 	PositionSrvc.withPosition = function(allowPatched) {
@@ -391,12 +478,11 @@ service('PositionSrvc', function($q, $rootScope, LoadingSrvc, RequestSrvc) {
 	 * Distance in km.
 	 */
 	PositionSrvc.distanceBetween = function(lat1, lng1, lat2, lng2) {
-		var sin = Math.sin, acos = Math.acos, cos = Math.cos;
-		var deg2rad = function(deg) { return deg * Math.PI / 180.0; }
-		var rad2deg = function(rad) { return rad * 180.0 / Math.PI; }
-		var degrees = rad2deg(acos((sin(deg2rad(lat1))*sin(deg2rad(lat2))) + (cos(deg2rad(lat1))*cos(deg2rad(lat2))*cos(deg2rad(lng1-lng2)))));
-		var distance = degrees * 111.13384;
-		return distance;
+		// Haversine is stable at zero distance. Keep the existing km per degree.
+		var rad = Math.PI / 180;
+		var a = Math.sin((lat2 - lat1) * rad / 2) ** 2 +
+			Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin((lng2 - lng1) * rad / 2) ** 2;
+		return (2 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, a))))) / rad * 111.13384;
 	};
 	
 	//////////////

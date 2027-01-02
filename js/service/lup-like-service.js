@@ -7,22 +7,29 @@ service('LikeSrvc', function(WebsocketSrvc, UserSrvc, ErrorSrvc) {
 	//////////////////////////
 	// --- Like someone --- //
 	//////////////////////////
-	LikeSrvc.likeUser = function(user) {
-		console.log('LikeSrvc.likeUser()', user);
-		var gwsMessage = new GWS_Message().cmd(0x1130).sync().write32(user.id());
-		return WebsocketSrvc.sendBinary(gwsMessage).
-			then(LikeSrvc.likedUser.bind(LikeSrvc, user.id()), 
-					LikeSrvc.likeError);
+	LikeSrvc.likeUser = function(user, isCurrent) {
+		var id = user.id();
+		var gwsMessage = new GWS_Message().cmd(0x1130).sync().write32(id);
+		return WebsocketSrvc.sendBinary(gwsMessage).then(function(response) {
+			if (isCurrent && !isCurrent()) return false;
+			return LikeSrvc.likedUser(id, response);
+		}, function(error) {
+			if (isCurrent && !isCurrent()) return false;
+			return LikeSrvc.likeError(error);
+		});
 	};
 	
 	LikeSrvc.likedUser = function(userId, gwsMessage) {
-		console.log('LikeSrvc.likedUser()', gwsMessage.dump());
-		UserSrvc.withUser(userId, true);
+		if (!gwsMessage || gwsMessage.TRUNCATED || !gwsMessage.readCmd ||
+			gwsMessage.readCmd() !== 0x1130) return false;
+		// The write was acknowledged. A failed count refresh cannot undo it.
+		UserSrvc.withUser(userId, true).catch(angular.noop);
+		return true;
 	};
 	
 	LikeSrvc.likeError = function(response) {
-		console.log('LikeSrvc.likeError()', response);
 		ErrorSrvc.websocketMaybeJSONError(response);
+		return false;
 	};
 	
 	///////////////////////

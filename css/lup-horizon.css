@@ -43,3 +43,57 @@ button.lup-horizon svg {
  from {clip-path:var(--lup-ink-start)}
  to {clip-path:var(--lup-ink-end)}
 }
+
+/* Device accent. Keep private profile colours and semantic alerts independent. */
+:root {
+ --lu-day-accent:#125a78;--lu-rgb:31,117,166;--lu-night-accent:#92eddc;
+ --lu-day-bg:#f5f9fd;--lu-night-fill:linear-gradient(115deg,#92eddc,#99cdff);
+ --lu-day-fill:linear-gradient(115deg,#10635e,#22588e);
+ --lu-accent:var(--lu-night-accent);--lu-ink:#f2f8ff;--lu-muted:#c1d5e9;
+ --lu-line:#bce1ff38;--lu-edge:color-mix(in srgb,var(--lu-accent) 46%,#243752);
+ --lu-bg:#0d1d35;--lu-surface:#182f4b;
+ --lu-soft:color-mix(in srgb,var(--lu-accent) 14%,#14253f);
+ --lu-fill:var(--lu-night-fill);--lu-on-fill:#10243e;
+}
+html[data-lup-accent=mint] {
+ --lu-day-accent:#006754;--lu-rgb:0,128,100;--lu-night-accent:#6df0d2;
+ --lu-day-bg:#f3faf8;--lu-night-fill:linear-gradient(115deg,#59e8c2,#b1fae3);
+ --lu-day-fill:linear-gradient(115deg,#006552,#00715e);
+}
+html[data-lup-accent=sunset] {
+ --lu-day-accent:#a23a25;--lu-rgb:197,72,48;--lu-night-accent:#ffb397;
+ --lu-day-bg:#fff7f4;--lu-night-fill:linear-gradient(115deg,#ff9e84,#ffd19d);
+ --lu-day-fill:linear-gradient(115deg,#a53722,#b2432a);
+}
+html[data-lup-accent=iris] {
+ --lu-day-accent:#602ba7;--lu-rgb:110,55,195;--lu-night-accent:#d8baff;
+ --lu-day-bg:#f7f7fe;--lu-night-fill:linear-gradient(115deg,#c4a4ff,#e4d3ff);
+ --lu-day-fill:linear-gradient(115deg,#592ca4,#6736ab);
+}
+html[data-lup-accent=azure] {
+ --lu-day-accent:#124eac;--lu-rgb:31,100,223;--lu-night-accent:#98caff;
+ --lu-day-bg:#f3f8ff;--lu-night-fill:linear-gradient(115deg,#70adff,#9ceaff);
+ --lu-day-fill:linear-gradient(115deg,#1244a7,#1262bf);
+}
+html[data-lup-accent=honey] {
+ --lu-day-accent:#894004;--lu-rgb:207,117,6;--lu-night-accent:#ffd47c;
+ --lu-day-bg:#fffbf2;--lu-night-fill:linear-gradient(115deg,#ffbd5b,#ffed9f);
+ --lu-day-fill:linear-gradient(115deg,#783700,#9f5104);
+}
+html[data-lup-accent=berry] {
+ --lu-day-accent:#a2195b;--lu-rgb:202,42,110;--lu-night-accent:#ffa5c4;
+ --lu-day-bg:#fff6fa;--lu-night-fill:linear-gradient(115deg,#ff89b4,#edb2ff);
+ --lu-day-fill:linear-gradient(115deg,#93174d,#ae2469);
+}
+html[data-lup-accent=forest] {
+ --lu-day-accent:#246025;--lu-rgb:55,133,56;--lu-night-accent:#a3ec99;
+ --lu-day-bg:#f6fbf3;--lu-night-fill:linear-gradient(115deg,#70d992,#cff48a);
+ --lu-day-fill:linear-gradient(115deg,#1c5930,#327136);
+}
+html:is([data-theme=light],[data-lup-theme=light]) {
+ --lu-accent:var(--lu-day-accent);--lu-ink:#0c1a37;--lu-muted:#4a5573;
+ --lu-line:#d8ddea;--lu-edge:rgba(var(--lu-rgb),.35);
+ --lu-bg:var(--lu-day-bg);--lu-surface:#fff;
+ --lu-soft:color-mix(in srgb,var(--lu-accent) 9%,white);
+ --lu-fill:var(--lu-day-fill);--lu-on-fill:#fff;
+}

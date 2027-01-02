@@ -15,22 +15,35 @@
   <section ng-if="data.profileVisibility && data.settingsSection === 'privacy'" class="lup-settings-profile-visibility settings-section-privacy" data-setting="profile_visibility">
     <button type="button" class="lup-visibility-trigger" aria-haspopup="dialog" aria-controls="lup-settings-choice"
             ng-click="openChoice(data.profileVisibility, 'profile', $event)">
-      <i class="material-icons" aria-hidden="true">{{choiceIcon(data.profileVisibility.value)}}</i>
+      <svg class="audience-lock" ng-class="{'is-open':data.profileVisibility.value === 'acl_all'}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="lock-bar" d="M6.5 11V8a5.5 5.5 0 0 1 11 0v3"/>
+        <rect x="4" y="11" width="16" height="10" rx="3"/>
+        <path d="M12 15v2"/>
+      </svg>
       <span><strong>{{'SETTINGS_PROFILE_AUDIENCE'|translate}}</strong>{{choiceLabel(data.profileVisibility.value)|translate}}</span>
       <i class="material-icons" aria-hidden="true">expand_more</i>
     </button>
     <small>{{'SETTINGS_VISIBILITY_HINT'|translate}}</small>
-    <p class="place-setting-save" ng-if="data.profileVisibility.saving || data.profileVisibility.saveFailed || data.profileVisibility.saved" ng-class="{'has-error':data.profileVisibility.saveFailed}" role="status">
-      <i class="material-icons" aria-hidden="true">{{data.profileVisibility.saving ? 'sync' : (data.profileVisibility.saveFailed ? 'error_outline' : 'check')}}</i>
+    <p class="place-setting-save" ng-if="data.profileVisibility.saving || data.profileVisibility.saveFailed || data.profileVisibility.saved" ng-class="{'is-saving':data.profileVisibility.saving, 'has-error':data.profileVisibility.saveFailed}" role="status">
+      <svg class="save-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="save-spin" d="M12 3a9 9 0 1 1-8.5 6"/>
+        <path class="save-tick" pathLength="1" d="M5 12l4 4L19 6"/>
+        <path class="save-fault" d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M12 7v6m0 3v.2"/>
+      </svg>
       <span>{{(data.profileVisibility.saving ? 'PLACE_SAVING' : (data.profileVisibility.saveFailed ? 'PLACE_SAVE_FAILED' : 'PLACE_SAVED'))|translate}}</span>
     </p>
   </section>
 
   <section ng-repeat="group in data.groups track by group.section" ng-show="data.settingsSection === group.section" class="lup-settings-group" ng-class="'settings-section-' + group.section">
     <header class="lup-settings-group-heading">
-      <small>{{sectionTitle(group.section)|translate}}</small>
+      <small>{{(group.section === 'identity' ? 'SETTINGS_EDIT_PROFILE' : sectionTitle(group.section))|translate}}</small>
       <p>{{sectionHint(group.section)|translate}}</p>
     </header>
+    <button class="settings-my-profile" ng-if="group.section === 'identity' && data.ownUser.isAuthed()" type="button" ng-click="gotoOwnProfile()">
+      <span class="settings-portrait" aria-hidden="true"><lup-avatar ng-user="data.ownUser"></lup-avatar></span>
+      <span class="settings-profile-copy"><strong dir="auto">{{data.ownUser.displayName()}}</strong><span>{{'ACCOUNT_PROFILE_PREVIEW'|translate}}</span></span>
+      <i class="material-icons" aria-hidden="true">chevron_right</i>
+    </button>
     <lup-accent-picker ng-if="group.section==='identity'"></lup-accent-picker>
 
     <article ng-repeat="setting in group.settings track by setting.name" class="lup-setting-card" data-setting="{{setting.name}}"
@@ -42,7 +55,11 @@
         <button type="button" ng-if="setting.acl != null" class="lup-visibility-trigger"
                 aria-haspopup="dialog" aria-controls="lup-settings-choice" ng-click="openChoice(setting, 'field', $event)"
                 aria-label="{{setting.displayLabel|translate}} · {{'SETTINGS_FIELD_AUDIENCE'|translate}} {{choiceLabel(visibilityLabel(setting))|translate}}">
-          <i class="material-icons" aria-hidden="true">{{choiceIcon(visibilityLabel(setting))}}</i>
+          <svg class="audience-lock" ng-class="{'is-open':visibilityLabel(setting) === 'acl_all'}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="lock-bar" d="M6.5 11V8a5.5 5.5 0 0 1 11 0v3"/>
+            <rect x="4" y="11" width="16" height="10" rx="3"/>
+            <path d="M12 15v2"/>
+          </svg>
           <span>{{choiceLabel(visibilityLabel(setting))|translate}}</span>
           <i class="material-icons" aria-hidden="true">expand_more</i>
         </button>
@@ -89,8 +106,12 @@
         </div>
       </div>
 
-      <p class="place-setting-save" ng-if="setting.saving || setting.saveFailed || (setting.saved && setting.value === setting.initialValue && setting.acl === setting.initialACL)" ng-class="{'has-error':setting.saveFailed}" role="status">
-        <i class="material-icons" aria-hidden="true">{{setting.saving ? 'sync' : (setting.saveFailed ? 'error_outline' : 'check')}}</i>
+      <p class="place-setting-save" ng-if="setting.saving || setting.saveFailed || (setting.saved && setting.value === setting.initialValue && setting.acl === setting.initialACL)" ng-class="{'is-saving':setting.saving, 'has-error':setting.saveFailed}" role="status">
+        <svg class="save-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path class="save-spin" d="M12 3a9 9 0 1 1-8.5 6"/>
+          <path class="save-tick" pathLength="1" d="M5 12l4 4L19 6"/>
+          <path class="save-fault" d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M12 7v6m0 3v.2"/>
+        </svg>
         <span>{{(setting.saving ? 'PLACE_SAVING' : (setting.saveFailed ? 'PLACE_SAVE_FAILED' : 'PLACE_SAVED'))|translate}}</span>
       </p>
     </article>

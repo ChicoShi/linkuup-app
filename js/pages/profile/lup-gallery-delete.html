@@ -1,8 +1,8 @@
-<md-dialog class="place-dialog control-sheet" aria-label="{{'DLGT_DELETE_IMAGE'|translate}}">
-  <header class="place-dialog-header"><h2>{{'DLGT_DELETE_IMAGE'|translate}}</h2><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
+<md-dialog class="place-dialog control-sheet photo-delete-sheet" aria-label="{{'PHOTO_DELETE_TITLE'|translate}}">
+  <header class="place-dialog-header"><h2>{{'PHOTO_DELETE_TITLE'|translate}}</h2><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
   <md-dialog-content><div class="place-dialog-body">
-    <p>{{'DLGP_DELETE_IMAGE'|translate}}</p>
     <img class="place-dialog-picture" ng-src="{{data.image.thumbURL()}}" alt="">
+    <p>{{'PHOTO_DELETE_INFO'|translate}}</p>
   </div></md-dialog-content>
-  <footer class="place-dialog-actions"><button type="button" ng-click="cancel()">{{'BTN_CANCEL'|translate}}</button><button type="button" class="place-dialog-danger" ng-click="ok()">{{'BTN_DELETE'|translate}}</button></footer>
+  <footer class="place-dialog-actions"><button type="button" md-autofocus ng-click="cancel()">{{'BTN_CANCEL'|translate}}</button><button type="button" class="place-dialog-danger" ng-click="ok()">{{'BTN_DELETE'|translate}}</button></footer>
 </md-dialog>

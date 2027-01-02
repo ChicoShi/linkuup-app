@@ -1,46 +1,53 @@
-<section class="cuddles-page" layout="row" flex>
-
+<section class="cuddles-page bond-view" layout="row" flex>
   <ng-include class="left-sidebar" src="'js/pages/sidenav/lup-sidenav.html?v='+V"></ng-include>
-
   <md-content layout="column" flex>
-    <ng-include src="'js/pages/likes/lup-likes-header.html?v='+V"></ng-include>
-
-    <section class="highfive-hero" aria-labelledby="highfive-title">
-      <div class="highfive-hero-mark" aria-hidden="true"><i class="material-icons">front_hand</i></div>
-      <div class="highfive-hero-copy">
-        <span>{{'HIGHFIVE_EYEBROW'|translate}}</span>
-        <h1 id="highfive-title">{{'CUDDLES_WITH'|translate:{user: data.cuddleUser.displayName()} }}</h1>
-        <p>{{'HIGHFIVE_INTRO'|translate}}</p>
-      </div>
-    </section>
-
-    <section class="highfive-rule" aria-label="{{'HIGHFIVE_RULE_TITLE'|translate}}">
-      <i class="material-icons" aria-hidden="true">qr_code_2</i>
-      <div><strong>{{'HIGHFIVE_RULE_TITLE'|translate}}</strong><span>{{'HIGHFIVE_RULE_COPY'|translate}}</span></div>
-    </section>
-
-    <section class="highfive-ledger" aria-label="{{'CUDDLES'|translate}}" aria-busy="{{!!data.cuddlesLoading}}">
-      <p class="highfive-empty" role="status" ng-if="data.cuddlesLoading">{{'PLACE_LOADING'|translate}}</p>
-      <div class="highfive-empty" role="status" ng-if="data.cuddlesError">
-        <p>{{'HIGHFIVE_ERROR'|translate}}</p>
-        <button type="button" class="highfive-retry" ng-click="init()">{{'PLACE_RETRY'|translate}}</button>
-      </div>
-      <article class="highfive-entry" ng-repeat="cuddle in data.cuddles track by $index">
-        <button class="highfive-contact" type="button" aria-label="{{cuddle.partner.displayName()}}" ng-click="gotoProfile(cuddle.partner)">
-          <lup-avatar class="highfive-avatar" ng-user="cuddle.partner"></lup-avatar>
-        </button>
-        <div class="highfive-entry-copy">
-          <span>{{'HIGHFIVE_CONFIRMED'|translate}}</span><strong>{{cuddle.partner.displayName()}}</strong>
-          <small><i class="material-icons" aria-hidden="true">event</i>{{cuddle.day | date:'mediumDate'}}</small>
+    <div class="social-bar-slot"><ng-include src="'js/pages/likes/lup-likes-header.html?v='+V"></ng-include></div>
+    <div class="bond-scroll">
+      <main class="bond-content" ng-attr-aria-busy="{{!!data.cuddlesLoading}}">
+        <header class="bond-summary">
+          <div class="bond-title">
+            <h1 ng-if="!data.cuddleUser || data.cuddleUser.isSelf()">{{'TITLE_CUDDLES'|translate}}</h1>
+            <h1 ng-if="data.cuddleUser && !data.cuddleUser.isSelf()" dir="auto">{{'CUDDLES_WITH'|translate:{user:data.cuddleUser.displayName()} }}</h1>
+            <strong ng-if="!data.cuddlesLoading && !data.cuddlesError">{{data.cuddles.length | number:0}}</strong>
+          </div>
+          <div class="bond-emblem" aria-hidden="true">
+            <svg viewBox="0 0 42 38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path class="bond-spark" d="M21 3v4M13 5l2 3M29 5l-2 3"/>
+            </svg>
+            <span class="bond-hands">
+              <lup-profile-icon class="palm-left" name="palm"></lup-profile-icon>
+              <lup-profile-icon class="palm-right" name="palm"></lup-profile-icon>
+            </span>
+          </div>
+          <div class="bond-note"><i class="material-icons" aria-hidden="true">qr_code_2</i>
+            <span>{{'HIGHFIVE_VIA_QR'|translate}}<small>{{'CUDDLES_RULE'|translate}}</small></span>
+          </div>
+        </header>
+        <div class="bond-state" role="status" ng-if="data.cuddlesLoading"><p>{{'UPS_LOADING'|translate}}</p></div>
+        <div class="bond-state" role="status" ng-if="data.cuddlesError">
+          <p>{{'HIGHFIVE_GAP'|translate}}</p>
+          <button class="highfive-retry" type="button" ng-click="init()"><i class="material-icons" aria-hidden="true">refresh</i>{{'PLACE_RETRY'|translate}}</button>
         </div>
-        <i class="material-icons highfive-entry-seal" aria-label="{{'HIGHFIVE_CONFIRMED'|translate}}">verified</i>
-      </article>
-      <div class="highfive-empty" ng-if="!data.cuddlesLoading && !data.cuddlesError && !data.cuddles.length">
-        <div aria-hidden="true"><i class="material-icons">front_hand</i></div>
-        <strong>{{'CUDDLES_EMPTY'|translate}}</strong><p>{{'HIGHFIVE_EMPTY_COPY'|translate}}</p>
-      </div>
-    </section>
-    <p class="highfive-footnote"><i class="material-icons" aria-hidden="true">lock</i>{{'HIGHFIVE_PRIVATE_NOTE'|translate}}</p>
+        <section ng-if="data.cuddles.length" aria-labelledby="highfive-list-title">
+          <h2 class="bond-list-title" id="highfive-list-title">{{'HIGHFIVE_RECORDS'|translate}}</h2>
+          <ol class="bond-list">
+            <li class="bond-contact highfive-entry" ng-repeat="cuddle in data.cuddles track by $index">
+              <button class="bond-open highfive-contact" type="button" ng-click="gotoProfile(cuddle.partner)" title="{{'TITLE_PROFILE'|translate}} · {{cuddle.partner.displayName()}} · {{(cuddle.count === 1 ? 'HIGHFIVE_RECORD_ONE' : 'HIGHFIVE_RECORD_MANY')|translate:{count:cuddle.count} }}">
+                <span class="bond-avatar" aria-hidden="true"><lup-avatar ng-user="cuddle.partner"></lup-avatar></span>
+                <span class="bond-copy">
+                  <strong dir="auto">{{cuddle.partner.displayName()}}</strong>
+                  <time class="bond-count" ng-attr-datetime="{{cuddle.day | date:'yyyy-MM-dd':'UTC'}}">{{cuddle.day | date:('JOURNEY_DATE_FORMAT'|translate):'UTC'}}</time>
+                </span>
+                <i class="material-icons" aria-hidden="true">chevron_right</i>
+              </button>
+            </li>
+          </ol>
+        </section>
+        <section class="bond-state" ng-if="!data.cuddlesLoading && !data.cuddlesError && !data.cuddles.length">
+          <h2>{{'CUDDLES_EMPTY'|translate}}</h2><p>{{'HIGHFIVE_EMPTY_COPY'|translate}}</p>
+        </section>
+        <p class="bond-footnote"><i class="material-icons" aria-hidden="true">lock_outline</i>{{'HIGHFIVE_PRIVATE_NOTE'|translate}}</p>
+      </main>
+    </div>
   </md-content>
-
 </section>

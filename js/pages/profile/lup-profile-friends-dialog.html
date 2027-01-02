@@ -26,7 +26,7 @@
           <span>{{'PROFILE_ACTION_ACCEPT_FRIEND_REQUEST'|translate}}</span>
         </button>
         <button type="button" class="studio-action studio-danger" ng-if="data.canManage && data.incoming" ng-click="choose('deny')">
-          <svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8.8 12h6.4"/></svg>
+          <svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
           <span>{{'PROFILE_ACTION_DENY_FRIEND_REQUEST'|translate}}</span>
         </button>
         <button type="button" class="studio-action" ng-if="data.canManage && data.outgoing" ng-click="choose('cancel')">

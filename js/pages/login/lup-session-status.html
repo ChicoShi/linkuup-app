@@ -1,0 +1,10 @@
+<section class="login auth-shell entry-view session-settings" layout="row" flex aria-labelledby="session-settings-title">
+  <section class="auth-panel">
+    <h1 id="session-settings-title">{{'LOGIN_SESSION_READY'|translate}}</h1>
+    <p class="auth-intro" role="status" aria-live="polite">{{(data.configFailed ? 'LOGIN_SETTINGS_FAILED' : 'LOGIN_SETTINGS_WAIT')|translate}}</p>
+    <md-button class="md-raised md-primary login-button" type="button" ng-if="data.configFailed"
+               ng-disabled="data.logoutPending" ng-click="retrySettings()">{{'LOGIN_SETTINGS_RETRY'|translate}}</md-button>
+    <md-button class="md-raised guest-button" type="button" ng-disabled="data.logoutPending"
+               ng-click="logout()">{{'BTN_LOGOUT'|translate}}</md-button>
+  </section>
+</section>

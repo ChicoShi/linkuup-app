@@ -152,20 +152,40 @@ function LUPRoom(json) {
 			(Number(lat) === 0 && Number(lng) === 0)) return null;
 		return LUPRoom.PositionSrvc.hasPosition(true) ? LUPRoom.PositionSrvc.distanceTo(Number(lat), Number(lng)) : null;
 	};
+	// Angular may check every card several times in one render. Only cache
+	// immutable wire strings. A new fix drops the old entry, including on logout.
+	const boundaryChecks = new WeakMap();
 	this.inChatRange = function() {
-		// Nullable binary FLOAT arrives as NaN; NULL/missing is also legacy.
-		// Explicit zero opts into the
-		// reviewed polygon just like a positive per-room tolerance (kilometres).
-		const tolerance = this.JSON.room_join_tolerance;
-		if (tolerance !== undefined && tolerance !== null && !Number.isNaN(tolerance)) {
-			const position = LUPRoom.PositionSrvc;
-			if (!position.hasPosition(true)) return false;
-			const current = position.CURRENT;
-			return !!current && LUPRoom.containsReviewedPosition(
-				this.JSON.room_polygon, current.lat, current.lng, tolerance);
+		const position = LUPRoom.PositionSrvc;
+		if (!position.hasPosition(true)) return false;
+		const data = this.JSON, join = data.room_join_tolerance, leave = data.room_leave_tolerance;
+		// A nullable Length travels as NaN. Older responses can omit the
+		// leave field entirely; a transmitted, incomplete pair is invalid.
+		const missing = v => v == null || Number.isNaN(v);
+		const length = v => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) &&
+			Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 10;
+		const individual = !missing(join) || !missing(leave);
+		if (individual && (!length(join) || ('room_leave_tolerance' in data &&
+			(!length(leave) || Number(leave) < Number(join))))) return false;
+		const config = LUPRoom.ConfigSrvc && LUPRoom.ConfigSrvc.CACHE;
+		const globalKm = Number(config && config.LinkUUp && config.LinkUUp.room_tolerance);
+		const tolerance = individual ? Number(join) : (Number.isFinite(globalKm) && globalKm >= 0 ? globalKm : 0);
+		const shape = data.room_polygon;
+		if (!individual && (shape == null || (typeof shape === 'string' && ['', 'null'].includes(shape.trim())))) {
+			const distance = this.distance();
+			return distance !== null && distance <= Number(this.radius()) + tolerance;
 		}
-		const distance = this.distance();
-		return distance !== null && distance <= this.radius();
+		const current = position.CURRENT;
+		if (!current) return false;
+		const fix = current.position || current;
+		const saved = boundaryChecks.get(fix);
+		if (saved && saved.shape === shape && saved.lat === current.lat && saved.lng === current.lng &&
+			saved.tolerance === tolerance) return saved.inside;
+		const inside = LUPRoom.containsReviewedPosition(shape, current.lat, current.lng, tolerance);
+		if (typeof shape === 'string') {
+			boundaryChecks.set(fix, {shape, lat:current.lat, lng:current.lng, tolerance, inside});
+		}
+		return inside;
 	};
 	this.displayDistance = function() {
 		const km = this.distance();

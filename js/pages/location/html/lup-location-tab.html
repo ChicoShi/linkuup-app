@@ -1,25 +1,11 @@
 <md-content class="place-overview" layout="column" flex>
   <div class="place-content">
     <section class="place-hero" ng-class="{'is-here':inChatRange()}">
-      <div class="place-art" aria-hidden="true">
-        <svg viewBox="0 0 360 210" focusable="false">
-          <g class="place-art-map" fill="none" stroke="currentColor" stroke-width="1">
-            <path d="M-25 110 185 5 402 114 193 219Z M-25 143 185 38 402 147 M40 176 249 71 M106 209 315 104 M41 77 258 186 M108 44 325 153"/>
-            <path class="place-art-road" d="m18 131 89-44 79 40 92-46 60 30"/>
-          </g>
-          <g class="place-art-block" stroke="currentColor" stroke-linejoin="round">
-            <path d="m61 93 27-14 28 14-27 14Z"/><path d="m61 93 28 14v28l-28-14Z"/><path d="m89 107 27-14v28l-27 14Z"/>
-            <path d="m235 65 31-16 33 16-32 16Z"/><path d="m235 65 32 16v39l-32-16Z"/><path d="m267 81 32-16v39l-32 16Z"/>
-            <path d="m275 141 22-11 24 12-23 11Z"/><path d="m275 141 23 12v18l-23-12Z"/><path d="m298 153 23-11v18l-23 11Z"/>
-          </g>
-          <ellipse class="place-art-shadow" cx="178" cy="140" rx="31" ry="13"/>
-          <g class="place-art-pin"><path d="M178 43c-23 0-40 17-40 39 0 29 40 59 40 59s40-30 40-59c0-22-17-39-40-39Z"/><circle cx="178" cy="81" r="14"/></g>
-          <circle class="place-art-arrival" cx="178" cy="81" r="23" ng-if="inChatRange()"/>
-          <circle class="place-art-signal" cx="178" cy="81" r="5"/>
-        </svg>
-      </div>
+      <div class="place-art" lup-living-location aria-hidden="true"></div>
       <div class="place-hero-top"><span class="place-category"><i class="material-icons" aria-hidden="true">{{locationVisual(data.room).icon}}</i>{{data.room.categoryName() || ('PLACE_CATEGORY'|translate)}}</span><span class="place-hero-wordmark" aria-hidden="true">linkuup</span></div>
+      <button type="button" class="place-map-open" ng-if="inChatRange()" ng-click="inChatRange() && openPlaceChat($event)" aria-label="{{'PLACE_OPEN_CHAT'|translate}} · {{data.room.name()}}"></button>
       <div class="place-hero-copy">
+        <p class="place-map-notice" ng-if="data.mapChatMiss && !inChatRange()" role="status">{{(data.mapChatMiss|translate)}}</p>
         <p class="place-eyebrow">{{(isRegionalRoom(data.room) ? 'PLACE_REGION' : 'PLACE_YOUR_PLACE')|translate}}</p>
         <h1>{{data.room.name()}}</h1>
         <p class="place-address" ng-if="data.room.addressDisplay()"><i class="material-icons" aria-hidden="true">location_on</i><span>{{data.room.addressDisplay()}}</span></p>
@@ -45,8 +31,17 @@
       <button class="place-tool" ng-if="!isRegionalRoom(data.room) && data.room.phone()" type="button" ng-click="onOpenPhone($event)"><i class="material-icons" aria-hidden="true">call</i><span>{{'PLACE_PHONE'|translate}}</span></button>
     </div>
     <section class="place-about" ng-if="data.room.info() && !isRegionalRoom(data.room)"><h2>{{'PLACE_ABOUT'|translate}}</h2><p>{{data.room.info()}}</p></section>
-    <button class="place-voices" type="button" ng-click="gotoComments(data.room)"><span class="place-voices-heading"><i class="material-icons" aria-hidden="true">forum</i><strong>{{'PLACE_VOICES'|translate}}</strong><span>{{data.room.comments()}}</span><i class="material-icons" aria-hidden="true">arrow_forward</i></span><span class="voice-total" ng-if="data.room.votes()"><i class="material-icons" aria-hidden="true">star</i><b>{{data.room.rating() | number:1}}</b><small>/ 10</small><span>{{data.room.votes()}} {{'LUP_REVIEWS_VOTES'|translate}}</span></span><span class="place-quote" ng-if="data.topComments[0] && !data.topComments[0].isBlankComment()">{{data.topComments[0].text()}}</span><span class="place-quote" ng-if="!data.topComments[0] || data.topComments[0].isBlankComment()">{{'PLACE_FIRST_VOICE'|translate}}</span></button>
-    <p class="place-source" ng-if="data.room.hasOSMSource()"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
+    <button class="place-voices" type="button" ng-click="gotoComments(data.room)"><span class="place-voices-heading"><i class="material-icons" aria-hidden="true">forum</i><strong>{{'PLACE_VOICES'|translate}}</strong><span>{{data.room.comments()}}</span><i class="material-icons" aria-hidden="true">arrow_forward</i></span><span class="voice-total" ng-if="data.room.votes()"><i class="material-icons" aria-hidden="true">star</i><b>{{data.room.rating() | roomScore}}</b><small>/ 10</small><span>{{data.room.votes()}} {{'LUP_REVIEWS_VOTES'|translate}}</span></span><span class="place-quote" ng-if="data.topComments[0] && !data.topComments[0].isBlankComment()">{{voicePreview}}</span><span class="place-quote" ng-if="!voicesUnavailable && data.topComments[0] && data.topComments[0].isBlankComment()">{{'PLACE_FIRST_VOICE'|translate}}</span></button>
+    <div class="lup-voices-retry" ng-if="voicesUnavailable || ownUnavailable" role="status">
+      <span>{{'VOICES_UNAVAILABLE'|translate}}</span>
+      <button type="button" ng-click="retryVoices()">{{'PLACE_RETRY'|translate}}</button>
+    </div>
+    <p class="place-source" ng-if="data.room.hasOSMSource() || placeHasContext"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
+    <p class="place-source place-city-source" ng-if="placeCityArt">
+      <span>{{'PLACE_CITY_OUTLINE'|translate}}</span>
+      <a href="https://gdz.bkg.bund.de/index.php/default/verwaltungsgebiete-1-250-000-stand-01-01-vg250-01-01.html" target="_blank" rel="noopener">© BKG 2027 · VG250 (2025)</a> · <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a><br>
+      <a href="https://github.com/open-data-product/open-data-product-germany-municipalities/blob/main/docs/data-product-canvas.md" target="_blank" rel="noopener">Open Data Product</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+    </p>
     <p class="place-footnote"><i class="material-icons" aria-hidden="true">location_on</i>{{'PLACE_FOOTNOTE'|translate}}</p>
   </div>
 </md-content>

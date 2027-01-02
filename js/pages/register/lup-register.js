@@ -10,6 +10,9 @@ angular.module('LUP').config(function($routeProvider) {
 		AuthSrvc, WebsocketSrvc, ConfigSrvc, TypeSrvc, ErrorSrvc) {
 	
 	$scope.data.title = 'TITLE_SIGNUP';
+	var navigation = $scope.data.navigationRevision;
+	function active() { return !$scope.$$destroyed && navigation === $scope.data.navigationRevision; }
+	$scope.data.registerPending = false;
 	$scope.data.tos  = null;
 	$scope.data.captcha  = '';
 	$scope.data.username  = '';
@@ -26,16 +29,13 @@ angular.module('LUP').config(function($routeProvider) {
 		$scope.data.tosLine = AuthSrvc.tosLine().replace(/<a /g, '<a href="" ');
 	};
 	
-	$scope.captchaUrl = function() {
-		return window.LUP_CONFIG.server + '/index.php?_mo=Captcha&_me=Image&_ajax=1';
-	};
 
 	$scope.initGoogleAuth = function() {
 		var result = AuthSrvc.google(ConfigSrvc.CACHE);
-		if (result) result.catch(function(message) { ErrorSrvc.showMessage(message, $translate.instant('GOOGLE_SIGNIN_TITLE')); });
+		if (result) result.catch(function(message) { if (active()) ErrorSrvc.showMessage(message, $translate.instant('GOOGLE_SIGNIN_TITLE')); });
 	};
 	$scope.register = function() {
-		if ($scope.data.registerPending) return;
+		if (!active() || $scope.data.registerPending) return;
 		var username = $scope.data.username || '';
 		if (!/^\p{L}[-_\p{L}0-9]{1,31}$/u.test(username)) {
 			$scope.data.error = null;
@@ -47,10 +47,14 @@ angular.module('LUP').config(function($routeProvider) {
 		var data = $scope.data;
 		return AuthSrvc.register({user_name:data.username,user_password:data.password,
 			password_retype:data.password_retype,user_email:data.email,tos:data.tos?'1':'0',captcha:data.captcha})
-			.then($scope.registerSuccess, $scope.registerFailure)['finally'](function() { $scope.data.registerPending = false; });
+			.then($scope.registerSuccess, $scope.registerFailure)['finally'](function() { if (active()) $scope.data.registerPending = false; });
 	};
 
 	$scope.registerSuccess = function(msg) {
+		if (!active()) {
+			if (!msg.pendingActivation && $scope.checkReturningSession) $scope.checkReturningSession();
+			return;
+		}
 		$scope.data.password = '';
 		$scope.data.password_retype = '';
 		if (!msg.pendingActivation) window.GWF_USER.update(JSON.parse(msg), true);
@@ -68,7 +72,7 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.registerFailure = function(response) {
-		ErrorSrvc.populateScope($scope, response);
+		if (active()) ErrorSrvc.populateScope($scope, response);
 	};
 	
 	////////////////////

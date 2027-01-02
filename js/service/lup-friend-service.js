@@ -1,19 +1,68 @@
 "use strict";
 angular.module('LUP').
-service('FriendSrvc', function($q, WebsocketSrvc, ErrorSrvc, DialogSrvc, UserSrvc) {
+service('FriendSrvc', function($q, WebsocketSrvc, ErrorSrvc, DialogSrvc, UserSrvc, $timeout, $rootScope) {
 	
 	var FriendSrvc = this;
- FriendSrvc.busy = {};
- FriendSrvc.perform = function(user, message, success) {
-  if (user.isPreview) return $q.reject();
-  var id=user.id();if(FriendSrvc.busy[id])return FriendSrvc.busy[id];
-  var operation=WebsocketSrvc.sendBinary(message).then(success);
-  FriendSrvc.busy[id]=operation;
-  operation.then(function(){delete FriendSrvc.busy[id];},function(){delete FriendSrvc.busy[id];});
-  return operation;
- };
-	
-	FriendSrvc.addFriend = function(user) {
+	FriendSrvc.busy = {};
+	FriendSrvc.unconfirmed = {};
+	if ($rootScope) $rootScope.$on('lup-clear-cache', function() {
+		FriendSrvc.busy = {};
+		FriendSrvc.unconfirmed = {};
+	});
+
+	FriendSrvc.needsCheck = function(user) {
+		return !!(FriendSrvc.unconfirmed[user.id()] || (user.relationshipUnknown && user.relationshipUnknown()));
+	};
+
+	// A missing write acknowledgment is not a rejection by the server.
+	// Keep writes locked until the user explicitly asks for a fresh read.
+	FriendSrvc.checkStatus = function(user) {
+		var id = user.id(), busy = FriendSrvc.busy;
+		if (busy[id]) return busy[id];
+		if (!FriendSrvc.needsCheck(user) || user.isPreview) return $q.reject();
+		var read = UserSrvc.withUser(id, true).then(function(current) {
+			if (busy !== FriendSrvc.busy || !current || current.id() !== id) return $q.reject();
+			if (current.relationshipUnknown && current.relationshipUnknown()) return $q.reject('FRIEND_UNCONFIRMED');
+			delete FriendSrvc.unconfirmed[id];
+			return current;
+		}).finally(function() { delete busy[id]; });
+		return busy[id] = read;
+	};
+
+	FriendSrvc.perform = function(user, message, success, request) {
+		if (user.isPreview) return $q.reject();
+		var id = user.id(), busy = FriendSrvc.busy;
+		if (FriendSrvc.needsCheck(user)) return $q.reject('FRIEND_UNCONFIRMED');
+		if (busy[id]) return busy[id];
+		var sent = WebsocketSrvc.sendBinary(message);
+		if ($timeout && request) {
+			var receipt = $q.defer();
+			var timer = $timeout(function() {
+				receipt.reject('FRIEND_UNCONFIRMED');
+			}, 10000);
+			sent.then(receipt.resolve, receipt.reject);
+			sent = receipt.promise;
+		}
+		var operation = sent.then(function(response) {
+			if (busy !== FriendSrvc.busy) return $q.reject();
+			return success(response);
+		}, function(error) {
+			if (busy !== FriendSrvc.busy) return $q.reject();
+			// A disconnect can arrive after the write was accepted. A server
+			// rejection, in contrast, leaves the original action available.
+			if (request && (error === 'err_websocket_connection' || error === 'FRIEND_UNCONFIRMED')) {
+				FriendSrvc.unconfirmed[id] = true;
+				return $q.reject('FRIEND_UNCONFIRMED');
+			}
+			throw error;
+		}).finally(function() {
+			if (timer) $timeout.cancel(timer);
+			delete busy[id];
+		});
+		return busy[id] = operation;
+	};
+
+	FriendSrvc.addFriend = function(user, inlineFeedback) {
 		console.log('FriendSrvc.addFriend()', user);
 		// Request::createForm() expects frq_friend, frq_message and
 		// frq_relation in that order. GDT_FriendRelation is a 16-bit enum.
@@ -21,13 +70,14 @@ service('FriendSrvc', function($q, WebsocketSrvc, ErrorSrvc, DialogSrvc, UserSrv
 			.write32(user.id())
 			.writeString('')
 			.write16(1); // friend
-		return FriendSrvc.perform(user,gwsMessage,FriendSrvc.sentRequest.bind(FriendSrvc,user));
+		return FriendSrvc.perform(user, gwsMessage, FriendSrvc.sentRequest.bind(FriendSrvc, user, inlineFeedback), true);
 	};
 	
-	FriendSrvc.sentRequest = function(user) {
+	FriendSrvc.sentRequest = function(user, inlineFeedback) {
 		console.log('FriendSrvc.sentRequest()', user);
 		user.JSON.relation_pending = 1;
 		UserSrvc.withUser(user.id(), true).catch(angular.noop);
+		if (inlineFeedback === true) return;
 		ErrorSrvc.showMessage(
 				window.t('MSGP_SENT_FRIEND_REQUEST'),
 				window.t('MSGT_SENT_FRIEND_REQUEST'));
@@ -43,7 +93,7 @@ service('FriendSrvc', function($q, WebsocketSrvc, ErrorSrvc, DialogSrvc, UserSrv
 			user.JSON.relation_pending = 0;
 			UserSrvc.withUser(user.id(), true).catch(angular.noop);
 			return response;
-		});
+		}, true);
 	};
 
 	FriendSrvc.acceptFriendRequest = function(user) {
@@ -54,7 +104,7 @@ service('FriendSrvc', function($q, WebsocketSrvc, ErrorSrvc, DialogSrvc, UserSrv
 			UserSrvc.gotUserMessage(response);
 			user.JSON.relation_incoming = 0;
 			return response;
-		});
+		}, true);
 	};
 
 	FriendSrvc.denyFriendRequest = function(user) {
@@ -64,7 +114,7 @@ service('FriendSrvc', function($q, WebsocketSrvc, ErrorSrvc, DialogSrvc, UserSrv
 			UserSrvc.gotUserMessage(response);
 			user.JSON.relation_incoming = 0;
 			return response;
-		});
+		}, true);
 	};
 	
 	FriendSrvc.cannnotAddFriend = function(response) {

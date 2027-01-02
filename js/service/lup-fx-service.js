@@ -26,7 +26,6 @@ angular.module('LUP')
 	};
 
 	FXSrvc.onQuery = function(message) {
-		console.log('FXSrvc.onQuery()', message);
 		if (message.toUser().isSelf()) {
 			FXSrvc.play('privateMessage');
 			FXSrvc.vibrate(500);

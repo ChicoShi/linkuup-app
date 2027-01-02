@@ -52,16 +52,45 @@
 .lup-place .place-category {display:inline-flex;align-items:center;gap:6px;max-width:75%;padding:6px 9px;border:1px solid #ffffff14;border-radius:9px;background:#1618298c;color:var(--place-category);font-size:11px;font-weight:500;}
 .lup-place .place-category i {font-size:16px;}
 .lup-place .place-hero-wordmark {color:#c2badb;opacity:.65;font-family:Ubuntu,Arial,sans-serif;font-weight:500;font-size:14px;letter-spacing:-.05em;}
-.lup-place .place-art {position:absolute;inset:-15px -36px auto 32px;height:220px;z-index:-2;color:var(--place-category);pointer-events:none;}
-.lup-place .place-art svg {width:100%;height:100%;overflow:visible;}
-.lup-place .place-art-map {opacity:.15;}
-.lup-place .place-art-road {stroke-width:3;opacity:.9;}
-.lup-place .place-art-block {stroke-width:.7;fill:color-mix(in srgb,var(--place-category) 14%,#23253b);opacity:.6;}
-.lup-place .place-art-block path:nth-child(3n+1) {fill:color-mix(in srgb,var(--place-category) 27%,#23253b);}
-.lup-place .place-art-shadow {fill:#070914;opacity:.36;}
-.lup-place .place-art-pin {fill:color-mix(in srgb,var(--place-category) 22%,#292944);stroke:var(--place-category);stroke-width:1.5;transform-origin:178px 141px;animation:place-pin-arrive 520ms cubic-bezier(.2,.7,.3,1) both;}
-.lup-place .place-art-pin circle {fill:color-mix(in srgb,var(--place-category) 65%,#292944);stroke:transparent;}
-.lup-place .place-art-signal {fill:#f0edff;}
+/* Only the illustration moves. The card and its controls stay fixed. */
+.lup-place .place-art {
+ --map-ink:#79bddb;--outline-idle:#9eb8db;--outline-near:#88d5ff;--outline-in:#66ffe0;--outline-base:#10253d;
+ position:absolute;inset:0 0 auto;height:154px;z-index:0;overflow:hidden;pointer-events:none;
+ color:var(--outline-idle);
+}
+.lup-place .place-art svg {width:100%;height:100%;display:block;overflow:visible;}
+.lup-place .place-art[data-presence="outside"] {color:var(--outline-near);}
+.lup-place .place-art[data-presence="joined"] {color:var(--outline-in);}
+.lup-place .place-art .place-basin {fill:var(--outline-base);opacity:.88;}
+.lup-place .place-art .place-fibres {opacity:.153;}
+.lup-place .place-art .place-context {color:var(--map-ink);}
+.lup-place .place-art .place-buildings {stroke-width:.95;opacity:.45;}
+.lup-place .place-art .place-streets {stroke-width:1.15;opacity:.73;}
+.lup-place .place-art .place-water {fill:#2c93df;fill-opacity:.31;stroke:none}
+.lup-place .place-art .place-bank {stroke:#73cafa;stroke-width:1;opacity:.75}
+.lup-place .place-art .place-stream {stroke:#6abaed;stroke-width:1.25;opacity:.65}
+.lup-place .place-art .place-water ~ .place-stream {stroke-width:.9;stroke-dasharray:6 6;opacity:.55}
+.lup-place .place-art.has-building .place-basin {fill:color-mix(in srgb,currentColor 18%,var(--outline-base));opacity:.97}
+.lup-place .place-art.has-building .place-outline {stroke-width:1.6}
+.lup-place .place-art .place-marker {stroke-width:1.5}
+html[data-theme=light] .lup-place .place-art .place-bank,
+html[data-theme=light] .lup-place .place-art .place-stream {stroke:#1c6a9c}
+.lup-place .place-art {mask-image:linear-gradient(#000 93%,transparent);}
+.lup-place .place-art .place-outline {filter:drop-shadow(0 0 3px currentColor);}
+.lup-place .place-art .place-emblem {stroke-width:1.55;filter:drop-shadow(0 0 3px var(--outline-base));}
+.lup-place .place-art .place-core {
+ fill:currentColor;stroke:var(--outline-base);stroke-width:1.15;
+ paint-order:stroke;filter:drop-shadow(0 0 3px currentColor);
+}
+@media(prefers-reduced-motion:no-preference) {
+ .lup-place .place-art {transition:color .34s ease;}
+ .lup-place .place-art svg.place-arrive {transform-origin:56% 55%;animation:lup-place-flight .46s cubic-bezier(.2,.7,.21,1) both;}
+ @keyframes lup-place-flight {
+  from {opacity:0;transform:translate(8px,11px) scale(.8);}
+  60% {opacity:1;}
+  to {opacity:1;transform:none;}
+ }
+}
 .lup-place .place-hero-copy {padding:0 20px 17px;}
 .lup-place .place-eyebrow {display:block;margin:0 0 8px;color:var(--place-category);font-size:10px;font-weight:600;line-height:1.4;letter-spacing:.12em;text-transform:uppercase;}
 .lup-place .place-hero h1 {margin:0 0 9px;max-width:100%;color:var(--place-ink);font-family:Ubuntu,Roboto,Arial,sans-serif;font-size:clamp(26px,7.2vw,38px);font-weight:500;line-height:1.1;letter-spacing:-.04em;overflow-wrap:anywhere;}
@@ -136,9 +165,14 @@ html.lup-short-keyboard .lup-place .place-new-messages {bottom:60px;}
 .location-page.lup-place .place-chat .place-message.lup-own-msg {justify-content:flex-end;text-align:left;}
 .lup-place .lup-own-msg .place-message-meta {justify-content:flex-end;}
 .lup-place .lup-own-msg .place-bubble {padding-right:36px;border-color:#9bcfff22;border-radius:17px 17px 5px 17px;background:#284564;}
-.lup-place .place-bubble .lup-message-state {position:absolute;right:10px;bottom:7px;left:auto;margin:0;width:18px;height:14px;line-height:14px;white-space:nowrap;}
-.lup-place .place-bubble .lup-message-state::after {position:static;inset:auto;display:block;font-size:12px;letter-spacing:-4px;line-height:14px;color:#9bb2c8;}
-.lup-place .place-bubble .lup-message-state.lms-3::after {color:#a0e5ed;}
+/* Keep receipts with the time and out of message text, including long names. */
+.lup-place .place-private-chat .lup-own-msg .place-bubble {padding-right:14px;}
+.lup-place .place-private-chat .lup-own-msg .place-message-meta {font-size:12px;}
+.lup-place .place-private-chat .lup-own-msg .place-message-meta time {font-size:11px;}
+.lup-place .place-private-chat .lup-own-msg .chat-receipt {display:inline-flex;position:static;align-items:center;gap:4px;line-height:1.35;color:#c6d9eb;font-weight:500;}
+.lup-place .place-private-chat .chat-receipt i {font-size:16px;}
+.lup-place .place-private-chat .lup-own-msg .chat-receipt.is-read {color:#a7e7d4;}
+html[data-theme=light] body .location-page.lup-place .place-private-chat .place-message-meta .chat-receipt {color:var(--lu-ink);}
 .lup-place .place-private-chat .place-message-content {flex:0 1 auto;width:fit-content;max-width:82%;}
 .lup-place .place-private-chat .place-bubble {min-width:28px;box-sizing:border-box;}
 .location-page.lup-place .place-chat .place-message.lup-system-msg {justify-content:center;}
@@ -153,6 +187,24 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
 .lup-place .place-send i {font-size:23px;}
 .lup-place .place-join-state {padding:15px 20px;color:var(--place-muted);font-size:12px;text-align:center;border-top:1px solid var(--place-line);}
 .lup-place .place-join-state button {margin:10px auto 0;cursor:pointer;}
+/* Same 46px target in both chats. Switching icons never remounts the input. */
+.location-page.lup-place .place-chat .place-composer .place-send[aria-busy=true]:disabled {
+ opacity:1;color:#d7f3ff;background:#234466;border-color:#78afd1;cursor:progress;
+}
+.lup-place .place-chat .place-send :is(.chat-plane,.chat-wait) {
+ transform-origin:14px 14px;transition:opacity 160ms ease, transform 200ms cubic-bezier(.2,.8,.2,1);
+}
+.lup-place .place-chat .chat-wait {opacity:0;transform:scale(.7) rotate(-35deg);}
+.lup-place .place-chat .place-send[aria-busy=true] .chat-plane {opacity:0;transform:translateX(5px) scale(.8);}
+.lup-place .place-chat .place-send[aria-busy=true] .chat-wait {opacity:1;transform:none;}
+.lup-place .place-chat [lup-send-status] {flex:none;}
+.lup-place .place-chat .place-send-note {display:block;text-align:center;padding:5px 10px;font:500 13px/1.35 Roboto,Arial,sans-serif;background:#433428;color:#ffe1b3;overflow-wrap:anywhere;}
+html[data-theme=light] .lup-place .place-chat .place-send-note {background:#fff0d6;color:#624315;}
+.lup-place .place-chat .place-send-note.quiet {position:absolute;width:1px;height:1px;overflow:hidden;padding:0;clip-path:inset(50%);}
+@media (prefers-reduced-motion:reduce) {
+ .location-page.lup-place .place-chat .place-composer button.place-send:active:not(:disabled) svg,
+ .location-page.lup-place .place-chat .place-composer button.place-send[aria-busy] :is(.chat-plane,.chat-wait) {transition:none;transform:none;}
+}
 /* Presence uses truthful counts and restrained, explicit actions. */
 .lup-place .place-people .place-panel-heading {padding-top:4px;}
 .lup-place .place-people-count {display:flex;align-items:center;gap:7px;flex-shrink:0;padding:10px 12px;background:#ffffff05;border:1px solid var(--place-line);border-radius:14px;color:var(--place-ink);font-size:17px;}
@@ -170,19 +222,17 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
 .lup-place .place-person-actions button i {font-size:17px;}
 .lup-place .place-person-actions .place-person-chat {background:#9bcfff1c;border-color:#9bcfff30;color:#d1c5ff;}
 .lup-place .place-empty {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;padding:20px;box-sizing:border-box;text-align:center;}
+.lup-place.place-settings .place-empty[role="alert"] > .place-tool {flex:0 0 auto;margin-top:14px;cursor:pointer;}
 .lup-place .place-empty-mark {display:grid;place-items:center;width:64px;height:64px;margin:0 0 20px;border:1px solid #9bcfff26;border-radius:23px;background:#9bcfff0b;color:var(--place-category);}
 .lup-place .place-empty-mark i {font-size:29px;}
 .lup-place .place-empty h3 {margin:0 0 8px;font-family:Ubuntu,Roboto,Arial,sans-serif;font-size:22px;font-weight:500;color:var(--place-ink);letter-spacing:-.03em;}
 .lup-place .place-empty p {max-width:270px;margin:0;color:var(--place-muted);font-size:13px;line-height:1.7;}
-@keyframes place-pin-arrive {from {opacity:0;transform:translateY(-10px);}to {opacity:1;transform:translateY(0);}}
-@keyframes place-signal {0%,85%,100% {opacity:.75;}92% {opacity:1;}}
 @media(min-width:960px) {
  .lup-place .place-content {padding:28px 32px 36px;}
  .location-page.lup-place md-tabs.place-tabs > md-tabs-wrapper {width:min(430px,calc(100% - 64px));margin:10px auto 4px;box-sizing:border-box;}
  .lup-place .place-hero {min-height:300px;}
  .lup-place .place-hero-top {margin-bottom:70px;padding:22px 25px;}
  .lup-place .place-hero-copy {max-width:75%;padding:0 25px 22px;}
- .lup-place .place-art {left:35%;right:-5%;height:290px;top:-12px;}
  .lup-place .place-hero::after {background:linear-gradient(90deg,#1d2035b8,transparent),linear-gradient(0deg,#1d2035 4%,transparent 75%);}
  .lup-place .place-primary {min-height:78px;}
  .lup-place .place-tools {padding-bottom:26px;}
@@ -200,7 +250,6 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
  .lup-place .place-primary > span > small {font-size:10px;}
 }
 @media(prefers-reduced-motion:reduce) {
- .lup-place .place-art-pin,.lup-place .place-art-signal {animation:none;}
  .lup-place *, .lup-place *::before,.lup-place *::after {transition:none;scroll-behavior:auto;}
 }
 .lup-place .place-loading {display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:30px;color:var(--place-muted);text-align:center;font-size:14px;}
@@ -250,22 +299,25 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
 .lup-place .place-source {margin:22px 0 0;text-align:center;line-height:1.5;}
 .lup-place .place-source a {color:#9790ac;font-size:10px;text-decoration:none;}
 .lup-place .place-source a:hover {text-decoration:underline;}
+.lup-place .place-city-source,.lup-place .place-city-source a {font-size:12px;color:var(--place-ink);}
+.lup-place .place-city-source span {display:block;margin-bottom:4px;}
+.lup-place .place-city-source a {text-decoration:underline;text-underline-offset:2px;}
 /* Arrival is driven by the existing geofence, never by a decorative timer. */
 .lup-place.location-category-food {--place-category:#e7ad91;}
 .lup-place .place-hero.is-here {border-color:#9edeca55;box-shadow:inset 0 1px 0 #9edeca15;}
-.lup-place .is-here .place-art-signal {fill:#bffbe2;animation:place-signal 7s ease-in-out infinite;}
-.lup-place .place-art-arrival {fill:#9edeca10;stroke:#b8f1d1;stroke-width:1;opacity:.7;transform-origin:178px 81px;animation:place-arrival-halo 4s ease-in-out infinite;}
 .lup-place .place-arrival {display:flex;align-items:center;gap:10px;margin:0 16px 15px;padding:11px 12px;border:1px solid #9edeca24;border-radius:14px;background:#9edeca08;}
 .lup-place .place-arrival-mark {display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;background:#9edeca1f;color:#b4efd4;}
 .lup-place .place-arrival-mark i {font-size:16px;}
 .lup-place .place-arrival > span:last-child {display:flex;flex-direction:column;gap:4px;min-width:0;}
 .lup-place .place-arrival strong {font:500 12px/1.3 Roboto,Arial,sans-serif;color:#b4efd4;}
 .lup-place .place-arrival small {font-size:10px;line-height:1.5;color:#b7c9c7;}
-@keyframes place-arrival-halo {0%,100% {opacity:.4;transform:scale(.94);}50% {opacity:.8;transform:scale(1.06);}}
-@media(prefers-reduced-motion:reduce) {.lup-place .place-art-arrival,.lup-place .is-here .place-art-signal {animation:none;}}
 /* Material assigns content order:1. Explicit orders keep actions below it. */
 
-.lup-place .place-arrival.ng-leave {display:none;}
+/* The previous venue's controls must leave the grid and hit testing together. */
+.lup-place .place-arrival.ng-leave,
+.lup-place .place-overview .place-content :is(.place-tool,.place-primary,.place-address,.place-distance,.place-about,.place-source).ng-leave {
+ display:none;pointer-events:none;
+}
 /* People, inbox and settings share the room's palette and control sizes. */
 .lup-place .place-social-scroll {min-height:0;overflow-y:auto;overflow-x:hidden;flex:1 1 0;background:transparent;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9bcfff40 transparent;}
 .lup-place .place-social-heading {padding:6px 0 26px;}
@@ -329,6 +381,16 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
 .lup-place .place-event-accept {display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:1px solid #9edeca30;border-radius:13px;background:#9edeca10;color:#a8e5cf;cursor:pointer;}
 .lup-place .place-query-body {display:flex;flex:1 1 0;min-height:0;overflow:hidden;}
 .location-page.lup-place .place-private-chat {width:100%;position:relative;min-height:0;}
+/* Keep the input and send button away from a landscape display cutout.
+   A long contact name must not push the conversation off a short screen. */
+@media (orientation:landscape) {
+ .location-page.lup-place.place-query .place-shell {
+  box-sizing:border-box;
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+ }
+}
+.location-page.lup-place.place-query .place-topbar .md-toolbar-tools .place-topbar-copy strong {white-space:nowrap;}
 /* A short thread rests just above the composer. Long threads grow upward
    without reversing message order or hiding the oldest line. */
 .lup-place .place-message-stack {display:flex;flex-direction:column;min-height:100%;}
@@ -340,6 +402,11 @@ html.lup-soft-keyboard-open .lup-place {--composer-safe-bottom:0px;}
 html.lup-short-keyboard .location-page.lup-place:has(.place-composer input:focus) .place-topbar,
 html.lup-short-keyboard .location-page.lup-place:has(.place-composer input:focus) md-tabs.place-tabs > md-tabs-wrapper,
 html.lup-short-keyboard .location-page.lup-place .location-chat-surface lup-room-signal {display:none;}
+@media (max-width:720px), (pointer:coarse) and (max-width:980px) and (orientation:landscape) {
+  html.lup-short-keyboard .location-page.lup-place:has(.location-chat-surface .place-composer input:focus) md-tabs.place-tabs > md-tabs-wrapper {
+    display:block;margin-block:0;flex-basis:50px;height:50px;
+  }
+}
 html.lup-short-keyboard .location-page.lup-place .place-chat .chatbottom.place-composer {min-height:54px;padding-block:4px;}
 html.lup-short-keyboard .location-page.lup-place .place-chat .place-messages {padding-block:6px;}
 @media(max-width:360px) {
@@ -620,3 +687,22 @@ html.lup-short-keyboard .location-page.lup-place .place-chat .place-messages {pa
  font:400 12px/1.35 Roboto,Arial,sans-serif;overflow-wrap:anywhere;
 }
 .place-settings .lup-field-limit i {font-size:15px;color:var(--settings-tone);}
+
+/* The card keeps its layout. Only the drawing area is a shortcut. */
+.lup-place .place-art .place-pitch {stroke-width:1.15;opacity:.86;fill:currentColor;fill-opacity:.09}
+.lup-place .place-art .place-blocks {stroke-width:.95;stroke-opacity:.42;fill:currentColor;fill-opacity:.09}
+.lup-place .place-art .place-road-bed {stroke-width:6;opacity:.11}
+.lup-place .place-art .place-paths {stroke-width:.85;opacity:.35}
+.lup-place .place-hero-top {z-index:1;pointer-events:none}
+.lup-place .place-hero-copy {position:relative}
+.lup-place .place-map-notice {margin:0 0 10px;color:var(--place-ink);font-size:14px;line-height:1.45}
+.lup-place .place-map-open {
+ position:absolute;z-index:2;top:0;left:0;width:100%;height:150px;margin:0;padding:0;
+ background:transparent;border:none;box-shadow:none;cursor:pointer;border-radius:20px 20px 6px 6px;
+}
+.lup-place .place-map-open:focus-visible {
+ outline:2px solid currentColor;outline-offset:-5px;color:var(--lu-ink, #8edcff)
+}
+html[data-theme=light] .lup-place .place-hero .place-art {
+ --map-ink:#366584;
+}

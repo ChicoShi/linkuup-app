@@ -13,8 +13,14 @@ var GWF_User = function(json) {
 	this.isMale = function() { return this.gender() === 'male'; };
 	this.isFemale = function() { return this.gender() === 'female'; };
 	this.isBot = function() { return Number(this.JSON.user_bot || 0) === 1; };
+	// Short user records may lack the relation entirely. Null is an
+	// explicit removal, whereas undefined carries no evidence either way.
+	this.relationshipUnknown = function() {
+		var r = this.JSON.relationship;
+		return r !== null && (typeof r !== 'string' || !r.trim());
+	};
 	this.isFriend = function() {
-		return this.JSON.relationship !== null && this.JSON.relationship !== 'Not specified';
+		return !this.relationshipUnknown() && this.JSON.relationship !== null && this.JSON.relationship !== 'Not specified';
 	};
 
 	this.likes = function() { return this.JSON.lup_likes||0; };

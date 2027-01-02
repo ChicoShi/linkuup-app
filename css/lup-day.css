@@ -3,21 +3,21 @@ lup-horizon {display:block;max-width:146px;width:100%;margin-inline:auto}
 .settings-heading lup-horizon {justify-self:end;margin:0;}
 body lup-horizon button.lup-horizon {width:100%;min-height:44px;background:transparent;overflow:visible}
 .navigator-sidebar lup-horizon {width:116px;margin:12px auto;}
-html[data-theme=light] {color-scheme:light;--lup-bay:linear-gradient(165deg,#daf0ff 0%,#f6fbff 42%,#edf6fb 98%);}
+html[data-theme=light] {color-scheme:light;accent-color:var(--lu-accent);}
 html[data-theme=light] .lup-place {
- --place-ink:#102940;--place-bg:#f3f9ff;--place-muted:#3e5874;--place-accent:#125681;
- --place-line:#b6cddd;--place-mint:#06695e;--place-panel:#fff;
+ --place-ink:var(--lu-ink);--place-bg:var(--lu-surface);--place-muted:var(--lu-muted);--place-accent:var(--lu-accent);
+ --place-line:var(--lu-line);--place-mint:var(--lu-accent);--place-panel:#fff;
 }
 html[data-theme=light] .lup-place .place-shell {background:var(--lup-bay);color:var(--place-ink);}
 html[data-theme=light] .lup-place .place-shell::before {opacity:.09;}
-html[data-theme=light] .lup-place :is(.place-social-heading,.guest-heading,.settings-heading) :is(h1,h2,.place-people-count) {color:#102b46}
-html[data-theme=light] .lup-place :is(.place-social-heading,.guest-heading) :is(.place-eyebrow,.place-people-count b) {color:#006659}
-html[data-theme=light] .lup-place :is(.place-thread,.place-event-card,.place-friend,.place-person) {color:#102b46;background:#ffffffde;border-color:#1e426526}
-html[data-theme=light] .location-page.lup-place .place-people-list .place-person-profile .place-person-name strong {color:#102b46}
-html[data-theme=light] .location-page.lup-place .place-people-list .place-person-profile .place-person-name small {color:#305979}
-html[data-theme=light] .location-page.lup-place .place-people-list .place-person-chat {background:#dceffc;border-color:#99bedb;color:#194976}
-html[data-theme=light] .place-settings .settings-heading h1 {color:#102b46}
-html[data-theme=light] .place-settings .settings-heading .place-eyebrow {color:#006659}
+html[data-theme=light] .lup-place :is(.place-social-heading,.guest-heading,.settings-heading) :is(h1,h2,.place-people-count) {color:var(--lu-ink)}
+html[data-theme=light] .lup-place :is(.place-social-heading,.guest-heading) :is(.place-eyebrow,.place-people-count b) {color:var(--lu-accent)}
+html[data-theme=light] .lup-place :is(.place-thread,.place-event-card,.place-friend,.place-person) {color:var(--lu-ink);background:#ffffffde;border-color:#1e426526}
+html[data-theme=light] .location-page.lup-place .place-people-list .place-person-profile .place-person-name strong {color:var(--lu-ink)}
+html[data-theme=light] .location-page.lup-place .place-people-list .place-person-profile .place-person-name small {color:var(--lu-muted)}
+html[data-theme=light] .location-page.lup-place .place-people-list .place-person-chat {background:var(--lu-soft);border-color:var(--lu-edge);color:var(--lu-accent)}
+html[data-theme=light] .place-settings .settings-heading h1 {color:var(--lu-ink)}
+html[data-theme=light] .place-settings .settings-heading .place-eyebrow {color:var(--lu-accent)}
 
 /* Keep individual controls and photographs distinct from the bright surroundings. */
 html[data-theme=light] md-sidenav.md-closed.navigator-sidebar {box-shadow:none}
@@ -28,37 +28,35 @@ html[data-theme=light] body md-toolbar.lup-top-bar.place-topbar .md-toolbar-tool
 }
 html[data-theme=light] body .place-topbar .place-topbar-copy :is(small,span) {color:var(--shore-sub)}
 html[data-theme=light] .lup-place md-tabs.place-tabs > md-tabs-wrapper,
-html[data-theme=light] body .lup-place .place-inbox-switch {background:#d6e8f4;border-color:#bdd5e7}
+html[data-theme=light] body .lup-place .place-inbox-switch {background:var(--lu-soft);border-color:var(--lu-line)}
 html[data-theme=light] body .lup-place md-tabs.place-tabs md-tab-item:not(.md-active),
-html[data-theme=light] body .lup-place .place-inbox-switch button:not(.active),
-html[data-theme=light] .profile-page.profile-journal .profile-section-nav button {color:#183d5e}
-html[data-theme=light] body .lup-place md-tabs.place-tabs md-tab-item .place-tab-count {background:#fff;color:#12304d;box-shadow:inset 0 0 0 1px #27517847}
+html[data-theme=light] body .lup-place .place-inbox-switch button:not(.active) {color:var(--lu-ink)}
+html[data-theme=light] body .lup-place md-tabs.place-tabs md-tab-item .place-tab-count {background:#fff;color:var(--lu-ink);box-shadow:inset 0 0 0 1px #27517847}
 html[data-theme=light] body .location-page.lup-place .place-people.guests-view {background:var(--lup-bay)}
-html[data-theme=light] .location-page.lup-place .guests-view .place-person {border-color:#b4cadf}
+html[data-theme=light] .location-page.lup-place .guests-view .place-person {border-color:var(--lu-line)}
 html[data-theme=light] .location-page.lup-place .guests-view .place-footnote,
 html[data-theme=light] .location-page.lup-place .guests-view .place-person .place-person-name small,
-html[data-theme=light] .lup-place .place-content .place-social-heading p {color:#325475}
-html[data-theme=light] .location-page.lup-place .guests-view .place-person .place-person-name strong {color:#102b46}
+html[data-theme=light] .lup-place .place-content .place-social-heading p {color:var(--lu-muted)}
+html[data-theme=light] .location-page.lup-place .guests-view .place-person .place-person-name strong {color:var(--lu-ink)}
 html[data-theme=light] .location-page.lup-place .place-chat lup-room-signal {background:var(--day-top)}
 html[data-theme=light] .location-page.lup-place .place-messages .place-message .place-message-meta,
-html[data-theme=light] .location-page.lup-place .place-messages .place-message .place-message-meta :is(b,strong,span,time,button) {color:#20557b}
+html[data-theme=light] .location-page.lup-place .place-messages .place-message .place-message-meta :is(b,strong,span,time,button) {color:var(--lu-accent)}
 html[data-theme=light] .lup-place .place-private-chat .place-bubble,
-html[data-theme=light] .location-page.lup-place .place-messages .place-bubble {background:white;color:#112c47;border-color:#c3d9e8}
+html[data-theme=light] .location-page.lup-place .place-messages .place-bubble {background:white;color:var(--lu-ink);border-color:var(--lu-line)}
 html[data-theme=light] .lup-place .place-private-chat .lup-own-msg .place-bubble,
-html[data-theme=light] .location-page.lup-place .place-messages .lup-own-msg .place-bubble {background:#cff3ef;color:#14344d}
+html[data-theme=light] .location-page.lup-place .place-messages .lup-own-msg .place-bubble {background:var(--lu-soft);color:var(--lu-ink)}
 html[data-theme=light] .lup-place .place-thread-list .place-thread,
 html[data-theme=light] .lup-place .place-event-card,
-html[data-theme=light] .lup-place .place-friend {background:white;border-color:#c6daea;color:#142e46}
+html[data-theme=light] .lup-place .place-friend {background:white;border-color:var(--lu-line);color:var(--lu-ink)}
 html[data-theme=light] .lup-place .place-thread-list .place-thread.is-unread,
-html[data-theme=light] .lup-place .place-inbox-panel .lup-notification-unread .place-event-card {background:#d6eefc;border-color:#9bbbd5}
+html[data-theme=light] .lup-place .place-inbox-panel .lup-notification-unread .place-event-card {background:var(--lu-soft);border-color:var(--lu-line)}
 html[data-theme=light] body .lup-place .place-thread-list .place-thread :is(strong,small,b,time,p,.place-thread-open,.place-thread-preview,.place-thread-delete),
 html[data-theme=light] body .lup-place .place-event-card :is(h3,strong,small,time,p),
 html[data-theme=light] body .lup-place .place-friend .place-friend-profile,
-html[data-theme=light] body .lup-place .place-friend .place-friend-profile :is(strong,span,small) {color:#173858}
-html[data-theme=light] .profile-page.profile-journal .profile-body {color:#122e4b}
-html[data-theme=light] body .location-page.lup-place .place-tools .place-tool {background:#e2f1ff;color:#113e65;border-color:#a6c3db}
+html[data-theme=light] body .lup-place .place-friend .place-friend-profile :is(strong,span,small) {color:var(--lu-ink)}
+html[data-theme=light] body .location-page.lup-place .place-tools .place-tool {background:var(--lu-soft);color:var(--lu-accent);border-color:#a6c3db}
 html[data-theme=light] .location-page.lup-place .place-about,
-html[data-theme=light] .location-page.lup-place .place-voices {color:#183b59}
+html[data-theme=light] .location-page.lup-place .place-voices {color:var(--lu-ink)}
 html[data-theme=light] .guests-view .place-person-actions .place-person-friend {--room-ink:#17486e;--room-disc:linear-gradient(145deg,#d9efff,#c6deef)}
 html[data-theme=light] .guests-view .place-person-actions .place-person-friend.is-new {--room-ink:#533380;--room-disc:linear-gradient(145deg,#ede9ff,#d6cdf6)}
 html[data-theme=light] .guests-view .place-person-actions .place-person-friend.is-pending {--room-ink:#82420c}
@@ -66,34 +64,43 @@ html[data-theme=light] .guests-view .place-person-friend::after {background:line
 html[data-theme=light] .guests-view .place-person-actions .place-person-friend.is-friend {--room-ink:#105847;--room-disc:linear-gradient(145deg,#d9f9ee,#b9ebda)}
 html[data-theme=light] .guests-view .place-person-actions .place-person-friend.is-incoming {--room-ink:#054739;--room-disc:linear-gradient(145deg,#a7fbea,#62ddc0)}
 html[data-theme=light] .guests-view .place-person-actions .place-person-decline {--room-ink:#942c3d;--room-disc:linear-gradient(145deg,#ffe4e6,#ffd8de)}
-html[data-theme=light] .profile-page.profile-journal .profile-section-nav button.active :is(.material-icons,span) {color:#143553;text-shadow:none}
-html[data-theme=light] body .location-page.lup-place .place-tools .place-tool :is(i,svg) {color:#135985}
-html[data-theme=light] body .login.auth-shell .auth-canvas::before {background:linear-gradient(170deg,#174368,#387698 38%,#e0f3ff 75%)}
-html[data-theme=light] body .login.auth-shell .auth-panel {background:#f4faff;color:#18324b;box-shadow:0 10px 24px #132f4829}
+html[data-theme=light] body .location-page.lup-place .place-tools .place-tool :is(i,svg) {color:var(--lu-accent)}
+html[data-theme=light] body .login.auth-shell .auth-canvas::before {background:linear-gradient(170deg,#142240,color-mix(in srgb,var(--lu-accent) 78%,#172746) 38%,var(--lu-bg) 78%)}
+html[data-theme=light] body .login.auth-shell .auth-panel {background:var(--lu-surface);color:var(--lu-ink);box-shadow:0 10px 24px #132f4829}
 html[data-theme=light] body .login.auth-shell .auth-panel :is(h1,.auth-intro,.auth-kicker,.login-links a,.login-links button),
 html[data-theme=light] body .login.auth-shell .auth-panel .login-credentials md-input-container > label:not(.md-container-ignore) {color:#143855;text-shadow:none;}
-html[data-theme=light] body .login.auth-shell .auth-legal button {color:#122b43}
+html[data-theme=light] body .login.auth-shell .auth-legal button {color:var(--lu-ink)}
 html[data-theme=light] body .navigator-view > md-content.greybg .profile-ambient-map {opacity:.18;}
-html[data-theme=light] body .navigator-view .nav-position {color:#142e4a}
+html[data-theme=light] body .navigator-view .nav-position {color:var(--lu-ink)}
 
 
 html[data-theme=light] body .login.auth-shell .auth-panel .login-credentials md-input-container input.md-input {
- background:#e4eff9;color:#102b46;border-color:#acc4dd;box-shadow:inset 0 0 0 1px #98b3ca;
- -webkit-text-fill-color:#102b46;
+ background:var(--lu-surface);color:var(--lu-ink);border-color:var(--lu-edge);box-shadow:inset 0 0 0 1px var(--lu-edge);
+ -webkit-text-fill-color:var(--lu-ink);
 }
-html[data-theme=light] body .login.auth-shell .auth-panel .login-password-toggle {color:#185883}
+html[data-theme=light] body .login.auth-shell .auth-panel .login-password-toggle {color:var(--lu-accent)}
 html[data-theme=light] body .navigator-view .nav-categories {border-radius:16px}
 html[data-theme=light] body .navigator-view .nav-categories button {border-radius:13px}
-html[data-theme=light] .lup-place .place-people.guests-view .room-arrivals .room-change {background:#123150;color:#fff}
+/* The app shell stays light even while ng-view has no children. */
+html[data-theme=light] body > ng-view,
+html[data-theme=light] body .nearby.navigator-view {
+ background:var(--lu-bg);color:var(--lu-ink);
+}
+html[data-theme=light] body .nearby.navigator-view::before {display:none}
+html[data-theme=light] body .navigator-view > md-content.greybg {color:var(--lu-ink)}
+html[data-theme=light] body .navigator-view .nav-pull-refresh > span {
+ background:var(--lu-surface);color:var(--lu-accent);border-color:var(--lu-edge);box-shadow:var(--day-shadow);
+}
+html[data-theme=light] .navigator-view .nav-reset circle {fill:var(--lu-surface)}
 
 /* Daylight palette for the shell, menus and navigation. */
 html[data-theme=light] {
- --day-top:linear-gradient(112deg,#eefaff 0%,#f8fcff 54%,#fff8e6 100%);
- --day-stroke:#9dbbd1;
- --day-teal:#08625f;
- --day-panel:linear-gradient(145deg,#fff,#edf7ff);
+ --day-top:var(--lu-surface);
+ --day-stroke:var(--lu-line);
+ --day-teal:var(--lu-accent);
+ --day-panel:var(--lu-surface);
  --day-shadow:0 3px 9px #143c6012,inset 0 1px #fff;
- --day-focus:#165888;
+ --day-focus:var(--lu-accent);
  --profile-action:var(--shore-track);--profile-action-ink:#13324f;
 }
 html[data-theme=light] body :is(.navigator-view,.lup-place,.profile-journal,.navigator-sidebar) :focus-visible {
@@ -102,6 +109,7 @@ html[data-theme=light] body :is(.navigator-view,.lup-place,.profile-journal,.nav
 html[data-theme=light] body :is(.navigator-view .nav-topbar,md-toolbar.lup-top-bar.place-topbar) {
  border-bottom:1px solid #477fa738;box-shadow:0 3px 14px #214a7610;
 }
+html[data-theme=light] body .profile-journal md-toolbar.lup-top-bar.place-topbar {border-bottom:0}
 html[data-theme=light] body .place-topbar .place-topbar-copy strong,
 html[data-theme=light] body .place-topbar .place-icon-button,
 html[data-theme=light] .navigator-view .nav-topbar .nav-topbar-control,
@@ -109,17 +117,17 @@ html[data-theme=light] body :is(.nav-topbar,.place-topbar) :is(.material-icons,.
  color:var(--shore-text);text-shadow:none;
 }
 html[data-theme=light] body :is(.nav-topbar-profile,.place-topbar .place-profile-button) .lup-avatar {
- box-shadow:0 0 0 2px #fff,0 0 0 3px #54809f;opacity:1;
+ box-shadow:0 0 0 2px #fff,0 0 0 3px var(--lu-edge);opacity:1;
 }
 html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar {
- background:radial-gradient(ellipse at 98% 0%,#fff4d8,transparent 33%),linear-gradient(165deg,#d9f2ff,#f7fcff 42%,#e0edf9);
+ background:var(--lu-bg);
  color:var(--shore-text);box-shadow:inset -1px 0 #7aa4c160,8px 0 36px #19345620;
 }
 html[data-theme=light] md-sidenav.navigator-sidebar::before {opacity:.05}
-html[data-theme=light] md-sidenav.navigator-sidebar .sidenav-brand h1 {color:#143350}
-html[data-theme=light] md-sidenav.navigator-sidebar .sidenav-brand h1 span {color:#006e70}
+html[data-theme=light] md-sidenav.navigator-sidebar .sidenav-brand h1 {color:var(--lu-ink)}
+html[data-theme=light] md-sidenav.navigator-sidebar .sidenav-brand h1 span {color:var(--lu-accent)}
 html[data-theme=light] md-sidenav.navigator-sidebar .nav-close {
- background:#ffffffec;box-shadow:inset 0 0 0 1px #85a9bc;color:#173c57;
+ background:#ffffffec;box-shadow:inset 0 0 0 1px var(--lu-edge);color:var(--lu-accent);
 }
 html[data-theme=light] md-sidenav.navigator-sidebar .sidebar-user-card {
  background:var(--day-panel);border-color:var(--day-stroke);box-shadow:var(--day-shadow);
@@ -128,27 +136,27 @@ html[data-theme=light] md-sidenav.navigator-sidebar .sidebar-user-card strong,
 html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item :is(.md-button,p) {color:var(--shore-text)}
 html[data-theme=light] md-sidenav.navigator-sidebar :is(.sidebar-wordmark > span,.sidebar-user-card span,.sidebar-user-card > i,.md-subheader-content),
 html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item p small {color:var(--shore-sub)}
-html[data-theme=light] md-sidenav.navigator-sidebar .md-subheader-content::after {background:#94b3c9}
+html[data-theme=light] md-sidenav.navigator-sidebar .md-subheader-content::after {background:var(--lu-edge)}
 html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item .nav-icon {
- color:#1e5078;background:#d9ecfb;border:1px solid #4285b02e;
+ color:var(--lu-accent);background:var(--lu-soft);border:1px solid #4285b02e;
 }
 html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar :is(.nav-friends,.nav-discover) .nav-icon {color:#11605d;background:#c9f3eb}
 html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar .nav-private-messages .nav-icon {color:#503a93;background:#e7e1ff}
 html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar :is(.nav-events,.nav-credits) .nav-icon {color:#874411;background:#ffedd4}
 html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar .nav-logout :is(p,.nav-icon) {color:#92374b}
-html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar .nav-count:not(.is-new) {color:#204766;background:#d3e6f4}
+html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar .nav-count:not(.is-new) {color:#204766;background:var(--lu-soft)}
 html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item.nav-settings {
- background:var(--shore-track);box-shadow:inset 0 0 0 1px #24567250,0 3px 7px #31567b14;
+ background:var(--lu-soft);box-shadow:inset 0 0 0 1px var(--lu-edge),0 3px 7px #31567b14;
 }
-html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item.nav-settings :is(p,small,i,.nav-icon) {color:#102f4c}
+html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item.nav-settings :is(p,small,i,.nav-icon) {color:var(--lu-ink)}
 html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item.nav-settings .nav-icon {background:#ffffffb8}
-html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item:not(.nav-settings):is(:hover,:focus-within) {background:#c9e6f7}
-html[data-theme=light] md-sidenav.navigator-sidebar .sidebar-user-card:hover {border-color:#497da1}
+html[data-theme=light] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item:not(.nav-settings):is(:hover,:focus-within) {background:var(--lu-soft)}
+html[data-theme=light] md-sidenav.navigator-sidebar .sidebar-user-card:hover {border-color:var(--lu-accent)}
 
 /* Search and filters reuse the same control surface as the place actions. */
 html[data-theme=light] body .navigator-view .nav-location-search,
 html[data-theme=light] .lup-place .place-search-row .place-search {
- background:#fbfeff;border:1px solid var(--day-stroke);color:#244e6c;box-shadow:var(--day-shadow);
+ background:var(--lu-surface);border:1px solid var(--day-stroke);color:#244e6c;box-shadow:var(--day-shadow);
 }
 html[data-theme=light] body :is(.nav-location-search,.place-search-row .place-search,.lup-place .place-composer) :is(input,textarea) {
  color:var(--shore-text);caret-color:var(--day-focus);-webkit-text-fill-color:currentColor;
@@ -162,7 +170,7 @@ html[data-theme=light] body :is(.navigator-view .nav-location-search,.lup-place 
 }
 html[data-theme=light] body .navigator-view .nav-categories {background:transparent;gap:6px;padding-block:3px}
 html[data-theme=light] .navigator-view .nav-categories button {
- --cat-ink:#17476f;--cat-fill:#d3edff;color:var(--cat-ink);background:var(--day-panel);
+ --cat-ink:var(--lu-accent);--cat-fill:var(--lu-soft);color:var(--cat-ink);background:var(--day-panel);
  border:1px solid #8daec6;box-shadow:inset 0 1px #fff,0 2px 3px #0e456211;
 }
 html[data-theme=light] .navigator-view .nav-categories [data-category=NAV_CAFE] {--cat-ink:#874214;--cat-fill:#ffdeb3}
@@ -175,103 +183,155 @@ html[data-theme=light] .navigator-view .nav-categories button.active {
 }
 html[data-theme=light] .navigator-view .nav-categories button.active::before {background:currentColor;opacity:1;height:2px;border-radius:4px}
 html[data-theme=light] .navigator-view .nav-categories button.active > i {text-shadow:none}
-html[data-theme=light] .navigator-view .nav-reset-pin-one {fill:#007d82}
+html[data-theme=light] .navigator-view .nav-reset-pin-one {fill:var(--lu-accent)}
 html[data-theme=light] .navigator-view .nav-reset-pin-two {fill:#6544ae}
-html[data-theme=light] .navigator-view :is(.nav-empty,.nav-empty h2,.nav-empty p,.nav-search-status,.nav-page-loading) {color:#193d5e}
+html[data-theme=light] .navigator-view :is(.nav-empty,.nav-empty h2,.nav-empty p,.nav-search-status,.nav-page-loading) {color:var(--lu-ink)}
 
 /* The map remains visible under the place card instead of painting a night panel. */
 html[data-theme=light] body .nearby.navigator-view .location-rail .nav-place {
- background:radial-gradient(ellipse at 82% 0%,#fff5d5,transparent 45%),linear-gradient(150deg,#d9f3ff,#fbfdff 52%,#e0f3f6);
- color:var(--shore-text);border-color:#86a8bd;box-shadow:0 10px 24px #2049621a,inset 0 1px #fff;
+ background:radial-gradient(ellipse 75% 39% at 8% 0,var(--bay-light),transparent),
+  radial-gradient(ellipse 72% 38% at 94% 4%,var(--bay-sky),transparent),
+  linear-gradient(168deg,#ffffff8c,#fffffff5 47%,#ffffffb5);
+ color:var(--shore-text);border-color:#fffffff5;
+ box-shadow:inset 0 2px 3px #fff,0 0 0 1px rgba(var(--lu-rgb),.14),0 12px 26px rgba(var(--lu-rgb),.12);
 }
+/* Reflected arcs stay inside the existing lens, with clear space under the labels. */
+html[data-theme=light] body .nearby.navigator-view .location-rail .nav-place::after {
+ display:block;
+ background:radial-gradient(ellipse 112% 30% at 29% -5%,transparent 80%,#ffffffb8 99%,#ffffffec 100%,transparent 101%),
+  radial-gradient(ellipse 96% 28% at 86% 0,transparent 71%,#ffffffad 98%,#fff 99%,transparent 100%),
+  linear-gradient(122deg,#fff9,transparent 25%,transparent 76%,#fffa);
+ box-shadow:inset 0 1px 3px #fff,inset 0 -3px 4px #fff9;
+}
+html[data-theme=light] .navigator-view .nav-glass-lens {opacity:.35}
+/* One moving map is enough in daylight. The static rim above supplies the reflection. */
+html[data-theme=light] .navigator-view .nav-lens-rim {display:none}
 html[data-theme=light] .navigator-view .nav-lens-world {background-image:var(--lens-day)}
-html[data-theme=light] .navigator-view .nav-glass-lens {opacity:.70}
-html[data-theme=light] .navigator-view .nav-lens-signal {background:#238a98;box-shadow:0 0 7px #3da9c9}
+html[data-theme=light] .navigator-view .nav-lens-signal {background:var(--lu-accent);box-shadow:0 0 7px #3da9c9}
 html[data-theme=light] .navigator-view .nav-landscape::before {
- display:block;inset:10% 12%;border-color:#336ca765;transform:rotate(-12deg) scaleY(.42);
+ display:block;inset:10% 12%;border-color:rgba(var(--lu-rgb),.55);transform:rotate(-12deg) scaleY(.42);
 }
 html[data-theme=light] .navigator-view .nav-landscape::after {
- display:block;left:15%;bottom:28%;background:#116888;box-shadow:0 0 0 4px #167bab27;
+ display:block;left:15%;bottom:28%;background:var(--lu-accent);box-shadow:0 0 0 4px #167bab27;
 }
 html[data-theme=light] .navigator-view .nav-landmark {
- background:linear-gradient(150deg,#fff 5%,var(--shore-a),var(--shore-b));
- box-shadow:inset 1px 1px 1px #fff,0 0 0 1px #31567e63,-6px 6px 16px #2c628a36;
+ background:radial-gradient(ellipse at 68% 11%,white,transparent 32%),
+  linear-gradient(155deg,#fffe,var(--shore-a) 46%,var(--shore-b));
+ box-shadow:inset 2px 2px 3px white,inset -2px -2px 4px #fff9,0 0 0 1px var(--lu-edge),-7px 8px 16px rgba(var(--lu-rgb),.23);
 }
 html[data-theme=light] .navigator-view .nav-landmark > i {color:var(--shore-ink)}
 html[data-theme=light] body .navigator-view .nav-place .nav-place-content h2 {color:var(--shore-text);text-shadow:none}
 html[data-theme=light] body .navigator-view .nav-place :is(.nav-address,.nav-address span,.nav-facts span,.nav-facts button,.nav-place-category) {
- color:#244d6a;text-shadow:none;
+ color:var(--lu-muted);text-shadow:none;
 }
-html[data-theme=light] body .navigator-view .nav-place :is(.nav-facts,.nav-place-category) i {color:#116464}
+html[data-theme=light] body .navigator-view .nav-place :is(.nav-facts,.nav-place-category) i {color:var(--lu-accent)}
 html[data-theme=light] body .navigator-view .nav-place .nav-facts button i {color:#98510b}
 html[data-theme=light] body .navigator-view .nav-place .nav-actions :is(.nav-open,.nav-qr),
 html[data-theme=light] body .lup-place .place-search-row .place-search-qr {
- background:var(--day-panel);border:1px solid #799db9;color:#133b5e;box-shadow:var(--day-shadow);font-weight:500;
+ background:var(--day-panel);border:1px solid var(--lu-line);color:#133b5e;box-shadow:var(--day-shadow);font-weight:500;
+}
+html[data-theme=light] body .navigator-view .nav-place .nav-actions .nav-open {
+ background:var(--lu-fill);border-color:transparent;color:var(--lu-on-fill);font-weight:600;
+ box-shadow:inset 0 1px 1px #ffffff42,0 4px 12px rgba(var(--lu-rgb),.16);
 }
 html[data-theme=light] body .navigator-view .nav-place .nav-actions .nav-qr,
-html[data-theme=light] body .lup-place .place-search-row .place-search-qr {background:#d7f4f3;color:#0c5154;border-color:#70a5a2}
+html[data-theme=light] body .lup-place .place-search-row .place-search-qr {background:var(--lu-soft);color:var(--lu-accent);border-color:var(--lu-edge)}
 html[data-theme=light] body .navigator-view .nav-place .nav-actions :is(.nav-open,.nav-qr) :is(i,svg,span),
 html[data-theme=light] body .lup-place .place-search-row .place-search-qr svg {color:inherit}
-html[data-theme=light] .navigator-view .nav-actions .nav-route-chat:not(.is-here) {
- background:var(--shore-track);color:var(--shore-ink);border-color:#6590a9;
+html[data-theme=light] body .navigator-view .nav-place .nav-actions .nav-route-chat:not(:disabled) {
+ background:var(--lu-soft);color:var(--lu-accent);border-color:var(--lu-edge);box-shadow:var(--day-shadow);
+}
+html[data-theme=light] body .navigator-view .nav-place .nav-actions .nav-route-chat :is(span,i) {color:inherit}
+html[data-theme=light] body .navigator-view .nav-place .nav-actions .nav-route-chat:disabled,
+html[data-theme=light] body .location-page.lup-place .place-overview button.place-primary:disabled {
+ background:var(--lu-bg);border:1px dashed var(--lu-line);color:var(--lu-muted);box-shadow:none;opacity:1;
+}
+html[data-theme=light] body .location-page.lup-place .place-overview button.place-primary:disabled :is(strong,small,span,i) {color:inherit}
+html[data-theme=light] body .location-page.lup-place .place-overview button.place-primary:disabled .place-primary-icon {
+ background:var(--lu-surface);border-color:var(--lu-line);
 }
 html[data-theme=light] .navigator-view .nav-presence,
 html[data-theme=light] body :is(.nav-presence,.place-presence) :is(.lup-presence-summary,.lup-presence-number) {
  color:#163957;text-shadow:none;
 }
 html[data-theme=light] .location-page.lup-place .place-overview .place-hero {
- background:radial-gradient(ellipse at 82% 3%,#fff1c8,transparent 54%),linear-gradient(155deg,#b7e0f8,#ecf8ff 65%,#f8fcff);
- border-color:#83a9bf;box-shadow:0 5px 15px #1f446217;
+ background:radial-gradient(ellipse 75% 45% at 4% 12%,var(--bay-light),transparent),
+  radial-gradient(ellipse 82% 55% at 100% 0,var(--bay-sky),transparent),#fff;
+ border-color:#fff;box-shadow:inset 0 2px 3px #fff,0 0 0 1px rgba(var(--lu-rgb),.14),0 7px 17px rgba(var(--lu-rgb),.12);
 }
-html[data-theme=light] .lup-place .place-hero::after {background:linear-gradient(0deg,#f6fcff 29%,#effaffda 50%,transparent 72%)}
-html[data-theme=light] .lup-place .place-hero .place-art {color:#0d547a}
-html[data-theme=light] .lup-place .place-art .place-art-map {opacity:.26}
-html[data-theme=light] .lup-place .place-art .place-art-block path {fill:#8fc9e7}
-html[data-theme=light] .lup-place .place-art .place-art-pin {fill:#f88f78;stroke:#87352b}
-html[data-theme=light] .lup-place .place-art .place-art-pin circle {fill:#fff6e2}
+html[data-theme=light] .lup-place .place-hero::after {background:linear-gradient(0deg,#fff 29%,#ffffffcc 50%,transparent 72%)}
+html[data-theme=light] .lup-place .place-hero .place-art {
+ --outline-idle:#446a89;--outline-near:#0a74ac;--outline-in:#007966;--outline-base:#f4fcff;
+}
+html[data-theme=light] .lup-place .place-art .place-outline {filter:drop-shadow(0 0 2px color-mix(in srgb,currentColor 38%,transparent))}
 html[data-theme=light] .lup-place .place-hero .place-category {
- color:#1e445f;background:#f8fdffdc;border-color:#a2bfd4;
+ color:var(--lu-accent);background:#ffffffdb;border-color:#fff;box-shadow:0 2px 8px rgba(var(--lu-rgb),.14);
 }
-html[data-theme=light] .lup-place .place-hero :is(.place-hero-wordmark,.place-address,.place-address i,.place-distance i) {color:#284b65;opacity:1}
+html[data-theme=light] .lup-place .place-hero :is(.place-hero-wordmark,.place-address,.place-address i,.place-distance i) {color:var(--lu-muted);opacity:1}
 html[data-theme=light] .lup-place .place-hero .place-hero-copy h1 {color:#112d49;text-shadow:none}
-html[data-theme=light] .lup-place .place-hero .place-hero-bottom {background:#e5f3fd;border-color:#aacbdd}
+html[data-theme=light] .lup-place .place-hero .place-hero-bottom {background:var(--lu-soft);border-color:var(--lu-line)}
 html[data-theme=light] .lup-place .place-hero .place-arrival {background:#d5f6e9;border-color:#8ec9bb}
 html[data-theme=light] .lup-place .place-hero .place-arrival :is(strong,small,i) {color:#10544a}
 html[data-theme=light] .lup-place .place-hero .place-arrival-mark {background:#b4ead7}
 html[data-theme=light] body .lup-place .place-tools .place-tool {box-shadow:var(--day-shadow)}
 html[data-theme=light] body .lup-place .place-tools .place-tool:hover,
-html[data-theme=light] body .navigator-view .nav-place .nav-actions :is(.nav-open,.nav-qr):hover {border-color:#205984;background:#d7f0ff}
+html[data-theme=light] body .navigator-view .nav-place .nav-actions :is(.nav-route-chat:not(:disabled),.nav-qr):hover {border-color:var(--lu-accent);background:var(--lu-soft)}
 
-/* Portrait, section switches and field controls. */
-html[data-theme=light] body .profile-page.profile-journal .profile-portrait-identity h2 {
- color:var(--shore-text);text-shadow:none;
+/* Presence, location permissions and actions outside the regular toolbar. */
+html[data-theme=light] .location-page.lup-place .guests-view .place-visitor-mode,
+html[data-theme=light] .lup-place .room-ribbon :is(.room-change,.room-extra),
+html[data-theme=light] .location-page.lup-place .place-chat .place-shout-label {
+ background:var(--lu-soft);border-color:var(--lu-edge);color:var(--lu-accent);
 }
-html[data-theme=light] .profile-page.profile-journal .profile-portrait-image::before {border-color:#467ca678}
-html[data-theme=light] .profile-journal .profile-ambient-map {opacity:.32}
-html[data-theme=light] body .place-settings .lup-settings-list .lup-accent-options button[aria-pressed=true] {
- color:#0e2943;background:var(--shore-track);border-color:#2b5a79;box-shadow:inset 0 0 0 1px #2b5a79;
+html[data-theme=light] .location-page.lup-place .guests-view .place-visitor-mode > span,
+html[data-theme=light] .lup-place .room-arrivals .room-change bdi {color:var(--lu-ink)}
+html[data-theme=light] .location-page.lup-place .guests-view .place-visitor-mode > i {color:var(--lu-accent)}
+html[data-theme=light] .lup-place .room-ribbon .room-faces > span {
+ box-shadow:0 0 0 2px var(--lu-surface),0 2px 6px #19314b25;
 }
-html[data-theme=light] body .lup-place .lup-settings-list .place-settings-nav button:not(.is-selected) :is(span,i),
-html[data-theme=light] body .profile-page.profile-journal .profile-section-nav button :is(span,i) {color:#1b3d58;text-shadow:none}
+html[data-theme=light] .lup-place.place-reviews-page .place-rating-summary .place-rating-symbol {
+ color:var(--shore-star);background:#fff2d6;box-shadow:none;
+}
+html[data-theme=light] .lup-place.place-reviews-page .place-primary {
+ background:var(--lu-fill);color:var(--lu-on-fill);box-shadow:var(--day-shadow);
+}
+html[data-theme=light] .lup-place.place-reviews-page .place-primary :is(small,strong,i) {color:inherit}
+html[data-theme=light] .lup-place .place-source a {color:var(--lu-muted)}
+html[data-theme=light] body .lup-place :is(.place-join-state,.place-empty,.place-voices-retry,.place-loading) .place-tool,
+html[data-theme=light] body .lup-place .place-tool.place-load-more {
+ color:var(--lu-accent);background:var(--lu-surface);border-color:var(--lu-edge);box-shadow:var(--day-shadow);
+}
+html[data-theme=light] body .lup-place .place-join-state .place-tool i {color:inherit}
+html[data-theme=light] body .place-dialog.control-sheet .place-dialog-mark:not(.is-quiet) {
+ color:var(--lu-on-fill);background:var(--lu-fill);
+}
+html[data-theme=light] #lup-gastro-sheet {background:var(--lu-surface);color:var(--lu-ink)}
+html[data-theme=light] #lup-gastro-sheet iframe {color-scheme:light}
+html[data-theme=light] #lup-gastro-sheet .place-dialog-close {
+ color:var(--lu-accent);background:var(--lu-surface);border:1px solid var(--lu-edge);
+}
+
+/* Field controls. */
+html[data-theme=light] body .lup-place .lup-settings-list .place-settings-nav button:not(.is-selected) :is(span,i) {color:var(--lu-muted);text-shadow:none}
 html[data-theme=light] body .lup-place .lup-settings-list .lup-visibility-trigger {
- background:#f3fbff;border:1px solid var(--day-stroke);border-radius:13px;color:#164465;padding:6px 9px;
+ background:var(--lu-soft);border:1px solid var(--day-stroke);border-radius:13px;color:var(--lu-accent);padding:6px 9px;
 }
-html[data-theme=light] .lup-place .place-settings-legal :is(span,button) {color:#193d5e}
-html[data-theme=light] .lup-place .place-settings-legal button {background:#f4faff;border-color:var(--day-stroke)}
-html[data-theme=light] body .lup-place .place-chat lup-room-signal {border-block:1px solid #a4c6da}
-html[data-theme=light] body .lup-place .place-chat lup-room-signal .room-idle {color:#234962}
-html[data-theme=light] body .location-page.lup-place .place-chat form.chatbottom.place-composer {background:var(--day-top);box-shadow:0 -1px 0 #8baec8}
-html[data-theme=light] body .location-page.lup-place .place-chat form.chatbottom.place-composer input {background:#fff;border-color:#8cadc3;color:#153657}
-html[data-theme=light] .location-page.lup-place .place-chat form.chatbottom.place-composer .place-send {background:var(--shore-track);color:#163555}
+html[data-theme=light] .lup-place .place-settings-legal :is(span,button) {color:var(--lu-ink)}
+html[data-theme=light] .lup-place .place-settings-legal button {background:var(--lu-surface);border-color:var(--day-stroke)}
+html[data-theme=light] body .lup-place .place-chat lup-room-signal {border-block:1px solid var(--lu-line)}
+html[data-theme=light] body .lup-place .place-chat lup-room-signal .room-idle {color:var(--lu-muted)}
+html[data-theme=light] body .location-page.lup-place .place-chat form.chatbottom.place-composer {background:var(--day-top);box-shadow:0 -1px 0 var(--lu-line)}
+html[data-theme=light] body .location-page.lup-place .place-chat form.chatbottom.place-composer input {background:#fff;border-color:var(--lu-edge);color:var(--lu-ink)}
+html[data-theme=light] .location-page.lup-place .place-chat form.chatbottom.place-composer .place-send {background:var(--lu-fill);color:var(--lu-on-fill)}
 html[data-theme=light] .location-page.lup-place .place-chat form.chatbottom.place-composer .place-send:disabled {background:#e1edf6;color:#516c84}
-html[data-theme=light] body .lup-place .place-friend-actions .friend-action {color:#134672;background:#deefff;border-color:#97b9d1;box-shadow:var(--day-shadow)}
+html[data-theme=light] body .lup-place .place-friend-actions .friend-action {color:var(--lu-accent);background:var(--lu-soft);border-color:var(--lu-line);box-shadow:var(--day-shadow)}
 html[data-theme=light] body .lup-place .place-friend-actions .friend-negative {color:#923444;background:#ffe4e3;border-color:#d6a0a5}
 html[data-theme=light] .location-page.lup-place .place-chat .place-composer button.place-icon-button {
- color:#1e4b6a;background:#dfedf6;border-color:var(--day-stroke);
+ color:#1e4b6a;background:var(--lu-soft);border-color:var(--day-stroke);
 }
 html[data-theme=light] .location-page.lup-place .place-chat .place-composer input::placeholder {color:#465f77}
 html[data-theme=light] body .profile-page .profile-gallery .gallery-add-tile {
- background:var(--day-panel);border:1px solid var(--day-stroke);box-shadow:var(--day-shadow);
+ background:var(--day-panel);box-shadow:inset 0 0 0 1px var(--day-stroke),var(--day-shadow);
 }
 html[data-theme=light] body .profile-page .profile-gallery .gallery-add-tile span {color:var(--shore-text);text-shadow:none}
 html[data-theme=light] md-sidenav.navigator-sidebar .sidebar-credit {color:var(--shore-sub);opacity:1}
@@ -303,9 +363,40 @@ html[data-theme=light] .lup-place .journey-stats > div {border-color:var(--day-s
 html[data-theme=light] .lup-place .journey-stats strong {color:var(--shore-text)}
 html[data-theme=light] .lup-place .journey-stats span {color:var(--shore-sub)}
 
+/* Visited places: use the same surfaces, typography colours and action hierarchy
+   for a populated history as for the empty view. */
+html[data-theme=light] .lup-place .journey-featured,
+html[data-theme=light] .lup-place .journey-stop,
+html[data-theme=light] .lup-place .journey-sort select {
+ background:var(--lu-surface);border-color:var(--lu-line);color:var(--lu-ink);box-shadow:var(--day-shadow);
+}
+html[data-theme=light] .lup-place .journey-featured {
+ background:radial-gradient(ellipse at 2% 55%,var(--lu-soft),transparent 74%),var(--lu-surface);
+}
+html[data-theme=light] .lup-place .journey-island {
+ background:linear-gradient(135deg,var(--lu-surface),var(--shore-b));border-color:var(--lu-edge);
+ box-shadow:4px 4px 0 var(--lu-soft),8px 8px 0 var(--lu-edge),13px 15px 20px #13274b1c;
+}
+html[data-theme=light] .lup-place .journey-island::after,
+html[data-theme=light] .lup-place .journey-island-ring {border-color:var(--lu-edge)}
+html[data-theme=light] .lup-place .journey-island-pin,
+html[data-theme=light] .lup-place .journey-filter button[aria-pressed=true] {
+ background:var(--lu-fill);color:var(--lu-on-fill);box-shadow:0 3px 8px rgba(var(--lu-rgb),.17);
+}
+html[data-theme=light] .lup-place :is(.journey-visit-pill,.journey-stop-icon,.journey-filter) {
+ background:var(--lu-soft);border-color:var(--lu-line);color:var(--lu-accent);
+}
+html[data-theme=light] .lup-place :is(.journey-list-title h2,.journey-stop-main strong,.journey-featured-copy strong,.journey-filter button:not([aria-pressed=true])) {color:var(--lu-ink)}
+html[data-theme=light] .lup-place :is(.journey-featured-copy small,.journey-stop-main span,.journey-stop-main time,.journey-stop-count small,.journey-feedback,.journey-note) {color:var(--lu-muted)}
+html[data-theme=light] .lup-place :is(.journey-list-title i,.journey-featured-arrow,.journey-stop-count,.journey-stop-count i,.journey-stop-main small) {color:var(--lu-accent)}
+html[data-theme=light] .lup-place .journey-sort select {border:1px solid var(--lu-line);border-radius:12px;padding-inline:9px}
+html[data-theme=light] .lup-place .journey-trail::before {background:linear-gradient(var(--lu-edge),var(--lu-line))}
+html[data-theme=light] .lup-place .journey-trail-dot {background:var(--lu-accent);box-shadow:0 0 0 4px var(--lu-soft)}
+html[data-theme=light] .lup-place :is(.journey-featured,.journey-stop,.journey-sort select):hover {border-color:var(--lu-edge)}
+
 /* Keep every sign-in variant readable, including the fields in ng-include. */
 html[data-theme=light] body .login.auth-shell .auth-panel :is(.guest-credentials,.recovery-mail-note) {
- color:var(--shore-sub);background:#e8f4ff;border-color:var(--day-stroke);box-shadow:none;
+ color:var(--shore-sub);background:var(--lu-soft);border-color:var(--day-stroke);box-shadow:none;
 }
 html[data-theme=light] body .login.auth-shell .auth-panel :is(.recovery-mail-note,.recovery-security-note,.tos-line,.tos-line span, .tos-line a,.recovery-mail-note i,.recovery-security-note i),
 html[data-theme=light] body .login.auth-shell #signup-username-guidance {color:var(--shore-sub)}
@@ -314,7 +405,7 @@ html[data-theme=light] body .login.auth-shell #signup-username-guidance.error {c
 html[data-theme=light] body .login.auth-shell .auth-panel md-input-container input.md-input {
  color:var(--shore-text);background:#fff;border:1px solid var(--day-stroke);caret-color:var(--day-teal);
 }
-html[data-theme=light] body .login.auth-shell .auth-panel input.md-input::placeholder {color:#416281;opacity:1}
+html[data-theme=light] body .login.auth-shell .auth-panel input.md-input::placeholder {color:var(--lu-muted);opacity:1}
 html[data-theme=light] body .login.auth-shell .auth-panel md-input-container input.md-input:focus {border-color:var(--day-focus);box-shadow:0 0 0 2px #2374a330}
 html[data-theme=light] body .login.auth-shell .auth-panel md-input-container > label:not(.md-container-ignore) {color:var(--shore-sub)}
 html[data-theme=light] body .login.auth-shell .auth-panel .md-button:is(.backtologin,.google-button) {
@@ -348,9 +439,9 @@ html[data-theme=light] .add-room-category-menu md-select-menu md-content {
  color:var(--shore-text);background:#fff;border-color:var(--day-stroke);
 }
 html[data-theme=light] .add-room-category-menu md-select-menu md-option {color:var(--shore-text)}
-html[data-theme=light] .add-room-category-menu md-select-menu md-option:is(:focus,:hover,[selected]) {background:#d4edff}
+html[data-theme=light] .add-room-category-menu md-select-menu md-option:is(:focus,:hover,[selected]) {background:var(--lu-soft)}
 html[data-theme=light] .lup-add-room-page .lup-add-room-map {background:#e5f2fb;border-color:var(--day-stroke)}
-html[data-theme=light] .lup-add-room-page .add-room-form > .md-button.md-raised.md-primary:not(:disabled) {background:var(--shore-track);color:var(--shore-ink)}
+html[data-theme=light] .lup-add-room-page .add-room-form > .md-button.md-raised.md-primary:not(:disabled) {background:var(--lu-fill);color:var(--lu-on-fill)}
 html[data-theme=light] .lup-add-room-page .add-room-form > .md-button:disabled {background:#dfebf6;color:#4a6276}
 html[data-theme=light] .lup-add-room-page .add-room-section md-input-container.md-block :is(.md-input:focus,md-select:focus .md-select-value) {
  outline:2px solid var(--day-focus);outline-offset:1px;
@@ -360,3 +451,134 @@ html[data-theme=light] body .md-dialog-container > .place-dialog.is-message {
 }
 html[data-theme=light] .lup-add-room-page .add-room-section md-input-container.md-input-invalid.md-block .md-input,
 html[data-theme=light] .lup-add-room-page .add-room-section md-select.ng-invalid.ng-touched .md-select-value {border-color:#a51b3a}
+
+/* The selected swatch is identifiable without colour. Keep a generous tap target. */
+html[data-theme] .place-settings .lup-settings-list .lup-accent-options button {
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:9px;min-width:0;padding:7px 0;border:0;background:none;box-shadow:none;
+ color:var(--lu-ink);font:500 14px/1.3 Ubuntu,Roboto,sans-serif;
+}
+html[data-theme] .place-settings .lup-settings-list .lup-accent-options button i {
+ width:43px;height:43px;border-radius:50%;display:grid;place-items:center;
+ box-shadow:inset 1px 2px 3px #fffd,inset -1px -3px 4px #16254a26,0 4px 7px #122f591c;
+ background:radial-gradient(ellipse 32% 14% at 40% 14%,#fff,transparent),
+  radial-gradient(ellipse 53% 24% at 54% 92%,#fffc,transparent),
+  linear-gradient(145deg,#fff4,transparent 54%,#fff3),var(--lup-tone);
+ font-size:0;
+}
+html[data-theme] .place-settings .lup-settings-list .lup-accent-options button:focus-visible {
+ outline:2px solid var(--lu-ink);outline-offset:1px;
+}
+html[data-theme] .place-settings .lup-accent-options [data-tone=auto] {--lup-tone:linear-gradient(135deg,#82f3ce,#a3b8ff)}
+html[data-theme] .place-settings .lup-settings-list .lup-accent-options button[aria-pressed=true] {
+ color:var(--lu-accent);font-weight:700;
+}
+html[data-theme] .place-settings .lup-settings-list .lup-accent-options button[aria-pressed=true] i {
+ outline:2px solid var(--lu-accent);outline-offset:3px;transform:none;
+}
+html[data-theme] .place-settings .lup-accent-options button[aria-pressed=true] i::before {
+ content:"check";display:block;background:var(--lu-day-accent);color:#fff;
+ font:18px/22px "Material Icons";width:22px;border-radius:50%;text-align:center;
+}
+html[data-theme=light] .place-settings .lup-settings-list .settings-heading {padding-bottom:10px}
+html[data-theme=light] .place-settings .settings-heading::after {display:none}
+html[data-theme=light] .place-settings .settings-heading h1 {font-weight:700;letter-spacing:-.03em}
+html[data-theme=light] .place-settings .lup-settings-list .place-settings-nav {background:white;border-color:var(--lu-line)}
+html[data-theme=light] .place-settings .lup-settings-list .place-settings-nav button.is-selected :is(i,span),
+html[data-theme=light] body .lup-place .lup-settings-list .lup-visibility-trigger,
+html[data-theme=light] body .place-settings .lup-settings-list .lup-setting-card .lup-setting-icon,
+html[data-theme=light] body .lup-place .lup-settings-list .lup-settings-group-heading small {color:var(--lu-accent)}
+html[data-theme=light] body .place-settings .lup-settings-list lup-accent-picker {
+ background:linear-gradient(148deg,#fff,#ffffffbc);border-radius:18px;
+ box-shadow:inset 0 2px 3px white,0 6px 18px rgba(var(--lu-rgb),.08);
+ padding:16px;border:1px solid var(--lu-line);color:var(--lu-ink);
+}
+html[data-theme=light] .place-settings .lup-settings-list lup-accent-picker strong {font:700 17px/1.5 Ubuntu,Roboto,sans-serif}
+html[data-theme=light] .place-settings .lup-settings-list lup-accent-picker small {color:var(--lu-muted);margin:3px 0 5px}
+html[data-theme=light] body .lup-top-bar.place-topbar .md-toolbar-tools::after {background:var(--lu-line);height:1px}
+html[data-theme=light] body .lup-top-bar.place-topbar .place-topbar-copy strong:where(:not(.profile-page *)) {font:700 clamp(14px,4.6vw,18px)/1.25 Ubuntu,Roboto,sans-serif;letter-spacing:-.015em}
+html[data-theme=light] body .lup-top-bar.place-topbar .place-icon-button,
+html[data-theme=light] body .lup-top-bar.place-topbar .material-icons,
+html[data-theme=light] body .navigator-view .nav-topbar .nav-topbar-control :is(i,svg),
+html[data-theme=light] body .lup-place :is(.place-social-heading,.settings-heading) .place-eyebrow,
+html[data-theme=light] body .lup-place :is(.place-eyebrow,.place-send:not(:disabled) i),
+html[data-theme=light] .account-home .account-row-icon i {color:var(--lu-accent)}
+html[data-lup-accent] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item:not(.nav-logout) .nav-icon {
+ color:var(--lu-accent);background:var(--lu-soft);border-color:var(--lu-line);
+}
+html[data-lup-accent] md-sidenav.md-sidenav-left.navigator-sidebar md-list-item:not(.nav-logout) .nav-icon i {color:inherit}
+html[data-lup-accent] body .lup-place .place-inbox-switch button.active,
+html[data-lup-accent] body .location-page.lup-place md-tabs.place-tabs md-tab-item.md-active,
+html[data-lup-accent] body .place-settings .lup-settings-list .place-settings-nav button.is-selected {color:var(--lu-accent)}
+html[data-theme=light] body :is(.place-inbox-switch,.place-settings-nav,.place-tabs md-pagination-wrapper)::before {
+ background:var(--lu-soft);box-shadow:inset 0 0 0 1px var(--lu-edge);
+}
+html[data-theme=light] .lup-place :is(.place-inbox-switch,.place-settings-nav,.place-tabs md-pagination-wrapper) {--shore-ink:var(--lu-accent)}
+html[data-lup-accent] body :is(.lup-place,.account-home,.login.auth-shell,.place-dialog) {
+ --place-accent:var(--lu-accent);--place-mint:var(--lu-accent);
+ --lup-knopf:var(--lu-fill);--ctl-focus:var(--lu-accent);caret-color:var(--lu-accent);
+}
+html[data-theme=light] body .login.auth-shell .auth-panel {background:var(--lu-surface);box-shadow:0 12px 40px #10173015}
+html[data-theme=light] body .login.auth-shell .auth-panel :is(.auth-kicker,.login-links a,.login-links button),
+html[data-theme=light] body .login.auth-shell .auth-panel .login-password-toggle {color:var(--lu-accent)}
+html[data-theme=light] body .login.auth-shell .auth-panel .md-button.md-primary:not(:disabled),
+html[data-theme=light] body .location-page.lup-place .place-chat form.chatbottom.place-composer .place-send:not(:disabled),
+html[data-theme=light] body .md-dialog-container .place-dialog .place-dialog-actions .place-dialog-primary:not(:disabled) {
+ background:var(--lu-fill);color:var(--lu-on-fill);box-shadow:0 2px 6px rgba(var(--lu-rgb),.14);
+}
+html[data-theme=light] body .location-page.lup-place .place-chat form.chatbottom.place-composer .place-send:not(:disabled) i {color:inherit}
+/* Four actions and the label share one toolbar on small devices. */
+@media(max-width:370px) {
+ html body .navigator-view .nav-topbar,
+ html body md-toolbar.lup-top-bar.place-topbar .md-toolbar-tools {padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right));gap:1px}
+ html body :is(.nav-topbar,.place-topbar) .lup-bell-slot {margin-right:7px}
+ html body md-toolbar.lup-top-bar.place-topbar .place-topbar-copy strong:not(.place-topbar-room) {white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+}
+html[data-theme=light] body .lup-place .place-empty .place-empty-mark {
+ background:var(--lu-soft);color:var(--lu-accent);box-shadow:none;border:1px solid var(--lu-edge);
+}
+html[data-theme=light] body .lup-place .place-empty .place-empty-mark i,
+html[data-theme=light] body .lup-place .place-search-row :is(i,svg),
+html[data-theme=light] body .navigator-view .nav-location-search i,
+html[data-theme=light] body .lup-place .lup-settings-list .lup-visibility-trigger i,
+html[data-theme=light] body .place-settings .lup-settings-list .lup-setting-card .lup-setting-icon i {color:var(--lu-accent)}
+html[data-theme=light] body .place-settings .lup-settings-list .lup-setting-card .lup-setting-icon {background:var(--lu-soft);box-shadow:none}
+html[data-theme=light] body .place-settings .lup-settings-list .lup-setting-input :is(input,textarea) {
+ color:var(--lu-ink);background:var(--lu-surface);border-color:var(--lu-line);
+}
+html[data-theme=light] body .place-settings .lup-settings-list .lup-setting-input :is(input,textarea):focus {border-color:var(--lu-accent)}
+html[data-theme=light] body .place-settings .lup-settings-list .lup-visibility-trigger:hover {background:var(--lu-soft);border-color:var(--lu-edge);color:var(--lu-accent)}
+html[data-theme=light] body .location-page.lup-place .place-overview a.place-primary,
+html[data-lup-accent] body .location-page.lup-place .place-overview a.place-primary:not(.is-here) {
+ background:var(--lu-fill);color:var(--lu-on-fill);border:0;box-shadow:0 3px 12px rgba(var(--lu-rgb),.14);
+}
+html[data-theme=light] body .location-page.lup-place .place-overview a.place-primary :is(strong,small,span,i),
+html[data-lup-accent] body .location-page.lup-place .place-overview a.place-primary:not(.is-here) :is(strong,small,span,i) {color:inherit}
+html[data-theme=light] body .location-page.lup-place .place-overview a.place-primary .place-primary-icon {background:#ffffff1a;border-color:#ffffff30}
+html[data-theme=light] body :is(.place-people,.lup-place) .place-social-heading h1 {font-weight:700;letter-spacing:-.02em}
+html[data-theme=light] body .login.auth-shell .auth-panel .login-guest .guest-button.md-button {color:var(--lu-accent);background:var(--lu-soft);border-color:var(--lu-edge)}
+
+/* Names may be long and the QR instructions must also fit at 320px. */
+.cuddles-page .highfive-hero-copy h1 {white-space:normal;overflow-wrap:anywhere;line-height:1.22}
+.cuddles-page .highfive-rule {border-radius:0 12px 12px 0}
+.cuddles-page .highfive-rule :is(strong,span),
+.cuddles-page .highfive-footnote {font-size:12px;line-height:1.45}
+.cuddles-page .highfive-hero-copy p {font-size:13px;line-height:1.45}
+html[data-theme=light] .cuddles-page .highfive-rule {border-inline-start-color:var(--lu-accent)}
+html[data-theme=light] .cuddles-page :is(.highfive-empty > div,.highfive-hero-mark) {background:var(--lu-soft);border-color:var(--lu-edge);box-shadow:none}
+.cuddles-page .highfive-entry-copy strong {
+ white-space:normal;overflow-wrap:anywhere;font-size:14px;line-height:1.35;
+}
+.cuddles-page .highfive-entry {padding:12px 8px}
+.cuddles-page .highfive-entry-copy :is(small,span) {font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+html[data-theme=light] .cuddles-page .highfive-entry-copy small .material-icons {color:var(--lu-accent)}
+
+/* Diagnostics must wrap long values, even when the drawer is visible. */
+.debug-page > md-content,.debug-page md-card,.debug-page md-card-content {min-width:0}
+.debug-page :is(pre,code,p,span) {overflow-wrap:anywhere;white-space:pre-wrap}
+.debug-page md-card pre {max-width:100%;overflow-x:auto}
+html[data-theme=light] .debug-page :is(md-content,md-card,pre) {color:var(--lu-ink);background:var(--lu-surface)}
+html[data-theme=light] .debug-page > md-content {background:var(--lu-bg)}
+html[data-theme=light] .debug-page md-card {border:1px solid var(--lu-line);border-radius:16px;box-shadow:var(--day-shadow)}
+html[data-theme=light] .debug-page :is(.md-headline,md-card-title) {color:var(--lu-accent)}
+html:is([data-theme=light],[data-lup-accent]) .debug-page .md-button.md-primary:not(:disabled) {background:var(--lu-fill);color:var(--lu-on-fill)}

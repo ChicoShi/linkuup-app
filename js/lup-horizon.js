@@ -94,6 +94,7 @@
   previous.skipTransition();
  }
  function refresh(){
+  window.LinkUUpAccent?.refresh();
   const choice=preference.read();
   if(!['dark','light'].includes(choice)||choice===(requested||mode()))return;
   requested=null;
@@ -165,7 +166,7 @@
   return ()=>{controls.delete(entry);pulse?.cancel();arc?.cancel();btn.onclick=null;};
  }
  addEventListener('storage',e=>{
-  if(e.key===key||e.key==='linkuup.theme'||e.key===null)refresh();
+  if(e.key===key||e.key==='linkuup.theme'||e.key==='lup.ui.accent.v1'||e.key===null)refresh();
  });
  addEventListener('pageshow',refresh);
  addEventListener('focus',refresh);

@@ -1,6 +1,7 @@
 <div class="location-chat-surface place-chat" layout="column" flex>
   <lup-room-signal ng-if="data.selectedTab === 1 && visitorActionsAvailable()" room="data.room" compact="true"></lup-room-signal>
   <div class="place-ambient-route" aria-hidden="true"><span></span></div>
+  <div lup-send-status pending="data.roomSending" failure="roomSendError" role="status" aria-atomic="true"></div>
   <div class="chat-msgs place-messages" role="log" aria-label="{{'PLACE_ROOM_CHAT'|translate}}" aria-live="polite" aria-relevant="additions text">
     <div class="place-message-stack">
       <div ng-repeat="msg in data.room.MESSAGES" class="lup-msg place-message" lup-effect="msg.effect" in-view="$inview&&onMessageRead(msg)" in-view-options="{considerPageVisibility:true}" ng-class="{'lup-own-msg':msg.isOwnMessage(),'lup-system-msg':msg.isSystemMessage(),'lup-shout-msg':msg.shout,'lup-notification-unread':!msg.read,'lup-other-msg':!msg.isOwnMessage() && !msg.isSystemMessage()}">
@@ -10,10 +11,21 @@
     </div>
   </div>
   <button type="button" class="place-new-messages" ng-if="data.newRoomMessages" ng-click="scrollChatToBottom(false)" aria-label="{{'PLACE_NEW_MESSAGES'|translate}}"><span>{{'PLACE_NEW_MESSAGES'|translate}}</span><i class="material-icons" aria-hidden="true">arrow_downward</i></button>
-  <form class="chatbottom place-composer" ng-if="data.room.isSelfInRoom() && inChatRange()" ng-submit="sendMessage()">
+  <form class="chatbottom place-composer" ng-if="roomChatReady() && inChatRange()" ng-submit="sendMessage()">
     <input type="text" ng-model="data.message" placeholder="{{'PLACE_MESSAGE'|translate}}" aria-label="{{'PLACE_MESSAGE'|translate}}" autocomplete="off" enterkeyhint="send" />
     <button type="button" class="place-icon-button" ng-click="sendShout()" ng-disabled="data.roomSending || !data.message.trim()" aria-label="{{'PLACE_SEND_SHOUT'|translate}}"><i class="material-icons" aria-hidden="true">campaign</i></button>
-    <button type="submit" class="place-send" ng-disabled="data.roomSending || !data.message.trim()" aria-label="{{'PLACE_SEND'|translate}}"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M4 5.5 24 14 4 22.5l3-8.5-3-8.5Z"/><path d="M7 14h17"/></svg></button>
+    <button type="submit" class="place-send" ng-disabled="data.roomSending || !data.message.trim()"
+            aria-busy="{{!!data.roomSending}}" aria-label="{{(data.roomSending ? 'CHAT_SEND_WAIT' : 'PLACE_SEND')|translate}}">
+      <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+        <path class="chat-plane" d="M4 5.5 24 14 4 22.5l3-8.5-3-8.5ZM7 14h17"/>
+        <g class="chat-wait"><circle cx="14" cy="14" r="9"/><path d="M14 9v5l3 2"/></g>
+      </svg>
+    </button>
   </form>
-  <div class="place-join-state" ng-if="(!data.room.isSelfInRoom() || !inChatRange())"><p>{{(data.chatJoining ? 'PLACE_JOINING' : 'PLACE_CHAT_RANGE')|translate}}</p><button class="place-tool" ng-if="!data.chatJoining" type="button" ng-click="joinChat($event)"><i class="material-icons" aria-hidden="true">login</i>{{'PLACE_JOIN'|translate}}</button></div>
+  <div class="place-join-state" ng-if="!roomChatReady() || !inChatRange()">
+    <p role="status">{{(!inChatRange() ? 'PLACE_CHAT_RANGE' : joinStatus || 'CHAT_JOIN_NEEDED')|translate}}</p>
+    <button class="place-tool" ng-if="!data.chatJoining && joinStatus !== 'CHAT_JOIN_WAIT'" type="button" ng-click="joinChat($event)">
+      <i class="material-icons" aria-hidden="true">login</i>{{'PLACE_JOIN'|translate}}
+    </button>
+  </div>
 </div>

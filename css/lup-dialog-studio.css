@@ -318,3 +318,30 @@ body .md-dialog-container .studio-dialog md-dialog-content {
 	.studio-qr .studio-body p {font-size: 14px; margin-top: 6px;}
 	.studio-qr .studio-body .studio-owner {margin-top: 4px;}
 }
+
+/* Nur der Rahmen wird eingefärbt. Die eigentliche QR-Fläche bleibt weiß. */
+html:is([data-theme=light],[data-lup-accent]) body .md-dialog-container > md-dialog.place-dialog.studio-dialog {
+ --studio-ice:var(--lu-accent);--studio-mint:var(--lu-accent);
+}
+html[data-theme=light] body .md-dialog-container > md-dialog.place-dialog.studio-dialog {
+ --studio-muted:var(--lu-muted);background:var(--lu-surface);color:var(--lu-ink);
+ border-color:var(--lu-line);box-shadow:0 12px 40px #0e1e3e28;
+}
+html[data-theme=light] .studio-dialog .studio-head::before {content:none;}
+html[data-theme=light] .studio-dialog :is(.studio-label,.studio-body h2,.studio-owner) {color:var(--lu-ink);}
+html[data-theme=light] .studio-dialog .studio-body p {color:var(--lu-muted);}
+html[data-theme=light] .studio-dialog .studio-body .studio-code {box-shadow:0 0 0 1px var(--lu-line);}
+html[data-theme=light] .studio-dialog .studio-body .studio-code.is-unavailable {background:var(--lu-soft);color:var(--lu-ink);}
+html:is([data-theme=light],[data-lup-accent]) .studio-dialog .studio-code::after {border-color:var(--lu-accent);}
+html:is([data-theme=light],[data-lup-accent]) body :is(.lup-place,.navigator-view) .studio-trigger .studio-icon {color:var(--lu-accent);}
+html[data-theme=light] body .lup-place .place-search-row .studio-trigger {background:var(--lu-soft);border-color:var(--lu-line);box-shadow:none;}
+html[data-theme=light] body .studio-dialog .studio-options .studio-action {
+ background:var(--lu-bg);border-color:var(--lu-line);color:var(--lu-ink);
+}
+html:is([data-theme=light],[data-lup-accent]) body .studio-dialog .studio-options .studio-primary {
+ background:var(--lu-fill);color:var(--lu-on-fill);border-color:transparent;
+}
+html:is([data-theme=light],[data-lup-accent]) body .studio-dialog .studio-options .studio-primary :is(small,.studio-icon) {color:inherit;}
+html[data-theme=light] body .studio-dialog .studio-options .studio-danger {
+ background:#fff1f2;color:#9c253c;border-color:#efc5cb;
+}

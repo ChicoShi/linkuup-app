@@ -1,6 +1,12 @@
 'use strict';
 angular.module('LUP').
-factory('RequestInterceptor', function($q, $injector) {
+factory('RequestInterceptor', function($q, $injector, LoadingSrvc) {
+	function handled(rejection) {
+		var config = rejection && rejection.config;
+		return config && (config.lupLocalError ||
+			(config.lupView !== undefined && config.lupView !== LoadingSrvc.viewRevision) ||
+			/(^|\/)js\/pages\/[^?]+\.html(?:\?|$)/.test(config.url));
+	}
 	var ErrorSrvc;
 	var errorText = function(rejection) {
 		var data = rejection && rejection.data;
@@ -9,11 +15,12 @@ factory('RequestInterceptor', function($q, $injector) {
 	};
 	return {
 		'request': function(config) {
-			  return config;
+			if (config.lupView === undefined) config.lupView = LoadingSrvc.viewRevision;
+			return config;
 		},
 		'requestError': function(rejection) {
 	        if (!ErrorSrvc) { ErrorSrvc = $injector.get('ErrorSrvc'); }
-	        console.log(rejection);
+	        if (handled(rejection)) return $q.reject(rejection);
 			ErrorSrvc.showNetworkError(errorText(rejection) || t('err_no_connection'));
 			return $q.reject(rejection);
 		},
@@ -22,7 +29,7 @@ factory('RequestInterceptor', function($q, $injector) {
 		},
 		'responseError': function(rejection) {
 	        if (!ErrorSrvc) { ErrorSrvc = $injector.get('ErrorSrvc'); }
-	        console.log(rejection);
+	        if (handled(rejection)) return $q.reject(rejection);
 			// Cancelled requests and non-JSON responses must preserve the original
 			// rejection, not throw a second TypeError while reading its payload.
 			if (rejection && rejection.xhrStatus === 'abort') return $q.reject(rejection);

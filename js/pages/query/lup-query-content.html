@@ -1,10 +1,29 @@
 <div class="place-chat place-private-chat" layout="column" flex>
-  <div class="chat-msgs place-messages" flex id="lup-query-list-{{data.chat.id()}}" role="log" aria-label="{{'PLACE_PRIVATE_CHAT'|translate}}" aria-live="polite" aria-relevant="additions text">
+  <div lup-send-status pending="data.querySending" failure="querySendError" role="status" aria-atomic="true"></div>
+  <div class="chat-msgs place-messages" lup-query-visibility flex id="lup-query-list-{{data.chat.id()}}" role="log" aria-label="{{'PLACE_PRIVATE_CHAT'|translate}}" aria-live="polite" aria-relevant="additions text">
     <div class="place-message-stack">
-      <section class="place-empty" ng-if="data.chat && !data.chat.messages.length"><span class="place-empty-mark"><i class="material-icons" aria-hidden="true">waving_hand</i></span><h3>{{'PLACE_CHAT_EMPTY'|translate}}</h3><p>{{'PLACE_PRIVATE_EMPTY_COPY'|translate}}</p></section>
-      <div ng-repeat="msg in data.chat.messages" class="lup-msg place-message" in-view="$inview&&onMessageRead(msg)" ng-class="{'lup-own-msg':msg.isOwnMessage(),'lup-notification-unread':!msg.readMyself()}"><button class="place-message-avatar" type="button" ng-if="!msg.isOwnMessage()" ng-click="gotoProfile(msg.fromUser())" aria-label="{{msg.fromUser().displayName()}}"><lup-avatar ng-user="msg.fromUser()"></lup-avatar></button><div class="place-message-content" lup-effect="msg.effect"><div class="place-message-meta"><strong>{{msg.fromUser().displayName()}}</strong><time>{{msg.sent()|msgDate:'HH:mm'}}</time></div><div class="place-bubble"><span>{{msg.text()}}</span><lup-msg-state message="msg"></lup-msg-state></div></div></div>
+      <p class="place-voices-loading" role="status" ng-if="data.queryLoading && !data.chat.messages.length">{{'PLACE_MESSAGES_LOADING'|translate}}</p>
+      <div class="place-voices-retry" ng-if="data.queryError">
+        <p role="status">{{'PLACE_MESSAGES_ERROR'|translate}}</p>
+        <button type="button" class="place-tool" ng-click="init()">{{'PLACE_RETRY'|translate}}</button>
+      </div>
+      <section class="place-empty" ng-if="data.chat && !data.queryLoading && !data.queryError && !data.chat.messages.length"><span class="place-empty-mark"><i class="material-icons" aria-hidden="true">waving_hand</i></span><h3>{{'PLACE_CHAT_EMPTY'|translate}}</h3><p>{{'PLACE_PRIVATE_EMPTY_COPY'|translate}}</p></section>
+      <div ng-repeat="msg in data.chat.messages" class="lup-msg place-message" data-message-id="{{msg.id()}}" ng-class="{'lup-own-msg':msg.isOwnMessage(),'lup-notification-unread':!msg.readMyself()}"><button class="place-message-avatar" type="button" ng-if="!msg.isOwnMessage()" ng-click="gotoProfile(msg.fromUser())" aria-label="{{msg.fromUser().displayName()}}"><lup-avatar ng-user="msg.fromUser()"></lup-avatar></button><div class="place-message-content" lup-effect="msg.effect"><div class="place-message-meta"><strong>{{msg.fromUser().displayName()}}</strong><time>{{msg.sent()|msgDate:'HH:mm'}}</time><lup-msg-state ng-if="msg.isOwnMessage() && msg.state()" message="msg"></lup-msg-state></div><div class="place-bubble"><span>{{msg.text()}}</span></div></div></div>
     </div>
   </div>
-  <button type="button" class="place-new-messages" ng-if="data.newQueryMessages" ng-click="latestQueryMessages()" aria-label="{{'PLACE_NEW_MESSAGES'|translate}}"><span>{{'PLACE_NEW_MESSAGES'|translate}}</span><i class="material-icons" aria-hidden="true">arrow_downward</i></button>
-  <form class="chatbottom place-composer" ng-submit="sendMessage()"><input type="text" ng-model="data.message" placeholder="{{'QUERY_PLACEHOLDER'|translate}}" aria-label="{{'QUERY_PLACEHOLDER'|translate}}" autocomplete="off" enterkeyhint="send"><button type="submit" class="place-send place-send-link" ng-disabled="!canSendQuery() || data.querySending || !data.message.trim()" aria-label="{{'PLACE_SEND'|translate}}"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="m5 5 18 9-18 9 4-9-4-9Zm4 9h14"/><path d="M5 23 2 24M4 18l-2 1" opacity=".5"/></svg></button></form>
+  <button type="button" class="place-new-messages" ng-if="data.newQueryMessages && !otherQuery" ng-click="latestQueryMessages()" aria-label="{{'PLACE_NEW_MESSAGES'|translate}}"><span>{{'PLACE_NEW_MESSAGES'|translate}}</span><i class="material-icons" aria-hidden="true">arrow_downward</i></button>
+  <button type="button" class="place-new-messages" ng-if="otherQuery" ng-click="openOtherQuery()">
+    <span>{{(otherQuery.mine ? 'PLACE_QUERY_SENT_ELSEWHERE' : 'PLACE_QUERY_ELSEWHERE')|translate}}</span>
+    <i class="material-icons" aria-hidden="true">arrow_forward</i>
+  </button>
+  <form class="chatbottom place-composer" ng-submit="sendMessage()">
+    <input type="text" ng-model="data.message" ng-disabled="!canSendQuery()" placeholder="{{'QUERY_PLACEHOLDER'|translate}}" aria-label="{{'QUERY_PLACEHOLDER'|translate}}" autocomplete="off" enterkeyhint="send">
+    <button type="submit" class="place-send place-send-link" ng-disabled="!canSendQuery() || data.querySending || !data.message.trim()"
+            aria-busy="{{!!data.querySending}}" aria-label="{{(data.querySending ? 'CHAT_SEND_WAIT' : 'PLACE_SEND')|translate}}">
+      <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+        <path class="chat-plane" d="M4 5.5 24 14 4 22.5l3-8.5-3-8.5ZM7 14h17"/>
+        <g class="chat-wait"><circle cx="14" cy="14" r="9"/><path d="M14 9v5l3 2"/></g>
+      </svg>
+    </button>
+  </form>
 </div>

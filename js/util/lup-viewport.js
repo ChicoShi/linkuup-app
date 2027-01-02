@@ -8,6 +8,7 @@
 	var viewport = window.visualViewport;
 	var restingHeight = window.innerHeight;
 	var restingWidth = window.innerWidth;
+	var keyboardOpen = false;
 	var update = function () {
 		frame = null;
 		// Pinch zoom must remain a browser operation, not reflow the app.
@@ -18,17 +19,22 @@
 		var active = document.activeElement;
 		var editing = active && (active.matches('input,textarea') || active.isContentEditable);
 		if (!editing || Math.abs(window.innerWidth - restingWidth) > 80) {
-			restingHeight = window.innerHeight;
+			// With resizes-content both viewports may already exclude the
+			// keyboard on rotation. The old width estimates the new full height.
+			// Only carry over a known keyboard across a plausible axis swap.
+			var rotated = editing && keyboardOpen && Math.abs(window.innerWidth - restingHeight) < 120;
+			restingHeight = rotated ? Math.max(restingWidth, window.innerHeight) : window.innerHeight;
 			restingWidth = window.innerWidth;
 		}
 		// Safari pans the visual viewport; Android may resize the layout viewport.
 		// Height AND offset must follow the same frame, without a CSS transition.
 		// Panning changes the origin, not how much height the keyboard took.
 		var keyboardHeight = Math.max(restingHeight, window.innerHeight) - height;
+		keyboardOpen = !!editing && keyboardHeight > 110;
 		document.documentElement.style.setProperty('--lup-viewport-height', height + 'px');
 		document.documentElement.style.setProperty('--lup-viewport-top', offsetTop + 'px');
-		document.documentElement.classList.toggle('lup-soft-keyboard-open', !!editing && keyboardHeight > 110);
-		document.documentElement.classList.toggle('lup-short-keyboard', !!editing && keyboardHeight > 110 && height < 340);
+		document.documentElement.classList.toggle('lup-soft-keyboard-open', keyboardOpen);
+		document.documentElement.classList.toggle('lup-short-keyboard', keyboardOpen && height < 340);
 	};
 	var schedule = function () {
 		if (frame === undefined || frame === null) {

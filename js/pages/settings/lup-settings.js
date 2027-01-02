@@ -11,6 +11,17 @@ angular.module('LUP').config(function($routeProvider) {
 }).controller('SettingsCtrl', function($scope, $rootScope, $q, $translate, SettingsSrvc, CountrySrvc, TimezoneSrvc, GDTRendererSrvc, ErrorSrvc, $timeout, $document) {
 
 	$scope.data.title = 'TITLE_SETTINGS';
+	var navigation = $scope.data.navigationRevision, session;
+	var edits = SettingsSrvc.pendingEdits || new Set();
+	var failures = SettingsSrvc.failedEdits || new Set();
+	function fieldKey(setting) { return setting.module + '.' + setting.name; }
+	function restoreError(setting) {
+		if (failures.delete(fieldKey(setting))) setting.saveFailed = true;
+	}
+	function currentView() {
+		return !$scope.$$destroyed && navigation === $scope.data.navigationRevision &&
+			(session === undefined || session === $scope.data.sessionRevision);
+	}
 	var focusField = SettingsSrvc.focusField;
 	SettingsSrvc.focusField = null;
 	$scope.focusProfileSetting = function(setting) {
@@ -18,7 +29,7 @@ angular.module('LUP').config(function($routeProvider) {
 		if ((key !== 'lup_status' && key !== 'about_me') || focusField !== key) return;
 		focusField = null;
 		$timeout(function() {
-			if ($scope.$$destroyed || $scope.data.settingsSection !== 'identity') return;
+			if (!currentView() || $scope.data.settingsSection !== 'identity') return;
 			var field = $document[0].querySelector('.place-settings [data-setting="' + key + '"] :is(input,textarea)');
 			if (field) {
 				field.focus({preventScroll:true});
@@ -61,6 +72,9 @@ angular.module('LUP').config(function($routeProvider) {
 		Gallery: 'privacy',
 		Contact: 'contact',
 	};
+	function profileOrder(field) {
+		return field.name === 'lup_status' ? 0 : field.name === 'about_me' ? 1 : 2;
+	}
 	const SECTION_ORDER = {identity: 10, local: 20, privacy: 30, contact: 40};
 	/* The settings endpoint is intentionally generic and a few older modules
 	 * return no display label at all.  A blank title turns a real setting into a
@@ -253,14 +267,32 @@ angular.module('LUP').config(function($routeProvider) {
 		// Rebuild the setting groups whenever this route is opened. A previous
 		// controller could leave an inherited "initialized" flag behind, which
 		// made the settings view look empty after using “Über mich ergänzen”.
-		if ($scope.canLoadSettings() && !$scope.settingsLoading && !initialized) {
+		if (currentView() && !$scope.data.authRedirectPending && $scope.canLoadSettings() && !$scope.settingsLoading && !initialized) {
 			console.log('SettingsCtrl.init()');
+			session = $scope.data.sessionRevision;
 			$scope.data.user = window.GWF_USER;
 			$scope.settingsLoading = true;
 			$scope.data.settingsFailed = false;
 			$scope.data.groups = [];
-			SettingsSrvc.withConfig().then(function(cache) {
-				if ($scope.$$destroyed) return;
+			$scope.data.profileVisibility = null;
+			// A quick return must not replace a queued edit with an older HTTP value.
+			var catalogue;
+			if (edits.size) {
+				// Bound this view's wait only. A timeout is not a failed write.
+				// Retry rechecks the same edits and never submits them again.
+				var deadline = $timeout(function() { return null; }, 12000);
+				catalogue = $q.race([$q.all(Array.from(edits)), deadline])
+					.finally(function() { $timeout.cancel(deadline); })
+					.then(function(result) {
+						if (!currentView()) return;
+						if (result === null) throw new Error('SETTINGS_CONFIRMATION_PENDING');
+						return SettingsSrvc.withConfig();
+					});
+			} else {
+				catalogue = SettingsSrvc.withConfig();
+			}
+			catalogue.then(function(cache) {
+				if (!currentView()) return;
 				var groups = {};
 				$scope.data.profileVisibility = cache.User && cache.User.profile_visibility;
 				if ($scope.data.profileVisibility) {
@@ -273,6 +305,7 @@ angular.module('LUP').config(function($routeProvider) {
 					profile.value = GDTRendererSrvc.valueForSetting(profile, profileValue);
 					profile.initialValue = profile.value;
 					profile.initialACL = profile.acl;
+					restoreError(profile);
 				}
 				for (var module in cache) {
 					if (module === 'user') { continue; }
@@ -298,6 +331,7 @@ angular.module('LUP').config(function($routeProvider) {
 						}
 						setting.initialValue = setting.value;
 						setting.initialACL = setting.acl;
+						restoreError(setting);
 						var section = SETTING_SECTIONS[module] || 'identity';
 						groups[section] = groups[section] || {
 							section: section,
@@ -314,21 +348,25 @@ angular.module('LUP').config(function($routeProvider) {
 				});
 				$scope.data.groups.forEach(function(group) {
 					group.settings.sort(function(a, b) {
+						if (group.section === 'identity') {
+							var difference = profileOrder(a) - profileOrder(b);
+							if (difference) return difference;
+						}
 						return a.module.localeCompare(b.module) || a.name.localeCompare(b.name);
 					});
 				});
 				if (!$scope.data.groups.some(function(group) { return group.section === $scope.data.settingsSection; })) { $scope.data.settingsSection = $scope.data.groups.length ? $scope.data.groups[0].section : 'identity'; }
 				return $q.all([CountrySrvc.withCountries(), TimezoneSrvc.withTimezones()]);
 			}).then(function(results) {
-				if ($scope.$$destroyed) return;
+				if (!currentView()) return;
 				initialized = true;
 				$scope.data.countries = results[0];
 				$scope.data.timezones = TimezoneSrvc.options();
 			})['catch'](function(error) {
-				if ($scope.$$destroyed) return;
+				if (!currentView()) return;
 				initialized = false;
 				$scope.data.settingsFailed = true;
-				return ErrorSrvc.showError(error);
+				// The current view owns the retry action. No duplicate global alert.
 			})['finally'](function() {
 				$scope.settingsLoading = false;
 			})['catch']($scope.catchUnknown);
@@ -336,48 +374,72 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 	
 	$scope.changeSetting = function(setting, visibilityOnly) {
-		if (!setting) {
-			return;
+		if (!currentView() || !setting) return;
+		var data = $scope.data, revision = data.sessionRevision;
+		var valid = SettingsSrvc.captureSession && SettingsSrvc.captureSession();
+		function sameSession() {
+			return revision === data.sessionRevision && !data.logoutPending && !data.sessionCheckFailed &&
+				(!valid || valid());
 		}
+		if (!sameSession()) return;
+		var edit = {value:setting.value, acl:setting.acl, visibilityOnly:!!visibilityOnly};
 		if (setting.saving) {
-			// Never discard fast typing or an emoji tap while the preceding value
-			// is on its way through the WebSocket. A value update outranks a pure
-			// visibility update when both happen in one short interaction.
-			if (!setting.pendingSave || !visibilityOnly) {
-				setting.pendingSave = {visibilityOnly: !!visibilityOnly};
+			// Retain the last submitted value, never text typed after the blur.
+			if (visibilityOnly && setting.pendingSave) {
+				edit.value = setting.pendingSave.value;
+				edit.visibilityOnly = setting.pendingSave.visibilityOnly;
 			}
+			setting.pendingSave = edit;
 			return;
 		}
+		var operation = saveEdit(setting, edit, sameSession);
+		if (!operation) return;
+		edits.add(operation);
+		function release() { edits.delete(operation); }
+		operation.then(release, release);
+		return operation;
+	};
+
+	function saveEdit(setting, edit, sameSession) {
+		var visibilityOnly = edit.visibilityOnly, savedValue = edit.value, savedACL = edit.acl;
 		// Leaving a text field to open its visibility menu also fires blur. That
 		// used to submit an unchanged value first and show a false error after the
 		// actual visibility update had already succeeded.
 		var inputType = setting.renderer && setting.renderer.input_type;
 		if (!visibilityOnly && inputType !== 'date' && inputType !== 'time' && inputType !== 'datetime-local' &&
-			String(setting.value === undefined || setting.value === null ? '' : setting.value) === String(setting.initialValue === undefined || setting.initialValue === null ? '' : setting.initialValue) &&
-			setting.acl === setting.initialACL) {
+			String(savedValue == null ? '' : savedValue) === String(setting.initialValue == null ? '' : setting.initialValue) &&
+			savedACL === setting.initialACL) {
 			return;
 		}
-		var savedValue = setting.value;
-		var savedACL = setting.acl;
 		setting.saved = false;
 		setting.saveFailed = false;
 		setting.saving = true;
-		SettingsSrvc.changeSetting(setting, savedValue, savedACL, visibilityOnly).then(function() {
+		return SettingsSrvc.changeSetting(setting, savedValue, savedACL, visibilityOnly).then(function() {
+			if (!sameSession()) return;
 			// Bei A → B → A ist B nach der ersten Antwort der bestätigte Stand.
 			// Die wartende Änderung muss sich mit diesem Stand vergleichen.
 			if (!visibilityOnly) { setting.initialValue = savedValue; }
 			setting.initialACL = savedACL;
+			failures.delete(fieldKey(setting));
+			if (!currentView()) return;
 			setting.saved = setting.value === setting.initialValue && setting.acl === setting.initialACL;
 			if (!visibilityOnly && setting.module === 'Language' && setting.name === 'language') {
 				return SettingsSrvc.useLanguage(savedValue).then(function() {
-					return $rootScope.applyLanguage(savedValue, true);
+					if (sameSession() && currentView()) return $rootScope.applyLanguage(savedValue, true);
 				});
 			}
 		}, function(gwsMessage) {
+			if (!sameSession()) return;
 			setting.saveFailed = true;
+			if (!currentView()) {
+				// No dialog over another view. Retain the field key only, so the
+				// next visit can show the error beside the server-confirmed value.
+				failures.add(fieldKey(setting));
+				return;
+			}
 			if ($scope.choice && $scope.choice.setting === setting) { $scope.dismissChoice(); }
 			// Do not overwrite text that was entered after this request started.
-			if (setting.value === savedValue) { setting.value = setting.initialValue; }
+			if (!visibilityOnly && setting.value === savedValue) { setting.value = setting.initialValue; }
 			if (setting.acl === savedACL) { setting.acl = setting.initialACL; }
 			ErrorSrvc.showError(gwsMessage);
 		})['finally'](function() {
@@ -385,10 +447,12 @@ angular.module('LUP').config(function($routeProvider) {
 			if (setting.pendingSave) {
 				var pending = setting.pendingSave;
 				setting.pendingSave = null;
-				$scope.changeSetting(setting, pending.visibilityOnly);
+				if (!setting.saveFailed && sameSession()) return saveEdit(setting, pending, sameSession);
 			}
-		})['catch']($scope.catchUnknown);
-	};
+		})['catch'](function(error) {
+			if (sameSession() && currentView()) return $scope.catchUnknown(error);
+		});
+	}
 
 	$scope.changeVisibility = function(setting) {
 		// Keep visibility as a deliberate, field-bound action. It must never be
@@ -448,7 +512,7 @@ angular.module('LUP').config(function($routeProvider) {
 		// Let ng-repeat render first. The native modal keeps the rest of the
 		// page inert, including keyboard navigation and the desktop sidebar.
 		$timeout(function() {
-			if ($scope.choice !== choice || !dialog.isConnected) { return; }
+			if (!currentView() || $scope.choice !== choice || !dialog.isConnected) { return; }
 			dialog.oncancel = function(e) {
 				e.preventDefault();
 				$scope.$evalAsync($scope.dismissChoice);
