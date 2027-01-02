@@ -254,3 +254,47 @@ test('Leere oder ungültige Distanz sendet keinen Kauf und zeigt keinen Ersatzpr
         assert.equal(x.scope.cost(), Math.ceil(123 * n / 1000));
     }
 });
+
+test('Room creation locks a pending request and ignores a late reply after leaving the editor', async () => {
+    const {scope, requests} = await roomEditor();
+    Object.assign(scope.data.room, {name: 'Park', category: '3'});
+    const created = scope.create();
+    scope.create();
+    assert.equal(requests.length, 1);
+    assert.equal(scope.creatingRoom, true);
+    scope.$$destroyed = true;
+    requests[0].resolve({read32() { assert.fail('obsolete dialog must not redirect'); }});
+    await created;
+    assert.equal(scope.creatingRoom, false);
+});
+
+test('Room creation waits for a valid map and permits a manual retry after rejection', async () => {
+    const {scope, requests} = await roomEditor();
+    Object.assign(scope.data.room, {name: 'Park', category: '3'});
+    scope.data.mapReady = false;
+    scope.create();
+    assert.equal(requests.length, 0);
+    scope.data.mapReady = true;
+    const created = scope.create();
+    requests[0].reject('rejected');
+    await created;
+    assert.equal(scope.creatingRoom, false);
+    assert.equal(requests.length, 1);
+    const again = scope.create();
+    requests[1].resolve({read32: () => 11});
+    await again;
+});
+
+test('Missing map provider keeps a translatable status and leaves the previous room model intact', async () => {
+    const {constructors, context, scope, socket, error} = app('pages/add-room/lup-add-room');
+    const original = scope.data;
+    const room = original.room = {name: () => 'Park'};
+    constructors.AddRoomCtrl(scope, {path: noop}, {instant: () => 'too early'}, noop, context.window,
+        {withCategories: async () => []}, {roomCreationCost: () => 0},
+        {CURRENT: {lat: 50, lng: 10}, probe: async () => {}}, {}, socket, error);
+    scope.init();
+    await flush();
+    assert.equal(original.room, room);
+    assert.equal(scope.data.mapStatus, 'ERR_ROOM_MAP_UNAVAILABLE');
+    assert.match(read('js/pages/add-room/lup-add-room.html'), /data\.mapStatus\s*\|\s*translate/);
+});

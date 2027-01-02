@@ -4,7 +4,7 @@ var GWF_User = function(json) {
 	this.JSON = json;
 
 	this.hasPermission = function(permission) { var p = this.JSON.permissions; return p && !!p[permission]; };
-	this.authenticated = function(allowGuest) { return this.isMember() || (this.hasGuestName() && allowGuest); };
+	this.authenticated = function(allowGuest) { return this.isMember() || (this.isGuest() && this.hasGuestName() && allowGuest); };
 	this.isMember = function() { return this.JSON.user_type === 'member'; };
 	this.isGuest = function() { return this.JSON.user_type === 'guest'; };
 	this.isAuthed = function() { return this.authenticated(true); }; // TODO: read allow_guest core config.
@@ -45,8 +45,13 @@ var GWF_User = function(json) {
 	this.email = function() { return this.JSON.user_email; };
 	this.displayGender = function() { return this.gender() === 'no_gender' ? '' : this.gender(); };
 	this.ghost = function(isGhost) { if (isGhost !== undefined) this.GHOST = isGhost; return this.GHOST; };
-	this.update = function(json) {
-		console.log('GWF_User.update()', json);
+	this.update = function(json, replace) {
+		// Profile and credit frames are partial updates. Authentication replies
+		// start a fresh identity, including when a guest becomes a member.
+		if (replace || (json.user_id != null && String(json.user_id) !== String(this.id())) ||
+			(json.user_type && this.JSON.user_type && json.user_type !== this.JSON.user_type)) {
+			this.JSON = {};
+		}
 		for (var i in json) {
 			this.JSON[i] = json[i];
 		}

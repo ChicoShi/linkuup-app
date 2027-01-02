@@ -1,30 +1,33 @@
-<div class="recovery-mail-note">
+<p role="status" ng-if="!recoveryAvailable()">{{'RECOVERY_UNAVAILABLE'|translate}}</p>
+<form ng-if="recoveryAvailable()" ng-submit="recover()" novalidate>
+<div class="recovery-mail-note" ng-if="ConfigSrvc.recoveryEmail()">
   <i class="material-icons" aria-hidden="true">mark_email_read</i>
   <span>{{'RECOVERY_MAIL_HINT'|translate}}</span>
 </div>
 
-<md-input-container class="md-icon-float md-block" ng-if="ConfigSrvc.recoveryLogin() || ConfigSrvc.recoveryEmail()">
+<md-input-container class="md-icon-float md-block">
   <label>{{'RECOVERY_IDENTIFIER'|translate}}</label>
-  <input ng-model="data.identifier" type="text" autocomplete="username">
+  <input ng-model="data.identifier" aria-label="{{'RECOVERY_IDENTIFIER'|translate}}" type="text" autocomplete="username">
   <div class="error">{{data.errors.login || data.errors.email}}</div>
 </md-input-container>
 
 <md-input-container class="recovery-captcha-image" ng-if="ConfigSrvc.recoveryCaptcha()">
-  <img ng-src="{{captchaUrl()}}" alt="Sicherheitscode" />
+  <img ng-src="{{captchaUrl()}}" alt="{{'CAPTCHA'|translate}}" />
 </md-input-container>
 <md-input-container class="md-icon-float md-block" ng-if="ConfigSrvc.recoveryCaptcha()">
   <label translate="CAPTCHA"></label>
-  <input ng-model="data.captcha" type="text" autocomplete="off">
+  <input ng-model="data.captcha" aria-label="{{'CAPTCHA'|translate}}" type="text" autocomplete="off">
   <div class="error">{{data.errors.captcha}}</div>
 </md-input-container>
 
 <section class="recovery-submit" layout="row" flex>
-  <md-button type="submit" class="md-primary md-raised login-button" ng-click="recover()">
+  <md-button type="submit" class="md-primary md-raised login-button" ng-disabled="!canRecover()" aria-label="{{'BTN_RECOVER'|translate}}">
     <i class="material-icons" aria-hidden="true">mark_email_read</i><span translate="BTN_RECOVER"></span>
   </md-button>
 </section>
+</form>
 <section class="recovery-return" layout="row" flex>
-  <md-button ng-click="gotoLogin()" class="backtologin">
+  <md-button aria-label="{{'BACK_TO_LOGIN'|translate}}" ng-click="gotoLogin()" class="backtologin">
     <i class="material-icons" aria-hidden="true">arrow_back</i><span translate="BACK_TO_LOGIN"></span>
   </md-button>
 </section>

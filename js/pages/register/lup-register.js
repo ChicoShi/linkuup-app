@@ -51,15 +51,15 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.registerSuccess = function(msg) {
-		if (!msg.pendingActivation) window.GWF_USER.update(JSON.parse(msg));
+		$scope.data.password = '';
+		$scope.data.password_retype = '';
+		if (!msg.pendingActivation) window.GWF_USER.update(JSON.parse(msg), true);
 		if (!msg.pendingActivation && window.GWF_USER.authenticated(true)) {
 			$rootScope.$broadcast('lup-authenticated', window.GWF_USER);
 		} else {
 			$scope.data.tos  = null;
 			$scope.data.captcha  = '';
 			$scope.data.username  = '';
-			$scope.data.password  = '';
-			$scope.data.password_retype  = '';
 			$scope.data.email  = '';
 			ErrorSrvc.showMessage(
 					$translate.instant('MSG_SIGNUP_SENT'),

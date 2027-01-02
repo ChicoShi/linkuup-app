@@ -1,4 +1,10 @@
 {
+"ERR_PLACE_DATA": "Die Angaben zu diesem Ort sind gerade nicht verfügbar. Bitte versuche es erneut.",
+"SHOUT_PLACEHOLDER": "Was möchtest du deiner Umgebung sagen?",
+"RECOVERY_UNAVAILABLE": "Das Zurücksetzen ist gerade nicht verfügbar. Bitte versuche es später erneut.",
+"SESSION_CHECKING": "Sitzung wird geprüft …",
+"SESSION_UNCONFIRMED": "Sitzung konnte nicht bestätigt werden.",
+"PROFILE_LOAD_ERROR": "Das Profil konnte gerade nicht geladen werden.",
 "PROFILE_STATUS_ADD": "Status ergänzen",
 "PROFILE_ABOUT_CHANGE": "Über mich bearbeiten",
 "HIGHFIVE_ERROR": "Deine Begegnungen konnten nicht geladen werden.",

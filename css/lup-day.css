@@ -279,3 +279,84 @@ html[data-theme=light] body .navigator-view .nav-location-search input:focus-vis
 html[data-theme=light] .place-settings .lup-settings-list .lup-settings-profile-visibility .lup-visibility-trigger {
  background:transparent;border:none;
 }
+
+/* The account summary is outside .lup-place. Its toolbar already follows
+   the day palette, so apply it to the content and controls as well. */
+html[data-theme=light] .account-page > md-content {
+ background:var(--lup-bay);color:var(--shore-text);
+}
+html[data-theme=light] .account-page .account-home,
+html[data-theme=light] .account-home :is(h1,h2,.account-profile-preview,dd) {
+ color:var(--shore-text);border-color:var(--shore-edge);
+}
+html[data-theme=light] .account-home :is(.account-identity,dl,.account-destinations > a) {
+ background:var(--day-panel);color:var(--shore-text);
+ border-color:var(--day-stroke);box-shadow:var(--day-shadow);
+}
+html[data-theme=light] .account-home :is(.account-kicker,p,dt,small) {color:var(--shore-sub)}
+html[data-theme=light] .account-identity::before,
+html[data-theme=light] .account-details dl > div + div {border-color:var(--shore-edge)}
+html[data-theme=light] .account-home :is(.account-row-icon,.account-profile-preview) {color:var(--day-teal)}
+html[data-theme=light] .account-home .account-destinations > a:hover {background:#fff;border-color:var(--day-focus)}
+html[data-theme=light] .account-home :is(a,button):focus-visible {outline-color:var(--day-focus)}
+html[data-theme=light] .lup-place .journey-stats > div {border-color:var(--day-stroke)}
+html[data-theme=light] .lup-place .journey-stats strong {color:var(--shore-text)}
+html[data-theme=light] .lup-place .journey-stats span {color:var(--shore-sub)}
+
+/* Keep every sign-in variant readable, including the fields in ng-include. */
+html[data-theme=light] body .login.auth-shell .auth-panel :is(.guest-credentials,.recovery-mail-note) {
+ color:var(--shore-sub);background:#e8f4ff;border-color:var(--day-stroke);box-shadow:none;
+}
+html[data-theme=light] body .login.auth-shell .auth-panel :is(.recovery-mail-note,.recovery-security-note,.tos-line,.tos-line span, .tos-line a,.recovery-mail-note i,.recovery-security-note i),
+html[data-theme=light] body .login.auth-shell #signup-username-guidance {color:var(--shore-sub)}
+html[data-theme=light] body .login.auth-shell .auth-panel :is(.error,.md-input-invalid label),
+html[data-theme=light] body .login.auth-shell #signup-username-guidance.error {color:#963251}
+html[data-theme=light] body .login.auth-shell .auth-panel md-input-container input.md-input {
+ color:var(--shore-text);background:#fff;border:1px solid var(--day-stroke);caret-color:var(--day-teal);
+}
+html[data-theme=light] body .login.auth-shell .auth-panel input.md-input::placeholder {color:#416281;opacity:1}
+html[data-theme=light] body .login.auth-shell .auth-panel md-input-container input.md-input:focus {border-color:var(--day-focus);box-shadow:0 0 0 2px #2374a330}
+html[data-theme=light] body .login.auth-shell .auth-panel md-input-container > label:not(.md-container-ignore) {color:var(--shore-sub)}
+html[data-theme=light] body .login.auth-shell .auth-panel .md-button:is(.backtologin,.google-button) {
+ background:var(--day-panel);color:var(--shore-text);border:1px solid var(--day-stroke);box-shadow:var(--day-shadow);
+}
+html[data-theme=light] body .login.auth-shell .auth-panel .md-button .google-mark {color:var(--day-focus)}
+html[data-theme=light] body .login.auth-shell .auth-panel .md-button.login-button:not([disabled]) {
+ background:linear-gradient(110deg,#3b479a,#165d98);color:#fff;
+}
+html[data-theme=light] body .login.auth-shell .auth-panel .md-button.login-button[disabled] {
+ box-shadow:none;background:#d9e8f4;color:#405a72;
+}
+html[data-theme=light] body .login.auth-shell .auth-panel :is(.guest-credentials,.recovery-mail-note) :is(.error,a:focus-visible) {color:#963251}
+
+/* The protected place editor and its early errors also follow the current day. */
+html[data-theme=light] body .lup-add-room-page .settings-content {
+ background:var(--lup-bay);color:var(--shore-text);
+}
+html[data-theme=light] .lup-add-room-page :is(.add-room-section,.lup-add-room-map-section,.add-room-hero__mark) {
+ background:var(--day-panel);border-color:var(--day-stroke);box-shadow:var(--day-shadow);color:var(--shore-text);
+}
+html[data-theme=light] .lup-add-room-page :is(.add-room-hero h1,.lup-add-room-map-section h3),
+html[data-theme=light] body .md-dialog-container > .place-dialog.is-message .md-title {color:var(--shore-text)}
+html[data-theme=light] .lup-add-room-page :is(.add-room-hero small,.add-room-hero p,.add-room-section__label,.lup-add-room-map-section p),
+html[data-theme=light] .lup-add-room-page .add-room-section md-input-container.md-block label,
+html[data-theme=light] .lup-add-room-page .add-room-section md-select .md-select-value.md-select-placeholder,
+html[data-theme=light] body .md-dialog-container > .place-dialog.is-message .md-dialog-content-body {color:var(--shore-sub)}
+html[data-theme=light] .lup-add-room-page .add-room-section md-input-container.md-block :is(.md-input,.md-select-value),
+html[data-theme=light] body .lup-add-room-page .lup-add-room-map-section .lup-add-room-cost,
+html[data-theme=light] .add-room-category-menu md-select-menu md-content {
+ color:var(--shore-text);background:#fff;border-color:var(--day-stroke);
+}
+html[data-theme=light] .add-room-category-menu md-select-menu md-option {color:var(--shore-text)}
+html[data-theme=light] .add-room-category-menu md-select-menu md-option:is(:focus,:hover,[selected]) {background:#d4edff}
+html[data-theme=light] .lup-add-room-page .lup-add-room-map {background:#e5f2fb;border-color:var(--day-stroke)}
+html[data-theme=light] .lup-add-room-page .add-room-form > .md-button.md-raised.md-primary:not(:disabled) {background:var(--shore-track);color:var(--shore-ink)}
+html[data-theme=light] .lup-add-room-page .add-room-form > .md-button:disabled {background:#dfebf6;color:#4a6276}
+html[data-theme=light] .lup-add-room-page .add-room-section md-input-container.md-block :is(.md-input:focus,md-select:focus .md-select-value) {
+ outline:2px solid var(--day-focus);outline-offset:1px;
+}
+html[data-theme=light] body .md-dialog-container > .place-dialog.is-message {
+ background:var(--day-panel);border:1px solid var(--day-stroke);color:var(--shore-text);
+}
+html[data-theme=light] .lup-add-room-page .add-room-section md-input-container.md-input-invalid.md-block .md-input,
+html[data-theme=light] .lup-add-room-page .add-room-section md-select.ng-invalid.ng-touched .md-select-value {border-color:#a51b3a}

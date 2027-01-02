@@ -248,17 +248,19 @@ angular.module('LUP').config(function($routeProvider) {
 		return !!($scope.data.authenticated ||
 			(window.GWF_USER && window.GWF_USER.authenticated && window.GWF_USER.authenticated(true)));
 	};
+	var initialized = false;
 	$scope.init = function() {
 		// Rebuild the setting groups whenever this route is opened. A previous
 		// controller could leave an inherited "initialized" flag behind, which
 		// made the settings view look empty after using “Über mich ergänzen”.
-		if ($scope.canLoadSettings() && !$scope.settingsLoading) {
+		if ($scope.canLoadSettings() && !$scope.settingsLoading && !initialized) {
 			console.log('SettingsCtrl.init()');
 			$scope.data.user = window.GWF_USER;
 			$scope.settingsLoading = true;
 			$scope.data.settingsFailed = false;
 			$scope.data.groups = [];
 			SettingsSrvc.withConfig().then(function(cache) {
+				if ($scope.$$destroyed) return;
 				var groups = {};
 				$scope.data.profileVisibility = cache.User && cache.User.profile_visibility;
 				if ($scope.data.profileVisibility) {
@@ -318,9 +320,13 @@ angular.module('LUP').config(function($routeProvider) {
 				if (!$scope.data.groups.some(function(group) { return group.section === $scope.data.settingsSection; })) { $scope.data.settingsSection = $scope.data.groups.length ? $scope.data.groups[0].section : 'identity'; }
 				return $q.all([CountrySrvc.withCountries(), TimezoneSrvc.withTimezones()]);
 			}).then(function(results) {
+				if ($scope.$$destroyed) return;
+				initialized = true;
 				$scope.data.countries = results[0];
 				$scope.data.timezones = TimezoneSrvc.options();
 			})['catch'](function(error) {
+				if ($scope.$$destroyed) return;
+				initialized = false;
 				$scope.data.settingsFailed = true;
 				return ErrorSrvc.showError(error);
 			})['finally'](function() {

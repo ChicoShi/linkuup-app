@@ -3,15 +3,51 @@ angular.module('LUP').
 service('AuthSrvc', function($q, $location, $translate, WebsocketSrvc, LoadingSrvc, RequestSrvc) {
 	
 	var AuthSrvc = this;
+	var changing = null;
+
+	// An authentication form is a single operation. Never post it twice or
+	// attach a late verification to a different bootstrap session.
+	function once(operation) {
+		if (changing) return $q.reject('err_authentication_required');
+		changing = operation()['finally'](function() { changing = null; });
+		return changing;
+	}
+	AuthSrvc.isChanging = function() { return !!changing; };
+
+	// A server reply is only valid for the user and credential that own the view.
+	AuthSrvc.compareSession = function(response) {
+		var session = response && response.data && response.data.data;
+		if (!session || !session.user || session.user.user_id == null || !session.user.user_type ||
+			!/^\d+-[a-zA-Z0-9]{32}$/.test(session.secret || '')) return 'unknown';
+		var user = window.GWF_USER;
+		return session.secret === window.LUP_CONFIG.ws_secret && String(session.user.user_id) === String(user.id()) &&
+			session.user.user_type === user.JSON.user_type ? 'same' : 'changed';
+	};
+
+	// Recheck once on return from a hidden tab. Never submit the previous
+	// form again and never switch the running socket to a new identity here.
+	AuthSrvc.checkSession = function() {
+		var previous = window.LUP_CONFIG.ws_secret;
+		var user = window.GWF_USER;
+		var id = String(user.id()), type = user.JSON.user_type;
+		function superseded() {
+			return changing || previous !== window.LUP_CONFIG.ws_secret || user !== window.GWF_USER ||
+				id !== String(user.id()) || type !== user.JSON.user_type;
+		}
+		return RequestSrvc.sendGWF('Websocket', 'GetSecret', null, 'GET', 8000).then(function(response) {
+			if (superseded()) return 'superseded';
+			return AuthSrvc.compareSession(response);
+		}, function() { return superseded() ? 'superseded' : 'unknown'; });
+	};
 
 	// Cookie rotation belongs to HTTP. Reconnect WS only after verifying that
 	// the browser has accepted the new server-issued authentication cookie.
-	AuthSrvc.httpAuthentication = function(method, data, expectedType) {
+	function httpAuthentication(method, data, expectedType) {
 		var previous = window.LUP_CONFIG.ws_secret;
 		return RequestSrvc.sendGWF('Login', method, data, 'POST').then(function(formResponse) {
 			return RequestSrvc.sendGWF('Websocket', 'GetSecret').then(function(response) {
 				var session = response && response.data && response.data.data;
-				if (!session || !session.user || session.user.user_type !== expectedType ||
+				if (previous !== window.LUP_CONFIG.ws_secret || !session || !session.user || session.user.user_type !== expectedType ||
 					!/^\d+-[a-zA-Z0-9]{32}$/.test(session.secret || '') || session.secret === previous) {
 					return $q.reject(formResponse.data || 'err_authentication_required');
 				}
@@ -25,6 +61,9 @@ service('AuthSrvc', function($q, $location, $translate, WebsocketSrvc, LoadingSr
 				});
 			});
 		});
+	}
+	AuthSrvc.httpAuthentication = function(method, data, expectedType) {
+		return once(function() { return httpAuthentication(method, data, expectedType); });
 	};
 	AuthSrvc.login = function(login, password) {
 		return AuthSrvc.httpAuthentication('Form', {login:login,password:password,bind_ip:'0',submit:'Login'}, 'member');
@@ -34,7 +73,7 @@ service('AuthSrvc', function($q, $location, $translate, WebsocketSrvc, LoadingSr
 	};
 	// Register and guest creation also rotate the browser cookie. Bootstrap the
 	// real form first so installations with rotating CSRF protection work too.
-	AuthSrvc.registerHTTP = function(method, data, expectedType, allowPending) {
+	function registerHTTP(method, data, expectedType, allowPending) {
 		var previous = window.LUP_CONFIG.ws_secret;
 		return RequestSrvc.sendGWF('Websocket', 'GetSecret').then(function() {
 			return RequestSrvc.gwfPage('Register', method);
@@ -55,13 +94,16 @@ service('AuthSrvc', function($q, $location, $translate, WebsocketSrvc, LoadingSr
 					if (allowPending && ['ghost','guest'].includes(session.user.user_type)) return {pendingActivation:true};
 					return $q.reject('Registrierung konnte nicht bestätigt werden.');
 				}
-				if (session.secret === previous) return $q.reject('Sitzung wurde nicht erneuert.');
+				if (previous !== window.LUP_CONFIG.ws_secret || session.secret === previous) return $q.reject('Sitzung wurde nicht erneuert.');
 				WebsocketSrvc.disconnect();
 				window.LUP_CONFIG.ws_secret = session.secret;
 				window.LUP_CONFIG.cookie = session.secret;
 				return WebsocketSrvc.withConnection().then(function() { return JSON.stringify(session.user); });
 			});
 		}, function(error) { return $q.reject(error && error.data ? JSON.stringify(error.data) : error); });
+	}
+	AuthSrvc.registerHTTP = function(method, data, expectedType, allowPending) {
+		return once(function() { return registerHTTP(method, data, expectedType, allowPending); });
 	};
 	AuthSrvc.register = function(data) { return AuthSrvc.registerHTTP('Form', data, 'member', true); };
 	AuthSrvc.guest = function(data) { return AuthSrvc.registerHTTP('Guest', data, 'guest', false); };

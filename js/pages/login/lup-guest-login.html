@@ -14,14 +14,14 @@
       </div>
     </section>
 
-    <section class="auth-panel guest-panel" aria-label="Als Gast fortfahren">
+    <section class="auth-panel guest-panel" aria-label="{{'CONTINUE_GUEST'|translate}}">
       <p class="auth-kicker">{{'GUEST_KICKER'|translate}}</p>
       <h1>{{'GUEST_WELCOME'|translate}}</h1>
       <p class="auth-intro">{{'GUEST_INTRO'|translate}}</p>
       <ng-include src="'js/pages/login/lup-guest-login-form.html?v='+V"></ng-include>
     </section>
 
-    <nav class="auth-legal" aria-label="Rechtliches">
+    <nav class="auth-legal" aria-label="{{'PLACE_LEGAL_HEADING'|translate}}">
       <button type="button" ng-click="gotoImpressum()">{{'IMPRESSUM'|translate}}</button>
       <span aria-hidden="true"></span>
       <button type="button" ng-click="gotoTOS()">{{'TOS'|translate}}</button>
