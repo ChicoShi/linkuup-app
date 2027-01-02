@@ -9,7 +9,7 @@ header('Expires: 0');
 /* Keep a deployable cache marker in tracked code.  The local PHP config is
  * intentionally ignored by git, so a view repair must not depend on a local
  * version bump to reach browsers after a pull request is deployed. */
-$lupBuild = LUPConfig::$VERSION . '-linkuup-kategorien-0102';
+$lupBuild = LUPConfig::$VERSION . '-linkuup-kategorien-tab-pill-glide-15217';
 $v = '?v=' . $lupBuild;
 $min = LUPConfig::$MIN;
 // The normal translation service is not available if the app bundle fails.
@@ -301,6 +301,7 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   </div>
 
 <script type="text/javascript">
+window.LUP_BUILD = <?=json_encode(LUPConfig::$VERSION . '-tab-pill-glide13862')?>;
 window.LUP_BUILD = <?=json_encode($lupBuild)?>;
 window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
 </script>
