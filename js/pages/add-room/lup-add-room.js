@@ -8,11 +8,15 @@ angular.module('LUP').config(function($routeProvider) {
 }).controller('AddRoomCtrl', function($scope, $location, $translate, $timeout, $window,
 		CategorySrvc, ConfigSrvc, PositionSrvc, RoomSrvc, WebsocketSrvc, ErrorSrvc) {
 	$scope.data.title = 'TITLE_ADD_ROOM';
+	// Editing uses a draft, never the active LUPRoom read by the location views.
+	$scope.data = Object.create($scope.data);
 	$scope.data.categories = [];
+	$scope.creatingRoom = false;
 	$scope.data.room = { name: '', category: '', info: '', viewRadius: .28, cost: 0 };
-	$scope.data.mapStatus = $translate.instant('INFO_ROOM_AREA_LOADING');
+	$scope.data.mapStatus = 'INFO_ROOM_AREA_LOADING';
 	$scope.data.mapReady = false;
 	let map, polygon, marker, viewCircle, position, mapLoader, originChosen = false;
+	let pendingOrigin = null;
 
 	function updateCost() {
 		$scope.data.room.cost = ConfigSrvc.roomCreationCost($scope.data.room.viewRadius);
@@ -23,12 +27,6 @@ angular.module('LUP').config(function($routeProvider) {
 		position = {lat: latLng.lat(), lng: latLng.lng()};
 		marker.setPosition(latLng);
 		viewCircle.setCenter(latLng);
-		/* While choosing the initial place, map clicks must not be swallowed by
-		 * the preview hexagon. It becomes editable after that first choice. */
-		if (originChosen) {
-			/* Keep the preview transparent to the second click of a double-click. */
-			$timeout(function() { polygon.setOptions({clickable: true}); }, 300, false);
-		}
 		if (movePolygon && oldPosition) {
 			const latDelta = position.lat - oldPosition.lat;
 			const lngDelta = position.lng - oldPosition.lng;
@@ -90,6 +88,28 @@ angular.module('LUP').config(function($routeProvider) {
 		}
 	}
 
+	function beginEditing() {
+		if (originChosen) { return; }
+		originChosen = true;
+		pendingOrigin = null;
+		polygon.setOptions({clickable: true});
+	}
+
+	function applyPendingOrigin() {
+		if (!pendingOrigin) { return; }
+		const point = pendingOrigin;
+		beginEditing();
+		setOrigin(point, true);
+	}
+
+	function addCorner(event) {
+		stopMapDoubleClick(event);
+		beginEditing();
+		const path = polygon.getPath();
+		path.insertAt(nearestSegment(path, event.latLng) + 1, event.latLng);
+		return false;
+	}
+
 	function loadMapScript() {
 		if ($window.google && $window.google.maps) { return Promise.resolve(); }
 		if (mapLoader) { return mapLoader; }
@@ -97,14 +117,31 @@ angular.module('LUP').config(function($routeProvider) {
 		if (!key) { return Promise.reject(new Error('missing-key')); }
 		mapLoader = new Promise(function(resolve, reject) {
 			const existing = document.getElementById('lup-google-maps');
-			if (existing) { existing.addEventListener('load', resolve); existing.addEventListener('error', reject); return; }
-			const script = document.createElement('script');
+			if (existing && existing.dataset.loadFailed) { reject(new Error('map-unavailable')); return; }
+			const script = existing || document.createElement('script');
+			const scriptTimeout = $window.setTimeout(failed, 12000);
+			function settled() {
+				$window.clearTimeout(scriptTimeout);
+				script.removeEventListener('load', loaded);
+				script.removeEventListener('error', failed);
+			}
+			function failed() {
+				settled();
+				script.dataset.loadFailed = '1';
+				reject(new Error('map-unavailable'));
+			}
+			function loaded() {
+				if (!$window.google || !$window.google.maps) { failed(); return; }
+				settled();
+				resolve();
+			}
+			script.addEventListener('load', loaded);
+			script.addEventListener('error', failed);
+			if (existing) { return; }
 			script.id = 'lup-google-maps';
 			script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key);
 			script.async = true;
 			script.defer = true;
-			script.onload = resolve;
-			script.onerror = reject;
 			document.head.appendChild(script);
 		});
 		return mapLoader;
@@ -112,7 +149,7 @@ angular.module('LUP').config(function($routeProvider) {
 
 	function initMap() {
 		const element = document.getElementById('lup-add-room-map');
-		if (!element || !position || map) { return; }
+		if ($scope.$$destroyed || !element || !position || map) { return; }
 		const center = {lat: Number(position.lat), lng: Number(position.lng)};
 		map = new google.maps.Map(element, {
 			center: center, zoom: 17, mapTypeId: google.maps.MapTypeId.HYBRID,
@@ -133,34 +170,23 @@ angular.module('LUP').config(function($routeProvider) {
 			editable: true, draggable: false, clickable: false, zIndex: 0, map: map,
 		});
 		marker.addListener('dragend', function(event) {
+			beginEditing();
 			setOrigin(event.latLng, false);
 			$scope.$applyAsync();
 		});
-		// A double-click on the origin marker belongs to the marker, not to the
-		// map underneath it. Otherwise Maps also receives it and resets the
-		// editable hexagon as though the user had double-clicked free map space.
+		// Ein Doppelklick auf den Marker fügt keine Ecke hinzu.
 		marker.addListener('dblclick', function(event) {
 			stopMapDoubleClick(event);
 			return false;
 		});
 		map.addListener('click', function(event) {
-			if (originChosen) { return; }
-			originChosen = true;
-			setOrigin(event.latLng, true);
-			$scope.$applyAsync();
+			if (originChosen || pendingOrigin) { return; }
+			// Auch der erste Doppelklick kann zuvor ein click-Ereignis auslösen.
+			pendingOrigin = event.latLng;
+			$timeout(applyPendingOrigin, 300, false);
 		});
-		map.addListener('dblclick', function(event) {
-			/* A double-click on free map space starts a clean, six-corner room area. */
-			originChosen = true;
-			setOrigin(event.latLng, false);
-			polygon.setPath(defaultPolygon(position.lat, position.lng, 150));
-			$scope.$applyAsync();
-		});
-		polygon.addListener('dblclick', function(event) {
-			stopMapDoubleClick(event);
-			polygon.getPath().insertAt(nearestSegment(polygon.getPath(), event.latLng) + 1, event.latLng);
-			return false;
-		});
+		map.addListener('dblclick', addCorner);
+		polygon.addListener('dblclick', addCorner);
 		polygon.addListener('rightclick', function(event) {
 			if (event.vertex === undefined) { return; }
 			const path = polygon.getPath();
@@ -171,44 +197,57 @@ angular.module('LUP').config(function($routeProvider) {
 			updateCost();
 			$scope.$applyAsync();
 		});
-		$scope.data.mapStatus = $translate.instant('INFO_ROOM_AREA_EDIT');
+		$scope.data.mapStatus = 'INFO_ROOM_AREA_EDIT';
 		$scope.data.mapReady = true;
 		$scope.$applyAsync();
 	}
 
+	var initialized = false;
 	$scope.init = function() {
+		if (initialized || $scope.$$destroyed) return;
+		initialized = true;
 		if (!window.GWF_USER.isVIP()) {
-			ErrorSrvc.showError($translate.instant('ERR_VIP_ONLY'), $translate.instant('TITLE_ADD_ROOM'));
+			// A route change closes the modal and rejects its dismissal promise.
+			ErrorSrvc.showError($translate.instant('ERR_VIP_ONLY'), $translate.instant('TITLE_ADD_ROOM'))
+				['catch'](angular.noop);
 			return $location.path('/locations');
 		}
 		updateCost();
 		CategorySrvc.withCategories().then(function(response) {
+			if ($scope.$$destroyed) return;
 			var categories = response.data ? response.data.data : response;
 			$scope.data.categories = Object.keys(categories).map(function(id) { return categories[id]; });
 		})['catch']($scope.catchUnknown);
 		PositionSrvc.probe().then(function() {
+			if ($scope.$$destroyed) return;
 			position = PositionSrvc.CURRENT;
+			if (!position) throw new Error('position-unavailable');
 			return loadMapScript();
 		}).then(function() {
-			$timeout(initMap);
+			if (!$scope.$$destroyed) return $timeout(initMap);
 		})['catch'](function(error) {
+			if ($scope.$$destroyed) return;
 			if (position || (error && error.message === 'missing-key')) {
-				$scope.data.mapStatus = $translate.instant('ERR_ROOM_MAP_UNAVAILABLE');
+				$scope.data.mapStatus = 'ERR_ROOM_MAP_UNAVAILABLE';
 				return;
 			}
+			$scope.data.mapStatus = 'ERR_GPS_REQUIRED';
 			return ErrorSrvc.showError($translate.instant('ERR_GPS_REQUIRED'), $translate.instant('TITLE_ADD_ROOM'));
 		})['catch']($scope.catchUnknown);
 	};
 
 	$scope.create = function() {
+		if ($scope.creatingRoom || $scope.$$destroyed || !$scope.data.mapReady ||
+			($scope.addRoomForm && $scope.addRoomForm.$invalid)) return;
 		var room = $scope.data.room;
-		var currentPosition = position || PositionSrvc.CURRENT;
 		if (!room.name || !room.category) {
 			return ErrorSrvc.showError($translate.instant('ERR_ADD_ROOM_REQUIRED'), $translate.instant('TITLE_ADD_ROOM'));
 		}
 		if (!PositionSrvc.hasPosition(true)) {
 			return ErrorSrvc.showError($translate.instant('ERR_GPS_REQUIRED'), $translate.instant('TITLE_ADD_ROOM'));
 		}
+		applyPendingOrigin();
+		var currentPosition = position || PositionSrvc.CURRENT;
 		var request = new GWS_Message().cmd(0x1165).sync()
 			.writeString(room.name)
 			.write32(Number(room.category))
@@ -219,10 +258,13 @@ angular.module('LUP').config(function($routeProvider) {
 			.writeFloat(150)
 			.writeString(JSON.stringify(geoJSON()))
 			.writeFloat(Number(room.viewRadius));
+		// One intentional submit. Do not retry a possibly accepted creation.
+		$scope.creatingRoom = true;
 		return WebsocketSrvc.sendBinary(request).then(function(reply) {
-			var roomId = reply.read32();
-			return $location.path('/location/' + roomId);
-		}, function(error) { return ErrorSrvc.websocketError(error); });
+			if (!$scope.$$destroyed) return $location.path('/location/' + reply.read32());
+		}, function(error) {
+			if (!$scope.$$destroyed) return ErrorSrvc.websocketError(error);
+		})['finally'](function() { $scope.creatingRoom = false; });
 	};
 
 	$scope.$on('lup-inited', $scope.init);

@@ -2,12 +2,12 @@
    and the existing pull gestures. Facts stay still and aligned. */
 .profile-journal .user-profile-page {overflow-y:auto;overflow-x:hidden;min-height:0;}
 .profile-journal .profile-portrait {position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:18px;margin:0;padding:32px 20px 20px;text-align:center;}
-.profile-journal .profile-portrait-image {position:relative;display:grid;place-items:center;width:132px;height:132px;flex:none;}
-.profile-journal .profile-avatar-upload {position:relative;display:block;width:132px;height:132px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;}
+.profile-journal .profile-portrait-image {position:relative;display:grid;place-items:center;width:144px;height:144px;flex:none;}
+.profile-journal .profile-avatar-upload {position:relative;display:block;width:144px;height:144px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;}
 .profile-journal .profile-avatar-upload:focus-visible {outline:2px solid #a9dfff;outline-offset:5px;}
 .profile-journal .profile-portrait-image::before {content:'';position:absolute;inset:-9px;border:1px solid #9edbff2b;border-radius:50%;box-shadow:0 0 30px #65c9ea12;pointer-events:none;}
 .profile-journal .profile-portrait-image::after {content:'';position:absolute;inset:-9px;border:1px solid transparent;border-top-color:#b7eaff9c;border-radius:50%;animation:lup-profile-orbit 22s linear infinite;pointer-events:none;}
-.profile-journal .profile-portrait .large-avatar {box-sizing:border-box;position:relative;display:block;width:132px;height:132px;margin:0;padding:0;border:2px solid #c9eaff50;border-radius:50%;background:#1d3247;box-shadow:0 12px 32px #020b1b40;animation:none;}
+.profile-journal .profile-portrait .large-avatar {box-sizing:border-box;position:relative;display:block;width:144px;height:144px;margin:0;padding:0;border:2px solid #c9eaff50;border-radius:50%;background:#1d3247;box-shadow:0 12px 32px #020b1b40;animation:none;}
 .profile-journal .profile-portrait .large-avatar .img,.profile-journal .profile-portrait .large-avatar span {box-sizing:border-box;inset:0;width:100%;height:100%;border-radius:inherit;background-position:center;}
 .profile-journal .profile-portrait .large-avatar::after {display:none;}
 .profile-journal .profile-portrait-identity h2 {margin:0;color:#f1f8ff;font:600 23px/1.25 Ubuntu,Roboto,sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere;}
@@ -20,11 +20,6 @@
 .profile-journal.profile-page .user-top-information .profile-stat-pull-lever {width:34px;height:34px;border-radius:12px;box-shadow:inset 0 1px 0 #ffffff38,0 5px 15px #00000020;}
 .profile-journal.profile-page .user-top-information .profile-stat-pull-lever .material-icons {font-size:24px;}
 .profile-journal.profile-page .user-top-information .countitem::after {display:none;}
-.profile-journal .profile-disclosure {width:min(calc(100% - 40px),720px);margin:0 auto 12px;}
-.profile-journal .profile-disclosure button {display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#c4e8f9;font:500 13px/1.5 Roboto,Arial,sans-serif;cursor:pointer;}
-.profile-journal .profile-disclosure .material-icons {font-size:18px;}
-.profile-journal .profile-disclosure button:hover {color:#fff;}
-.profile-journal .profile-disclosure button:focus-visible {outline:2px solid #a9dfff;outline-offset:4px;border-radius:4px;}
 .profile-journal .profile-facts-panel {flex:none;width:100%;}
 .profile-journal .profile-facts {box-sizing:border-box;width:min(100%,760px);margin:0 auto 36px;padding:0 20px 20px;}
 .profile-journal .profile-fact-group {margin:0 0 24px;}
@@ -63,13 +58,3 @@
 .profile-journal.profile-page .profile-section-nav {box-sizing:border-box;flex:none;width:min(100%,760px);margin:0 auto 24px;padding-inline:20px;}
 
 /* One-time explanation for the existing self-Up guard. */
-md-dialog.place-dialog.profile-up-info {width:calc(100vw - 32px);max-width:400px;max-height:calc(100dvh - 32px);border:1px solid #bce8fa33;border-radius:24px;background:radial-gradient(ellipse at 15% 0%,#39789526,transparent 65%),linear-gradient(145deg,#16283d,#101b2d);color:#e5f1fa;box-shadow:0 20px 60px #030b1966;}
-.profile-up-info md-dialog-content {padding:28px 24px 8px;}
-.profile-up-info-heart {display:grid;place-items:center;width:54px;height:54px;margin-bottom:20px;border:1px solid #efb7db40;border-radius:17px;background:linear-gradient(145deg,#d69bc522,#99c9ed0a);color:#f2bad5;}
-.profile-up-info-heart i {font-size:29px;}
-.profile-up-info h2 {margin:0 0 14px;font:500 24px/1.25 Ubuntu,Roboto,sans-serif;color:#edf7ff;}
-.profile-up-info p {margin:0 0 14px;font:400 14px/1.65 Roboto,sans-serif;color:#c2d7e7;}
-.profile-up-info p.profile-up-info-hint {font-size:13px;color:#a8c0d3;}
-.profile-up-info md-dialog-actions {padding:8px 24px 24px;}
-.profile-up-info md-dialog-actions .md-button {width:100%;min-height:44px;margin:0;border:1px solid #bce8fa40;border-radius:12px;background:#bce8fa14;color:#e5f5ff;text-transform:none;}
-.profile-up-info .md-button:focus-visible {outline:2px solid #bce8fa;outline-offset:2px;}

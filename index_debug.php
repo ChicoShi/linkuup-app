@@ -10,6 +10,8 @@ header('Expires: 0');
  * intentionally ignored by git, so a view repair must not depend on a local
  * version bump to reach browsers after a pull request is deployed. */
 $v = sprintf("?v=%s-tab-pill-glide13862", LUPConfig::$VERSION);
+$lupBuild = LUPConfig::$VERSION . '-linkuup-profile-0101a';
+$v = '?v=' . $lupBuild;
 $min = LUPConfig::$MIN;
 $publicBase = 'https://app.www.linkuup.de';
 $shareImage = "{$publicBase}/images/lup-wapp-icon.png";
@@ -23,12 +25,52 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
 <head>
   <meta charset="utf-8" />
 	<meta name="google" content="notranslate" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>LinkUUp – Zusammen unterwegs</title>
   <meta name="description" content="LinkUUp bringt Menschen, Orte und gemeinsame Erlebnisse zusammen." />
   <meta name="application-name" content="LinkUUp" />
   <meta name="theme-color" content="#171a2d" />
   <meta name="color-scheme" content="dark" />
+    <script>
+    // First paint and subsequent visits use the same choice. No account data.
+    (() => {
+        const root = document.documentElement;
+        const team = root.classList.contains('lup-backend-ui');
+        const legacyKey = team ? 'linkuup.backend.theme' : 'linkuup.app.theme';
+        const shared = location.protocol === 'https:' &&
+            ['app.www.linkuup.de', 'backend.www.linkuup.de'].includes(location.hostname);
+        function read() {
+            if (shared) {
+                try {
+                    const value = document.cookie.match(/(?:^|;\s*)linkuup_theme=(light|dark)(?:;|$)/);
+                    if (value) return value[1];
+                } catch {}
+            }
+            try {
+                for (const key of ['linkuup.theme', legacyKey]) {
+                    const value = localStorage.getItem(key);
+                    if (value === 'light' || value === 'dark') return value;
+                }
+            } catch {}
+            return null;
+        }
+        function save(value) {
+            if (value !== 'light' && value !== 'dark') return;
+            if (shared) {
+                try {
+                    document.cookie = 'linkuup_theme=' + value +
+                        '; Domain=www.linkuup.de; Path=/; Max-Age=15552000; Secure; SameSite=Lax';
+                } catch {}
+            }
+            try {
+                localStorage.setItem('linkuup.theme', value);
+                localStorage.setItem(legacyKey, value);
+            } catch {}
+        }
+        window.LinkUUpTheme = {read, save};
+        root.dataset[team ? 'lupTheme' : 'theme'] = read() || 'dark';
+    })();
+    </script>
   <meta name="format-detection" content="telephone=no" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -84,7 +126,6 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <link rel="stylesheet" href="js/pages/locations/lup-locations.css<?=$v?>">
   <link rel="stylesheet" href="js/pages/notifications/lup-notifications.css<?=$v?>">
   <link rel="stylesheet" href="js/pages/profile/lup-profile.css<?=$v?>">
-  <link rel="stylesheet" href="js/pages/recovery/lup-recovery.css<?=$v?>">
   <link rel="stylesheet" href="js/pages/settings/lup-settings.css<?=$v?>">
   <link rel="stylesheet" href="js/pages/add-room/lup-add-room.css<?=$v?>">
   <link rel="stylesheet" href="js/pages/sidenav/lup-sidenav.css<?=$v?>">
@@ -96,8 +137,6 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <link rel="stylesheet" href="css/lup-mira.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-tabs.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-stage.css<?=$v?>">
-	<link rel="stylesheet" href="css/lup-shout-dialog.css<?=$v?>">
-	<link rel="stylesheet" href="css/lup-distance-dialog.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-voices.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-discovery-card.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-navigator.css<?=$v?>">
@@ -109,12 +148,29 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
   <link rel="stylesheet" href="css/lup-place-room.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-place-atmosphere.css<?=$v?>">
   <link rel="stylesheet" href="css/lup-location-glass-frame.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-glas.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-view-stability.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-dialog-studio.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-room-presence.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-dialogs.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-controls-151.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-continuity.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-horizon.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-day.css<?=$v?>">
+  <link rel="stylesheet" href="css/lup-waterfront.css<?=$v?>">
+  <script src="js/lup-horizon.js<?=$v?>"></script>
 
 </head>
 
 <body ng-app="LUP" ng-cloak ng-controller="LUPCtrl">
 
   <ng-view flex layout-fill layout="row"></ng-view>
+  <dialog id="lup-session-guard" aria-labelledby="lup-session-label" closedby="none">
+    <div id="lup-session-label" role="status">{{(data.sessionCheckFailed ? 'SESSION_UNCONFIRMED' : 'SESSION_CHECKING')|translate}}</div>
+    <div class="lup-session-notice" ng-if="data.sessionCheckFailed">
+      <button type="button" ng-click="checkReturningSession()">{{'PLACE_RETRY'|translate}}</button>
+    </div>
+  </dialog>
 
   <div ng-if="isLoading()" class="lup-loading" layout="column" layout-align="center center" flex layout-fill>
     <md-progress-circular md-mode="indeterminate"></md-progress-circular>
@@ -125,6 +181,7 @@ $googleMapsApiKey = is_file($mapsKeyFile) ? trim((string)include($mapsKeyFile)) 
 
 <script type="text/javascript">
 window.LUP_BUILD = <?=json_encode(LUPConfig::$VERSION . '-tab-pill-glide13862')?>;
+window.LUP_BUILD = <?=json_encode($lupBuild)?>;
 window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
 </script>
 
@@ -161,6 +218,7 @@ window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
   <script src="js/util/gwf-debug.js<?=$v?>"></script>
   <script src="js/util/gwf-string-util.js<?=$v?>"></script>
 	<script src="js/util/lup-viewport.js<?=$v?>"></script>
+	<script src="js/util/lup-chat-tail.js<?=$v?>"></script>
 
   <script src="js/model/gdo-profile.js<?=$v?>"></script>
   <script src="js/model/lup-comment.js<?=$v?>"></script>
@@ -185,6 +243,8 @@ window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
   <script src="js/effects/lup-effect.js<?=$v?>"></script>
   <script src="js/directives/compile.js<?=$v?>"></script>
   <script src="js/directives/lup-avatar.js<?=$v?>"></script>
+  <script src="js/directives/lup-room-signal.js<?=$v?>"></script>
+  <script src="js/directives/lup-accent-picker.js<?=$v?>"></script>
   <script src="js/directives/lup-message-state.js<?=$v?>"></script>
   <script src="js/directives/ng-enter.js<?=$v?>"></script>
   <script src="js/directives/ng-file-select.js<?=$v?>"></script>
@@ -202,6 +262,7 @@ window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
   <script src="js/service/lup-comment-service.js<?=$v?>"></script>
   <script src="js/service/lup-cuddle-service.js<?=$v?>"></script>
   <script src="js/service/lup-dialog-service.js<?=$v?>"></script>
+  <script src="js/service/lup-dialog-windows.js<?=$v?>"></script>
   <script src="js/service/lup-enum-service.js<?=$v?>"></script>
   <script src="js/service/lup-error-service.js<?=$v?>"></script>
   <script src="js/service/lup-exception-service.js<?=$v?>"></script>
@@ -222,6 +283,7 @@ window.LUP_GOOGLE_MAPS_API_KEY = <?=json_encode($googleMapsApiKey)?>;
   <script src="js/service/lup-room-service.js<?=$v?>"></script>
   <script src="js/service/lup-settings-service.js<?=$v?>"></script>
 	<script src="js/service/lup-shout-service.js<?=$v?>"></script>
+	<script src="js/service/lup-topup-service.js<?=$v?>"></script>
 	<script src="js/service/lup-distance-service.js<?=$v?>"></script>
   <script src="js/service/lup-storage-service.js<?=$v?>"></script>
   <script src="js/service/lup-timezone-service.js<?=$v?>"></script>

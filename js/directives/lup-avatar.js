@@ -8,6 +8,41 @@ directive('lupAvatar', function() {
 		scope: {
 			ngUser: '=',
 		},
+		link: function(scope, element) {
+			var placeholder = element[0].querySelector('.lup-avatar-placeholder');
+			var current;
+
+			function clear() {
+				if (current) {
+					current.onload = current.onerror = null;
+					current.remove();
+					current = null;
+				}
+				placeholder.hidden = false;
+			}
+
+			// A user object can be reused after login or updated in place after
+			// an upload. Observe both identity and the versioned URL.
+			scope.$watchGroup([
+				function() { return scope.ngUser && scope.ngUser.id && scope.ngUser.id(); },
+				function() { return scope.ngUser && scope.ngUser.avatarURI && scope.ngUser.avatarURI(); }
+			], function(values) {
+				clear();
+				if (typeof values[1] !== 'string' || !values[1].trim()) { return; }
+				var image = current = new Image();
+				image.className = 'img';
+				image.alt = '';
+				image.draggable = false;
+				image.onload = function() {
+					if (image !== current) { return; }
+					placeholder.hidden = true;
+					placeholder.after(image);
+				};
+				image.onerror = function() { if (image === current) { clear(); } };
+				image.src = values[1];
+			});
+			scope.$on('$destroy', clear);
+		},
 	};
 });
 
@@ -102,7 +137,7 @@ angular.module('LUP').directive('lupPresence', function(RoomSrvc, $timeout) {
 				});
 				// Eight separate faces, then gradual compression to 45% at twenty.
 				var compression = Math.max(0, Math.min(1, (scope.faces.length - 8) / 12));
-				scope.stackStyle = {'--presence-overlap': String(compression * .45),
+				scope.stackStyle = {'--presence-count': scope.faces.length, '--presence-overlap': String(compression * .45),
 						'--presence-gap': (2 * (1 - compression)) + 'px'};
 				if (scope.$$postDigest) scope.$$postDigest(queueLayout);
 				if (initialized && scope.count !== previous && !reduced.matches) {

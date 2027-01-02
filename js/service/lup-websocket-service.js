@@ -13,6 +13,7 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 	
 	WebsocketSrvc.SYNC_MSGS = {};
 	WebsocketSrvc.SOCKET = null;
+	var connectingDeferred;
 	WebsocketSrvc.CONNECTED = false;
 	WebsocketSrvc.CONNECTING = null;
 	WebsocketSrvc.PAGE_UNLOADING = false;
@@ -26,7 +27,8 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 	// is too late on some browsers, so a same-tab navigation can briefly render
 	// a spurious "connection lost" dialog in the old page.
 	window.addEventListener('beforeunload', WebsocketSrvc.expectPageUnload, {once: true});
-	window.addEventListener('pagehide', WebsocketSrvc.expectPageUnload, {once: true});
+	window.addEventListener('pagehide', WebsocketSrvc.expectPageUnload);
+	window.addEventListener('pageshow', function() { WebsocketSrvc.PAGE_UNLOADING = false; });
 	
 	WebsocketSrvc.MSGS_SENT = 0;
 	WebsocketSrvc.MSGS_RECV = 0;
@@ -97,6 +99,7 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 			return $q.resolve();
 		}
 		var defer = $q.defer();
+		connectingDeferred = defer;
 		WebsocketSrvc.CONNECTING = defer.promise;
 		if (WebsocketSrvc.SOCKET == null) {
 			LoadingSrvc.addTask('wsconnect');
@@ -114,6 +117,7 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 		    	WebsocketSrvc.authenticate().then(function(result){
 					if (WebsocketSrvc.SOCKET !== ws) return;
 					WebsocketSrvc.CONNECTING = null;
+					connectingDeferred = null;
 					defer.resolve();
 					WebsocketSrvc.broadcast('gws-ws-open');
 				}, function(error) {
@@ -128,7 +132,6 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 				defer.reject('err_websocket_connection');
 				if (WebsocketSrvc.SOCKET !== ws) return;
 				WebsocketSrvc.CONNECTING = null;
-				LoadingSrvc.stopTask('wsconnect');
 		    	WebsocketSrvc.disconnect(true);
 		    };
 		    ws.onerror = function(error) {
@@ -152,6 +155,7 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 		}
 		else {
 			WebsocketSrvc.CONNECTING = null;
+			connectingDeferred = null;
 			defer.reject();
 		}
 		return defer.promise;
@@ -218,7 +222,9 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 //			}
 		}
 		else {
-			ErrorSrvc.showError(sprintf('Code: %04X<br/>%s', error, gwsMessage.readString()), 'Protocol error');
+			var errorText = gwsMessage.readString();
+			console.warn(sprintf('WebsocketSrvc.onBinaryMessage() error code %04X', error), errorText);
+			ErrorSrvc.showError(errorText, 'Protocol error');
 		}
 	};
 	
@@ -245,6 +251,12 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 			WebsocketSrvc.SOCKET = null;
 			WebsocketSrvc.CONNECTED = false;
 			WebsocketSrvc.CONNECTING = null;
+			if (connectingDeferred) {
+				// Closing a socket need not deliver onclose before the next login.
+				connectingDeferred.reject('err_websocket_connection');
+				connectingDeferred = null;
+				if (!wasConnected) LoadingSrvc.stopTask('wsconnect');
+			}
 			var pending = WebsocketSrvc.SYNC_MSGS;
 			WebsocketSrvc.SYNC_MSGS = {};
 			Object.keys(pending).forEach(function(id) {
@@ -268,7 +280,12 @@ service('WebsocketSrvc', function($q, $rootScope, ErrorSrvc, LoadingSrvc) {
 	WebsocketSrvc.authenticate = function() {
 		// Never log the session secret.
 		var w = WebsocketSrvc;
-		return w.sendBinary(GWS_Message().cmd(0x0001).sync().writeString(LUP_CONFIG.ws_secret)).then(w.authenticated, w.authFailure);
+		var socket = w.SOCKET;
+		return w.sendBinary(GWS_Message().cmd(0x0001).sync().writeString(LUP_CONFIG.ws_secret)).then(function(payload) {
+			if (w.SOCKET === socket) w.authenticated(payload);
+		}, function(error) {
+			if (w.SOCKET === socket) return w.authFailure(error);
+		});
 	};
 
 	WebsocketSrvc.authenticated = function(payload) {

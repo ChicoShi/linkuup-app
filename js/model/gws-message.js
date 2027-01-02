@@ -47,7 +47,7 @@ function GWS_Message(buffer) {
 	this.read64 = function(index) { return this.readN(8, index); };
 	this.readN = function(bytes, index) {
 		if (bytes < 1) {
-			alert("Cannot read 0 bytes.");
+			console.error("GWS_Message.readN() cannot read 0 bytes.");
 		}
 		index = index === undefined ? this.INDEX : index;
 		if (!this.canRead(bytes, index)) {

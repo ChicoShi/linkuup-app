@@ -1,0 +1,45 @@
+button.lup-horizon {
+ display:grid;place-items:center;min-height:44px;padding:0;cursor:pointer;background:transparent;
+ border:0;border-radius:100px;line-height:1;box-sizing:border-box;touch-action:manipulation;
+}
+button.lup-horizon:focus-visible {outline:3px solid #4986d7;outline-offset:3px}
+button.lup-horizon svg {
+ display:block;width:100%;height:auto;overflow:hidden;border-radius:100px;
+ box-shadow:inset 0 0 0 1px #91b9d1,0 0 0 1px #a5bedd95,0 4px 10px #06183224;
+}
+.lup-horizon .sky-dusk,.lup-horizon[aria-checked=true] :is(.sky-light,.sky-sun),
+.lup-horizon[aria-checked=false] :is(.sky-deep,.sky-moon) {opacity:0}
+.lup-horizon[aria-checked=true] .sky-track {transform:translateX(84px)}
+@media(prefers-reduced-motion:no-preference) {
+ .lup-horizon .sky-track {transition:transform 680ms cubic-bezier(.36,.03,.64,.97)}
+ .lup-horizon :is(.sky-light,.sky-deep,.sky-moon,.sky-sun) {transition:opacity 680ms cubic-bezier(.65,0,.35,1)}
+}
+@media (forced-colors:active) {
+ button.lup-horizon svg {forced-color-adjust:none;outline:1px solid CanvasText}
+}
+.lup-sunset-wash {
+ position:fixed;inset:0;pointer-events:none;z-index:1000;opacity:0;
+ background:radial-gradient(ellipse at 75% 0%,#ffb36b42,transparent 55%),
+            linear-gradient(154deg,transparent 24%,#ff946116 44%,transparent 73%);
+}
+.lup-horizon .sky-sun circle {fill:#ffdd65;stroke:#9b5218;stroke-width:1.55}
+.lup-horizon .sky-sun path {stroke:#8a501d;stroke-width:1.8}
+:is(html[data-theme=light],html[data-lup-theme=light]) body .lup-horizon svg {box-shadow:0 0 0 2px #31577c,0 6px 16px #10456d38}
+@media (prefers-reduced-motion:no-preference) {
+ html.lup-turning {--lup-turn-duration:1.04s}
+ html.lup-turning::view-transition-group(root) {animation-duration:var(--lup-turn-duration);pointer-events:none}
+ html.lup-turning::view-transition-old(root) {animation:none;mix-blend-mode:normal}
+ html.lup-turning::view-transition-new(root) {
+  mix-blend-mode:normal;animation:lup-light-fall var(--lup-turn-duration) cubic-bezier(.31,.1,.49,1) both;
+ }
+ html.lup-turning::view-transition {pointer-events:none}
+ html.lup-turning .lup-horizon:focus {view-transition-name:lup-toggle}
+ html.lup-turning::view-transition-old(lup-toggle) {display:none}
+ html.lup-turning::view-transition-new(lup-toggle) {animation:none}
+ .lup-sunset-wash {background:radial-gradient(ellipse 52% 80% at var(--lup-origin,50% 15%),#ffb45c5e,transparent 85%),linear-gradient(134deg,transparent 30%,#ffdda842,transparent 73%)}
+ .lup-sunset-wash.to-day {background:radial-gradient(ellipse 65% 70% at var(--lup-origin,50% 0%),#fff4bf8a,transparent 80%),linear-gradient(146deg,transparent 18%,#97ebff47,transparent 75%)}
+}
+@keyframes lup-light-fall {
+ from {clip-path:var(--lup-ink-start)}
+ to {clip-path:var(--lup-ink-end)}
+}

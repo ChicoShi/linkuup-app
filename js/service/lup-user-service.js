@@ -19,8 +19,8 @@ service('UserSrvc', function($q, $rootScope, WebsocketSrvc, EnumSrvc, RequestSrv
 	};
 
 	UserSrvc.loggedOut = function(gwsMessage) {
-		console.log('UserSrvc.loggedOut()', gwsMessage);
-		window.GWF_USER.update(JSON.parse(gwsMessage));
+		window.GWF_USER.update(JSON.parse(gwsMessage), true);
+		UserSrvc.CACHE = {};
 	};
 
 	///////////////////////////
@@ -98,13 +98,17 @@ service('UserSrvc', function($q, $rootScope, WebsocketSrvc, EnumSrvc, RequestSrv
 	////////////////////////
 	UserSrvc.refresh = function() {
 		console.log('UserSrvc.refresh()');
-		return RequestSrvc.send(window.LUP_CONFIG.server + '/index.php?mo=Websocket&me=GetSecret&_ajax=1&_fmt=json&count=0').
-		then(UserSrvc.parseRefreshMessage);
+		var session = window.LUP_CONFIG.ws_secret;
+		return RequestSrvc.sendGWF('Websocket', 'GetSecret').then(function(response) {
+			if (session === window.LUP_CONFIG.ws_secret) UserSrvc.parseRefreshMessage(response);
+		});
 	};
 
 	UserSrvc.parseRefreshMessage = function(response) {
-		console.log('UserSrvc.parseRefreshMessage()', response);
-		window.GWF_USER.update(response.data.data.user);
+		var data = response.data.data;
+		if (data.secret === window.LUP_CONFIG.ws_secret && String(data.user.user_id) === String(window.GWF_USER.id())) {
+			window.GWF_USER.update(data.user);
+		}
 	};
 
 	UserSrvc.withUser = function(userId, refresh) {
@@ -129,8 +133,11 @@ service('UserSrvc', function($q, $rootScope, WebsocketSrvc, EnumSrvc, RequestSrv
 	UserSrvc.withRequestUser = function(userId, deferred) {
 		console.log('UserSrvc.withRequestUser()', userId);
 		var gwsMessage = new GWS_Message().cmd(0x1106).sync().write32(userId);
-		var gotUser = UserSrvc.gotUser.bind(UserSrvc, deferred);
-		return WebsocketSrvc.sendBinary(gwsMessage).then(gotUser, deferred.reject.bind(deferred));
+		var cache = UserSrvc.CACHE;
+		return WebsocketSrvc.sendBinary(gwsMessage).then(function(message) {
+			if (cache !== UserSrvc.CACHE) return deferred.reject('err_authentication_required');
+			UserSrvc.gotUser(deferred, message);
+		}, deferred.reject.bind(deferred));
 	};
 
 	UserSrvc.gotUser = function(deferred, gwsMessage) {

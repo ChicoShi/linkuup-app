@@ -1,0 +1,229 @@
+/* A single open room, with the same small presence strip above chat. */
+.location-page.lup-place .place-people.guests-view {
+  isolation:isolate;
+  background:radial-gradient(ellipse at 87% 13%,#21476a80,transparent 58%),
+    radial-gradient(ellipse at 0% 50%,#283a7459,transparent 69%),linear-gradient(173deg,#12213a,#0c172d 76%);
+}
+.location-page .guests-view .place-content {
+  position:relative;
+  max-width:720px;
+  padding:22px clamp(14px,5vw,36px) max(24px,env(safe-area-inset-bottom));
+}
+.location-page .guests-view .place-content::before {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  inset:30px 0 auto;
+  height:142px;
+  z-index:-1;
+  background:url(../images/lup-room-light.svg) no-repeat center / 100% 100%;
+  mask-image:linear-gradient(to bottom,transparent,#000 24%,#000 73%,transparent);
+}
+.guests-view .guest-heading {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}
+.location-page .guests-view h2 {
+  margin:0;
+  color:#f5f9ff;
+  font:500 clamp(25px,6vw,30px)/1.22 Ubuntu,Roboto,sans-serif;
+  letter-spacing:-.04em;
+}
+.location-page .guests-view .place-people-count {
+  gap:5px;
+  padding:0;
+  color:#edffff;
+  border:0;
+  background:none;
+  font:500 14px/1.3 Roboto,sans-serif;
+  text-shadow:0 1px 5px #0e233e;
+}
+.guests-view .place-people-count b {font-weight:600;font-variant-numeric:tabular-nums;}
+.guests-view .place-people-count::before {
+  content:"";width:7px;height:7px;margin-right:4px;
+  border-radius:50%;background:#76f6d2;box-shadow:0 0 0 4px #76f6d219,0 0 13px #67f4dc6b;
+}
+.location-page.lup-place .guests-view .place-visitor-mode {
+  align-items:flex-start;gap:6px;margin:12px 0 10px;padding:8px;
+  background:#10233dd9;color:#dbedff;font-size:13px;line-height:1.45;
+}
+.location-page .guests-view .place-visitor-mode i {flex-basis:18px;font-size:18px;}
+.lup-place lup-room-signal {display:block;flex:none;min-height:44px;}
+.guests-view lup-room-signal {margin:8px 0 18px;}
+.lup-place .room-ribbon {height:44px;display:flex;align-items:center;gap:12px;}
+.lup-place .room-faces {display:flex;align-items:center;padding-left:1px;}
+.lup-place .room-faces > span, .lup-place .room-flight {
+  display:block;
+  position:relative;
+  width:30px;height:30px;flex:none;
+  border-radius:50%;
+  box-shadow:0 0 0 2px #172a46,0 3px 9px #080f2570;
+}
+.lup-place .room-faces > span + span {margin-left:-7px;}
+.lup-place .room-faces > .room-extra {
+  display:grid;place-items:center;
+  background:#2a4565;font:500 11px/1 Roboto,sans-serif;color:#eef6ff;
+}
+.lup-place .room-ribbon .lup-avatar {display:block;width:100%;height:100%;min-width:0;margin:0;padding:0;}
+.lup-place .room-ribbon .lup-avatar > .img,
+.lup-place .room-ribbon .lup-avatar > .lup-avatar-placeholder {width:100%;height:100%;inset:0;}
+.lup-place .room-ribbon .lup-avatar > .lup-avatar-ring {border:1px solid #fff4;}
+.lup-place .room-arrivals {flex:auto;min-width:0;display:flex;justify-content:flex-end;overflow:clip;overflow-clip-margin:7px;}
+.lup-place .room-change {
+  display:flex;align-items:center;gap:6px;max-width:100%;
+  color:#9ef9de;font:500 13px/1.3 Roboto,sans-serif;
+  padding:4px 11px 4px 4px;background:#0d243fee;border-radius:22px;box-sizing:border-box;
+}
+.room-change bdi {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f0f9ff;}
+.room-change > span {flex:none;}
+.lup-place .room-flight {margin-right:2px;box-shadow:0 0 0 1px #8df5e0;}
+.lup-place .departing {color:#b4ceff;}
+.lup-place .departing .room-flight {box-shadow:0 0 0 1px #a0bbfc;}
+.lup-place .room-idle {flex:none;font:500 13px/1.35 Roboto,sans-serif;color:#b8d5ec;}
+.location-chat-surface lup-room-signal {
+  position:relative;
+  padding-inline:clamp(14px,4vw,25px);
+  background:linear-gradient(95deg,#1d355789,#17698e23);
+  border-bottom:1px solid #91c4fa1a;
+}
+.location-chat-surface .place-messages .lup-msg.lup-notification-unread {background:none;}
+.lup-place lup-room-signal .ng-leave,.lup-place lup-room-signal.ng-leave,
+.location-page.lup-place .guests-view .place-people-list .ng-leave,
+.location-page.lup-place .guests-view .place-people-list .place-person.ng-leave,
+.location-page.lup-place .guests-view .place-person .place-person-actions button.ng-leave {display:none;}
+@media (max-width:385px) {
+  .lup-place .room-ribbon {gap:6px;}
+  .lup-place .room-faces > span {height:26px;width:26px;}
+  .lup-place .room-faces > span + span {margin-left:-8px;}
+  .lup-place .has-signal .room-faces > span:nth-child(n+4) {display:none;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .guests-view .place-content::before {animation:room-tide 13s ease-in-out infinite alternate;}
+  .lup-place .arriving .room-flight {animation:room-land .54s cubic-bezier(.18,.83,.33,1.14) both;}
+  .lup-place .departing .room-flight {animation:room-lift .6s 1.65s ease-in both;}
+  .lup-place .room-change {animation:room-hint 2.7s ease both;}
+}
+@keyframes room-tide {to {transform:translateY(-8px);opacity:.73;}}
+@keyframes room-land {from {transform:translate(58px,-13px) scale(.5);opacity:0;} 60% {opacity:1;}}
+@keyframes room-lift {to {transform:translate(28px,-24px) scale(.58);opacity:0;}}
+@keyframes room-hint {0%,100% {opacity:0;} 10%,87% {opacity:1;}}
+
+/* Separate the 44px hit areas from the smaller visible discs. */
+.location-page.lup-place .guests-view .place-people-list {
+  grid-template-columns:minmax(0,1fr);gap:0;background:none;border:0;
+}
+.location-page.lup-place .guests-view .place-people-list .place-person {
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;align-content:center;gap:6px;min-height:77px;
+  margin:0;padding:12px 0;box-sizing:border-box;
+  background:none;border:0;border-radius:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.guests-view .place-person + .place-person::before {
+  content:"";height:1px;position:absolute;inset:0 0 auto 62px;
+  background:linear-gradient(90deg,#adcfff26,#adcfff0a 85%,transparent);
+}
+.location-page .guests-view .place-people-list .place-person-profile {
+  width:100%;min-width:0;min-height:50px;gap:14px;border-radius:12px;
+}
+.location-page .guests-view .place-person-profile .place-person-face,
+.location-page .guests-view .place-person-face .lup-avatar {
+  flex:0 0 48px;width:48px;min-width:48px;height:48px;box-sizing:border-box;
+}
+.location-page .guests-view .place-person-face .lup-avatar {
+  box-shadow:0 3px 12px #070d2138,0 0 0 1px #abcbee30;
+}
+.location-page .guests-view .place-person-face .lup-avatar-ring {border-color:#dcf4ff45;}
+.location-page .guests-view .has-incoming .place-person-face .lup-avatar-ring {border-color:#80e7d1;}
+.location-page .guests-view .place-person-face::after {
+  z-index:4;right:0;bottom:0;width:13px;height:13px;
+  border:2.5px solid #14233a;background:#6af0c6;
+}
+.guests-view .place-person-name {gap:3px;min-width:0;}
+.location-page .guests-view .place-people-list .place-person-name strong {
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:#f1f6ff;font:500 17px/1.35 Roboto,Arial,sans-serif;
+}
+.location-page .guests-view .place-people-list .place-person-name small {color:#b0c5de;font:400 13px/1.35 Roboto,sans-serif;}
+.location-page .guests-view .place-people-list small.guest-state-friend {color:#9ccff7;}
+.location-page .guests-view .place-people-list small.guest-state-incoming {color:#89edd7;}
+.location-page.lup-place .guests-view .place-people-list .place-person-actions {
+  width:auto;display:flex;align-items:center;flex-wrap:nowrap;gap:6px;margin:0;
+}
+.location-page.lup-place .guests-view .place-person .place-person-actions button {
+  position:relative;isolation:isolate;order:0;flex:0 0 44px;width:44px;height:44px;
+  min-height:44px;min-width:44px;gap:0;margin:0;padding:0;
+  background:none;box-shadow:none;border:0;border-radius:50%;color:var(--room-ink,#c2d7f0);
+}
+.guests-view .place-person-actions button::before {
+  content:"";position:absolute;inset:3px;z-index:-1;
+  background:var(--room-disc,linear-gradient(145deg,#b8dbff20,#c3dfff09));
+  border-radius:inherit;box-shadow:inset 0 0 0 1px #b1dbff24;
+}
+.guests-view .place-person-actions .place-person-chat {--room-ink:#9bdcfe;--room-disc:linear-gradient(145deg,#69ceff30,#5db8ff12);}
+.guests-view .place-person-friend.is-new {--room-ink:#d1c6ff;--room-disc:linear-gradient(145deg,#aa89fc3d,#9472eb18);}
+.guests-view .place-person-friend.is-friend {--room-ink:#a3ebd7;--room-disc:linear-gradient(145deg,#6fe2bf30,#3fae9612);}
+.guests-view .place-person-friend.is-pending {--room-ink:#ffda99;}
+.guests-view .place-person-friend.is-incoming {--room-ink:#103034;--room-disc:linear-gradient(145deg,#acfbeb,#61dfc2);}
+.guests-view .place-person-decline {--room-ink:#ffb4bc;--room-disc:linear-gradient(145deg,#f9808c26,#ff76830d);}
+.guests-view .place-person-actions button span {display:none;}
+.guests-view .place-person-actions button svg {
+  flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;
+  stroke-linejoin:round;stroke-linecap:round;
+}
+.guests-view .place-person-actions .is-incoming svg {stroke-width:2.3;}
+/* Keep the same strokes mounted. Only confirmed relationship changes move them. */
+.guests-view .place-person-actions .guest-bond {width:22px;height:22px;stroke-width:1.9;}
+.guests-view .guest-bond :is(g,path) {transform-box:view-box;transform-origin:12px 12px;}
+.guests-view .bond-dial {transform:translate(-3.4px,-4.65px) scale(.425);}
+.guests-view .bond-hands {transform:translate(6.7px,-2px);}
+.guests-view .bond-accept,
+.guests-view .bond-recall {opacity:0;transform:rotate(38deg) scale(.5);}
+.guests-view .is-pending .bond-join,
+.guests-view .is-pending .bond-shoulders,
+.guests-view .is-incoming :is(.bond-dial,.bond-shoulders,.bond-hands) {opacity:0;}
+.guests-view .is-pending .bond-shoulders {transform:translateY(-3px) scale(.55);}
+.guests-view .is-incoming .bond-accept,
+.guests-view .is-pending .bond-recall {opacity:1;transform:none;}
+.guests-view .is-pending :is(.bond-dial,.bond-hands) {transform:none;}
+.guests-view .is-pending .bond-hour {transform:rotate(32deg) translateX(1.95px) scaleX(.59);}
+.guests-view .is-pending .bond-minute {transform:translateY(-2.15px) scaleY(.65);}
+.guests-view .is-friend .bond-minute {opacity:0;transform:scaleY(0);}
+.guests-view .place-person-friend::after {
+  content:"";position:absolute;inset:3px;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(145deg,#583f33,#342c32);box-shadow:inset 0 0 0 1px #ffcd7a59;
+  transform:scale(.7);opacity:0;
+}
+.guests-view .place-person-friend.is-pending::after {transform:none;opacity:1;}
+@media (prefers-reduced-motion:no-preference) {
+  .guests-view .place-person-friend::after,
+  .guests-view .guest-bond :is(.bond-dial,.bond-hands,.bond-hour,.bond-minute,.bond-accept,.bond-recall,.bond-shoulders) {
+    transition:transform 340ms cubic-bezier(.22,.82,.22,1.12),opacity 145ms ease;
+  }
+  .guests-view .bond-join {transition:opacity 140ms ease;}
+  .guests-view .is-pending .bond-recall {transition-delay:65ms;}
+}
+.guests-view .place-people-list button:focus-visible {outline:2px solid #a3edff;outline-offset:1px;}
+.guests-view .place-people-list .place-person-actions button:disabled {opacity:.55;}
+@media (max-width:354px) {
+  .location-page .guests-view .place-content {padding-inline:12px;}
+  .location-page .guests-view .place-people-list .place-person-profile {gap:9px;}
+  .location-page.lup-place .guests-view .place-people-list .place-person-actions {gap:0;}
+}
+@media (min-width:721px) {
+  .location-page .guests-view .place-content::before {
+    mask-image:linear-gradient(to right,transparent,#000 17%,#000 82%,transparent);
+  }
+}
+@media (min-width:620px) {
+  .location-page.lup-place .guests-view .place-person .place-person-actions button {
+    flex-basis:auto;width:auto;padding-inline:16px;gap:7px;border-radius:24px;font-size:13px;
+  }
+  .guests-view .place-person-actions button span {display:inline;}
+  .guests-view .place-person-actions button svg {width:18px;height:18px;}
+  /* The longer withdraw label must not displace the chat action. */
+  .location-page.lup-place .guests-view .place-person .place-person-actions .place-person-friend {
+    display:grid;grid-template-columns:20px 1fr;width:11em;
+  }
+  .guests-view .place-person-actions .guest-bond {width:20px;height:20px;}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .guests-view .place-person-actions button:hover:not(:disabled) {filter:brightness(1.25);}
+}

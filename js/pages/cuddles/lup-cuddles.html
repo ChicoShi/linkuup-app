@@ -3,7 +3,7 @@
   <ng-include class="left-sidebar" src="'js/pages/sidenav/lup-sidenav.html?v='+V"></ng-include>
 
   <md-content layout="column" flex>
-    <ng-include src="'js/pages/profile/header-bar-profile.html?v='+V"></ng-include>
+    <ng-include src="'js/pages/likes/lup-likes-header.html?v='+V"></ng-include>
 
     <section class="highfive-hero" aria-labelledby="highfive-title">
       <div class="highfive-hero-mark" aria-hidden="true"><i class="material-icons">front_hand</i></div>
@@ -19,16 +19,23 @@
       <div><strong>{{'HIGHFIVE_RULE_TITLE'|translate}}</strong><span>{{'HIGHFIVE_RULE_COPY'|translate}}</span></div>
     </section>
 
-    <section class="highfive-ledger" aria-label="{{'CUDDLES'|translate}}">
+    <section class="highfive-ledger" aria-label="{{'CUDDLES'|translate}}" aria-busy="{{!!data.cuddlesLoading}}">
+      <p class="highfive-empty" role="status" ng-if="data.cuddlesLoading">{{'PLACE_LOADING'|translate}}</p>
+      <div class="highfive-empty" role="status" ng-if="data.cuddlesError">
+        <p>{{'HIGHFIVE_ERROR'|translate}}</p>
+        <button type="button" class="highfive-retry" ng-click="init()">{{'PLACE_RETRY'|translate}}</button>
+      </div>
       <article class="highfive-entry" ng-repeat="cuddle in data.cuddles track by $index">
-        <lup-avatar class="highfive-avatar" ng-user="cuddle.partner" ng-click="gotoProfile(cuddle.partner)"></lup-avatar>
+        <button class="highfive-contact" type="button" aria-label="{{cuddle.partner.displayName()}}" ng-click="gotoProfile(cuddle.partner)">
+          <lup-avatar class="highfive-avatar" ng-user="cuddle.partner"></lup-avatar>
+        </button>
         <div class="highfive-entry-copy">
           <span>{{'HIGHFIVE_CONFIRMED'|translate}}</span><strong>{{cuddle.partner.displayName()}}</strong>
           <small><i class="material-icons" aria-hidden="true">event</i>{{cuddle.day | date:'mediumDate'}}</small>
         </div>
         <i class="material-icons highfive-entry-seal" aria-label="{{'HIGHFIVE_CONFIRMED'|translate}}">verified</i>
       </article>
-      <div class="highfive-empty" ng-if="!data.cuddles.length">
+      <div class="highfive-empty" ng-if="!data.cuddlesLoading && !data.cuddlesError && !data.cuddles.length">
         <div aria-hidden="true"><i class="material-icons">front_hand</i></div>
         <strong>{{'CUDDLES_EMPTY'|translate}}</strong><p>{{'HIGHFIVE_EMPTY_COPY'|translate}}</p>
       </div>

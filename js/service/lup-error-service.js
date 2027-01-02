@@ -1,26 +1,65 @@
 'use strict';
 angular.module('LUP')
-.service('ErrorSrvc', function($q, $mdDialog, ExceptionSrvc, LoadingSrvc, DialogSrvc) {
+.service('ErrorSrvc', function($q, $mdDialog, ExceptionSrvc, LoadingSrvc, DialogSrvc, $translate) {
 	
 	var ErrorSrvc = this;
 	ErrorSrvc.isProximityError = function(text) {
-		// Websocket releases have returned this restriction both as a translation
-		// and as the symbolic server key. Keep the recognition deliberately broad
-		// so a locale change cannot fall back to the legacy browser-looking alert.
-		return /err_user_not_near|(?:nicht|not).{0,56}(?:n[aä]he|near)/i.test(String(text || ''));
+		// A missing GPS fix can mention nearby places in a second sentence.
+		// Only a negated proximity statement belongs in the encounter dialog.
+		return /\berr_user_not_near\b|\bnicht\s+(?:mehr\s+)?(?:in\s+(?:\w+\s+){0,3}n[äa]he|nah(?:e)?(?:\s+genug)?)\b|\bnot\s+(?:close\s+enough|near(?:by)?)\b/i.test(String(text || ''));
 	};
 	ErrorSrvc.showProximityError = function() {
+		// A late encounter error must not cover sign-in. The server still
+		// validates every encounter. GPS and credential errors stay visible.
+		if (/^#!?\/(?:login|guest-login|signup|recovery)(?:[?/#]|$)/.test(window.location && window.location.hash)) {
+			return $q.resolve();
+		}
 		return DialogSrvc.confirm('js/dialogs/lup-proximity-dialog.html', {}).catch(function() {});
 	};
 
+	/**
+	 * Errors arrive as text, as exceptions, as HTTP answers or as nested JSON.
+	 * People always get a sentence. Everything else stays in the console.
+	 */
+	ErrorSrvc.readable = function(error) {
+		var steps = 0;
+		function find(value) {
+			if (typeof value === 'string') {
+				value = value.replace(/^\s*ERR:\s*/, '').trim();
+				if (value.charAt(0) === '{') {
+					try { return find(JSON.parse(value)); } catch (ignored) { return ''; }
+				}
+				return /^(?:undefined|null|\[object [^\]]*\]|<!doctype[\s\S]*|<html[\s\S]*)$/i.test(value) ? '' : value;
+			}
+			if (!value || typeof value !== 'object' || ++steps > 12 ||
+				Object.prototype.toString.call(value) === '[object Error]') { return ''; }
+			return find(value.error) || find(value.message) || find(value.form_error) ||
+				find(value.json) || find(value.topResponse) || find(value.data);
+		}
+		return find(error) || window.t('ERR_GENERIC');
+	};
+
+	// The connection layer reports with short technical names. People read a normal title.
+	function readableTitle(title) {
+		if (/^Websocket/.test(title)) { return window.t('ERR_TITLE_CONNECTION'); }
+		return !title || typeof title !== 'string' || title === 'Protocol error' ? window.t('ERR_TITLE') : title;
+	}
+
 	// --- Dialogs --- //
-	ErrorSrvc.showMessage = function(text, title) {
-		return DialogSrvc.show($mdDialog.alert()
-			.clickOutsideToClose(true)
+	/** A message lies on top of an open window, so nobody loses what they were typing there. */
+	function alertWindow(kind, text, title) {
+		return $mdDialog.alert()
+			.css('place-dialog is-message')
+			.multiple(true)
 			.title(title)
-			.htmlContent('<div class="lup-message">'+text+'</div>')
-			.ariaLabel(title)
-			.ok("OK")
+			.htmlContent('<div class="' + kind + '">' + text + '</div>')
+			.ariaLabel(title);
+	}
+
+	ErrorSrvc.showMessage = function(text, title) {
+		return DialogSrvc.show(alertWindow('lup-message', text, title || window.t('MSGT_DONE'))
+			.clickOutsideToClose(true)
+			.ok(window.t('BTN_OK'))
 		);
 	};
 	
@@ -33,28 +72,31 @@ angular.module('LUP')
 			console.warn('Ignoring empty legacy protocol error.');
 			return $q.resolve();
 		}
-		return DialogSrvc.show(
-					$mdDialog.alert()
-					.clickOutsideToClose(false)
-					.title(title)
-					.htmlContent('<div class="lup-error">'+text+'</div>')
-					.ariaLabel(title)
-					.ok(window.t('BTN_AWW'))
-					);
+		function display() {
+			var message = text === 'Room metadata unavailable. Please retry.' ?
+				window.t('ERR_PLACE_DATA') : ErrorSrvc.readable(text);
+			// Some callers ran instant() before a translation was available.
+			if (/^ERR_[A-Z0-9_]+$/.test(message)) message = window.t(message);
+			var heading = /^TITLE_[A-Z0-9_]+$/.test(title) ? window.t(title) : readableTitle(title);
+			return DialogSrvc.show(alertWindow('lup-error', message, heading)
+				.clickOutsideToClose(false)
+				.ok(window.t('BTN_AWW'))
+			);
+		}
+		// Early failures can beat the language file. Wait only for this dialog,
+		// without blocking startup or repeating the original room request.
+		if ($translate && $translate.onReady && window.t('BTN_AWW') === 'BTN_AWW') {
+			return $translate.onReady().then(display, display);
+		}
+		return display();
 	};
 	
 	// --- Titles --- //
-	ErrorSrvc.show404Error = function(error) {
-		return ErrorSrvc.showError(error, 'Server Error');
+	ErrorSrvc.show404Error = ErrorSrvc.showServerError = ErrorSrvc.showUserError = function(error) {
+		return ErrorSrvc.showError(error);
 	};
 	ErrorSrvc.showNetworkError = function(error) {
-		return ErrorSrvc.showError(error, 'Netz doof');
-	};
-	ErrorSrvc.showServerError = function(error) {
-		return ErrorSrvc.showError(error, 'Server Error');
-	};
-	ErrorSrvc.showUserError = function(error) {
-		return ErrorSrvc.showError(error, "User error");
+		return ErrorSrvc.showError(error, window.t('ERR_TITLE_CONNECTION'));
 	};
 	
 	// --- Exceptions --- //
@@ -63,7 +105,7 @@ angular.module('LUP')
 	 * Populates $scope.data with field errors from Websocket error.
 	 */
 	ErrorSrvc.populateScope = function($scope, response) {
-		let text = "Fehler!";
+		let text = '';
 		let title = t('form_error_title');
 		let data = null;
 		try {
@@ -106,12 +148,12 @@ angular.module('LUP')
 		if (gwsMessage === undefined || gwsMessage === null || gwsMessage === 'undefined') {
 			return $q.resolve();
 		}
-		return ErrorSrvc.showError(gwsMessage, "Fehler");
+		return ErrorSrvc.showError(gwsMessage);
 	};
 	
 	ErrorSrvc.websocketFormError = function(json) {
 		console.log('ErrorSrvc.websocketFormError()', json);
-		return ErrorSrvc.showError(json, "Fehler");
+		return ErrorSrvc.showError(json);
 	};
 	
 	ErrorSrvc.showErrorsForWSFields = function(fields, response, title) {
@@ -120,9 +162,9 @@ angular.module('LUP')
 		try {
 			response = JSON.parse(response);
 			ErrorSrvc.showErrorsForWSFieldsRec(fields, response.data.data, errors);
-			return ErrorSrvc.showError(errors.join("\n"), title||"Fehler");
+			return ErrorSrvc.showError(errors.join("\n"), title);
 		} catch (ex) {
-			return ErrorSrvc.showError(response, title||"Fehler");
+			return ErrorSrvc.showError(response, title);
 		}
 	};
 	
@@ -179,7 +221,7 @@ angular.module('LUP')
 
 	ErrorSrvc.ajaxError = function(response) {
 		console.log('ErrorSrvc.ajaxError()', response);
-		return ErrorSrvc.showError(response, response);
+		return ErrorSrvc.showError(response);
 	};
 	
 	return ErrorSrvc;

@@ -22,12 +22,20 @@ angular.module('LUP').config(function($routeProvider) {
 		console.log('RecoveryCtrl.init()');
 	};
 	
+	$scope.recoveryAvailable = function() {
+		return ConfigSrvc.recoveryLogin() || ConfigSrvc.recoveryEmail();
+	};
+	$scope.canRecover = function() {
+		return $scope.recoveryAvailable() && !$scope.recoverPending &&
+			!!String($scope.data.identifier || '').trim() &&
+			(!ConfigSrvc.recoveryCaptcha() || !!String($scope.data.captcha || '').trim());
+	};
 	$scope.captchaUrl = function() {
-		return window.LUP_CONFIG.server + '/index.php?_mo=Captcha&_me=Image&_ajax=1';
+		return window.LUP_CONFIG.server + 'index.php?_mo=Captcha&_me=Image&_ajax=1';
 	};
 	
 	$scope.recover = function() {
-		console.log('RecoveryCtrl.recover()');
+		if (!$scope.canRecover()) return;
 		var gwsMessage = new GWS_Message().cmd(0x0106).sync();
 		var identifier = String($scope.data.identifier || '').trim();
 		var isEmail = identifier.indexOf('@') !== -1;
@@ -40,18 +48,27 @@ angular.module('LUP').config(function($routeProvider) {
 		if (ConfigSrvc.recoveryCaptcha()) {
 			gwsMessage.writeString($scope.data.captcha);
 		}
-		return WebsocketSrvc.sendBinary(gwsMessage).then(
-				$scope.recoverySuccess,
-				$scope.recoveryFailure)['catch']($scope.catchUnknown);
+		// Confirmed logout intentionally closes the previous user's socket.
+		// Reconnect as a guest only on explicit submit; never replay a request.
+		var secret = window.LUP_CONFIG.ws_secret;
+		$scope.recoverPending = true;
+		function current() { return !$scope.$$destroyed && window.LUP_CONFIG.ws_secret === secret; }
+		return WebsocketSrvc.withConnection().then(function() {
+			if (current()) return WebsocketSrvc.sendBinary(gwsMessage);
+		}).then(function(result) {
+			if (current()) $scope.recoverySuccess(result);
+		}, function(error) {
+			if (current()) $scope.recoveryFailure(error);
+		})['finally'](function() {
+			$scope.recoverPending = false;
+		})['catch']($scope.catchUnknown);
 	};
 
 	$scope.recoverySuccess = function(data) {
-		console.log('RecoveryCtrl.recoverySuccess()', data);
-		ErrorSrvc.showMessage("Wir haben eine E-Mail mit weiteren Anweisungen versendet.", 'Recovery');
+		ErrorSrvc.showMessage(t('MSG_RECOVERY_SENT'), t('TITLE_RECOVERY'));
 	};
 
 	$scope.recoveryFailure = function(response) {
-		console.log('RecoveryCtrl.recoveryFailure()', response);
 		ErrorSrvc.populateScope($scope, response)
 	};
 	

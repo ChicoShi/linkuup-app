@@ -45,3 +45,164 @@ md-list-item.lup-notification-unread, .lup-notification-unread {
 #lup-notification-comment-dialog p {
 	margin-bottom: 32px;
 }
+
+/* Freundschaftsaktionen in Ereignissen, Freundesliste und Freundedialogen. */
+:is(.place-events, .place-friends, .place-dialog.friend-sheet) .friend-action .friend-glyph {
+	display: block;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.85;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	transition: transform 190ms ease-out;
+}
+
+.place-events .friend-decisions button.friend-action,
+.place-friends .place-friend .place-friend-actions button.friend-action,
+.place-dialog.friend-sheet .friend-action {
+	--friend-ink: #c4e5ff;
+	--friend-wash: #77beff15;
+	--friend-edge: #90bfee39;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-width: 44px;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 10px;
+	box-sizing: border-box;
+	border: 1px solid var(--friend-edge);
+	border-radius: 15px;
+	background: linear-gradient(160deg, var(--friend-wash), transparent 120%), #152641;
+	box-shadow: inset 0 1px 0 #f4fbff0e, 0 2px 6px #04112824;
+	color: var(--friend-ink);
+	font: 500 13px/1.25 Ubuntu, Roboto, sans-serif;
+	cursor: pointer;
+	transition: transform 170ms ease-out, opacity 170ms ease-out;
+}
+.place-events .friend-decisions button.friend-positive,
+.place-friends .place-friend .place-friend-actions button.friend-positive,
+.place-dialog.friend-sheet .friend-action.friend-positive {
+	--friend-ink: #96f2d3;
+	--friend-wash: #40e9b22b;
+	--friend-edge: #65e9c14d;
+}
+.place-events .friend-decisions button.friend-negative,
+.place-friends .place-friend .place-friend-actions button.friend-negative,
+.place-dialog.friend-sheet .friend-action.friend-negative {
+	--friend-ink: #ffaba6;
+	--friend-wash: #ff76641e;
+	--friend-edge: #ff998d45;
+}
+:is(.place-events, .place-friends, .place-dialog.friend-sheet) button.friend-action:disabled {
+	opacity: .58;
+	cursor: default;
+}
+:is(.place-events, .place-friends, .place-dialog.friend-sheet) button:focus-visible {
+	outline: 2px solid #b5e5ff;
+	outline-offset: 2px;
+}
+:is(.place-events, .place-friends, .place-dialog.friend-sheet) button.friend-action:enabled:active {
+	transform: scale(.96);
+}
+@media (hover: hover) {
+	:is(.place-events, .place-friends, .place-dialog.friend-sheet) button.friend-action:enabled:hover .friend-glyph {
+		transform: translateY(-1px) scale(1.09);
+	}
+}
+
+/* Die virtuelle Liste behält ihre feste Zeilenhöhe, auch bei langen Namen. */
+.place-events .place-event-card.has-friend-request {
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr);
+	grid-template-rows: 1fr 44px;
+	align-items: center;
+	gap: 6px 10px;
+	padding: 9px 12px 10px;
+	background: linear-gradient(115deg, #1a3650cc, #15223ca6);
+}
+.place-events .has-friend-request .place-event-avatar {
+	width: 44px;
+	height: 44px;
+}
+.place-events .has-friend-request .place-event-avatar :is(lup-avatar, .lup-avatar) {
+	width: 42px;
+	height: 42px;
+}
+.place-events .has-friend-request .place-event-name {
+	margin: 0 0 -18px;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 0 21px;
+	font-size: 15px;
+	text-align: left;
+}
+.place-events .has-friend-request .place-event-copy time {
+	font-size: 11px;
+	line-height: 14px;
+	pointer-events: none;
+}
+.place-events .has-friend-request .place-event-copy p {
+	margin: 2px 0 0;
+	color: #dce8f7;
+	font-size: 13px;
+	line-height: 17px;
+}
+.place-events .friend-decisions {
+	display: flex;
+	grid-column: 1 / -1;
+	gap: 8px;
+}
+.place-events .friend-decisions button.friend-action {
+	flex: 1;
+	width: auto;
+	height: 44px;
+}
+.place-events .friend-decisions .friend-glyph {
+	width: 19px;
+	height: 19px;
+	stroke-width: 2.4;
+}
+@media (min-width: 650px) {
+	.place-events .place-event-card.has-friend-request {
+		grid-template-columns: 44px minmax(0, 1fr) auto;
+		grid-template-rows: 1fr;
+		padding: 0 20px;
+	}
+	.place-events .friend-decisions {grid-column: 3;}
+	.place-events .friend-decisions button.friend-action {flex: auto;}
+}
+
+.place-friends .place-friend .place-friend-actions {gap: 7px;}
+.place-dialog.friend-sheet .place-dialog-list .friend-action {
+	min-height: 58px;
+	justify-content: flex-start;
+	gap: 14px;
+	padding: 10px 16px;
+	border-radius: 18px;
+	font-size: 15px;
+}
+.place-dialog.friend-sheet .place-dialog-actions .friend-action {
+	min-height: 50px;
+	padding: 10px;
+	font-size: 15px;
+}
+.place-dialog.friend-sheet .place-dialog-close {min-width: 44px; min-height: 44px;}
+@media (max-width: 400px) {
+	.place-friends .place-friend .place-friend-actions .place-friend-chat span {display: none;}
+	.place-friends .place-friend .place-friend-actions button.place-friend-chat {width: 44px; padding: 0;}
+	.place-friends .place-friend .place-friend-profile {gap: 8px;}
+	.place-friends .place-friend-results .friend-action span {max-width: 58px; font-size: 12px;}
+}
+@media (prefers-reduced-motion: reduce) {
+	:is(.place-events, .place-friends, .place-dialog.friend-sheet) button.friend-action,
+	:is(.place-events, .place-friends, .place-dialog.friend-sheet) button.friend-action .friend-glyph {
+		transition: none;
+	}
+	:is(.place-events, .place-friends, .place-dialog.friend-sheet) button.friend-action:enabled:active,
+	:is(.place-events, .place-friends, .place-dialog.friend-sheet) button.friend-action:enabled:hover .friend-glyph {
+		transform: none;
+	}
+}

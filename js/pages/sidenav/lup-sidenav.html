@@ -29,12 +29,12 @@
 
 	  <md-list-item class="md-1-line nav-friends" ng-click="gotoFriends(data.ownUser)" ng-if="data.ownUser.isAuthed()">
 	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-4"/></svg>
-			<p>{{data.friendsCount}} {{'TITLE_FRIENDS'|translate}}</p>
+			<p>{{'TITLE_FRIENDS'|translate}}</p><span class="nav-count" ng-if="data.friendsCount>0">{{data.friendsCount}}</span>
 	  </md-list-item>
 
 	  <md-list-item class="md-1-line nav-private-messages" ng-click="gotoMessages()" ng-if="data.ownUser.isAuthed()">
 	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4Z"/></svg>
-			<p>{{data.pmCount}} {{'TITLE_PRIVATE_MESSAGES'|translate}}</p>
+			<p>{{'TITLE_PRIVATE_MESSAGES'|translate}}</p><b class="nav-count is-new pm-badge" ng-if="data.pmCount>0" aria-label="{{'PLACE_UNREAD'|translate}} {{data.pmCount}}">{{data.pmCount>99 ? '99+' : data.pmCount}}</b>
 	  </md-list-item>
 	  
       <md-list-item class="md-1-line nav-events" ng-click="gotoNotification()" ng-if="data.ownUser.isAuthed()">
@@ -48,9 +48,14 @@
 
 	  <md-subheader class="md-no-sticky sidebar-section-title" ng-if="data.ownUser.isAuthed()">{{'SIDEBAR_MANAGE'|translate}}</md-subheader>
 
-	  <md-list-item class="md-1-line nav-settings" ng-click="gotoSettings()" ng-if="data.ownUser.isAuthed()">
-	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/></svg>
-		<p>{{'TITLE_SETTINGS'|translate}}</p>
+	  <md-list-item class="md-1-line nav-settings" ng-click="gotoSettings()" ng-if="data.ownUser.isAuthed()"
+	    aria-label="{{'TITLE_SETTINGS'|translate}}" ng-attr-aria-current="{{data.title === 'TITLE_SETTINGS' ? 'page' : undefined}}">
+	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+	      <path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h5m4 0h9"/>
+	      <circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/>
+	    </svg>
+	    <p aria-hidden="true">{{'TITLE_SETTINGS'|translate}} <small>{{'SETTINGS_SECTION_IDENTITY'|translate}} · {{'SETTINGS_SECTION_PRIVACY'|translate}}</small></p>
+	    <i class="material-icons" aria-hidden="true">chevron_right</i>
 	  </md-list-item>
 
 
@@ -87,14 +92,14 @@
 		<p>{{'TITLE_ADD_ROOM'|translate}}</p>
 	  </md-list-item>
 
-	  <md-list-item class="md-1-line nav-logout" ng-click="logout()" ng-if="data.ownUser.isAuthed()">
+	  <md-list-item class="md-1-line nav-logout" ng-click="logout()" ng-disabled="data.logoutPending" ng-if="data.ownUser.isAuthed()">
 	    <svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3H4v18h5 M10 12h11 M17 8l4 4-4 4"/></svg>
 		<p>{{'BTN_LOGOUT'|translate}}</p>
 	  </md-list-item>
 
       <!-- Debug -->
       <div ng-if="LUP_CONFIG.debug">
-		  <md-subheader class="md-no-sticky sidebar-section-title">{{'DEBUG'|translate}}</md-subheader>
+		  <md-subheader class="md-no-sticky sidebar-section-title">{{'TITLE_DEBUG'|translate}}</md-subheader>
 		  <md-list-item class="md-1-line" ng-click="gotoDebug()">
 			<svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8h8v9a4 4 0 0 1-8 0Z M9 4h6 M3 10h5 M16 10h5 M3 16h5 M16 16h5"/></svg>
 			<p>{{'TITLE_DEBUG'|translate}}</p>
@@ -102,7 +107,7 @@
 	  </div>
 
       <!-- Admin -->
-      <div ng-if="hasPermission('staff', 'owner')">
+      <div ng-if="hasPermission('staff') || hasPermission('owner')">
 		  <md-list-item class="md-1-line" ng-click="gotoBackend()">
 			<svg class="nav-icon nav-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h7v7H3Z M14 3h7v7h-7Z M3 14h7v7H3Z M14 14h7v7h-7Z"/></svg>
 			<p>{{'BTN_BACKEND'|translate}}</p>
@@ -125,5 +130,7 @@
 	  </md-list-item>
 
     </md-list>
+  <lup-horizon></lup-horizon>
+  <p class="sidebar-credit">{{'SIDEBAR_MAP_CREDIT'|translate}}</p>
   </md-content>
 </md-sidenav>

@@ -35,3 +35,72 @@ test('closed host sheet does not poll and resumes on reopening',async()=>{
  const {x}=fixture();x.hostVisible=false;await x.tick();assert.equal(x.calls,0);
  x.hostVisible=true;await x.tick();assert.equal(x.calls,1);
 });
+
+test('conversation updates only its log, with no background redraw and no response after the window changes',async()=>{
+ const {x}=fixture();
+ const form={dataset:{order:'n'}};
+ let current=form;
+ x.dialog.open=true;
+ x.dialog.querySelector=()=>current;
+ const updates=[];
+ x.paintConversation=(target,order)=>updates.push([target,order.id]);
+ x.api=async()=>({orders:[{id:'n',messages:[]}]});
+ await x.tick();
+ assert.deepEqual(updates,[[form,'n']]);
+ assert.equal(x.renders,0);
+ let finish;
+ x.api=()=>new Promise(resolve=>{finish=resolve});
+ const pending=x.tick();
+ current={dataset:{order:'n'}};
+ finish({orders:[{id:'n',messages:[]}]});
+ await pending;
+ assert.equal(updates.length,1);
+ assert.equal(x.renders,0);
+});
+
+test('loss of order access closes an open conversation without showing further messages',async()=>{
+ const {x}=fixture(),form={dataset:{order:'a'}};
+ x.dialog.open=true;
+ x.dialog.querySelector=()=>form;
+ x.dialog.close=()=>{x.dialog.open=false};
+ x.api=async()=>({orders:[]});
+ await x.tick();
+ assert.equal(x.dialog.open,false);
+ assert.equal(x.renders,0);
+});
+
+test('public card refreshes on pause and unpublish, without touching the member menu',async()=>{
+ const {x}=fixture();
+ Object.assign(x,{integrated:true,view:'guest',state:{readOnly:true,menuPublished:true,orderingEnabled:true}});
+ const requests=[];
+ x.api=async(...args)=>{requests.push(args);return {...x.state,orderingEnabled:false}};
+ await x.tick();
+ assert.equal(requests[0][0],'state');
+ assert.equal(requests[0][2],true);
+ assert.equal(x.state.orderingEnabled,false);
+ assert.equal(x.state.menuPublished,true);
+ await x.tick();
+ assert.equal(x.renders,1);
+ x.api=async()=>({...x.state,menuPublished:false});
+ await x.tick();
+ assert.equal(x.state.menuPublished,false);
+ assert.equal(x.renders,2);
+ x.state={readOnly:false};
+ requests.length=0;
+ x.api=async()=>requests.push('unexpected');
+ await x.tick();
+ assert.equal(requests.length,0);
+});
+test('failed public poll disables ordering until a successful refresh even with unchanged data',async()=>{
+ const {x}=fixture();
+ const entry={}, hint={};
+ Object.assign(x,{integrated:true,view:'guest',state:{readOnly:true,orderingEnabled:true}});
+ x.$=s=>s==='#enter-ordering'?entry:s==='.public-menu-footer p'?hint:null;
+ x.api=async()=>{throw Error('offline')};
+ await x.tick();
+ assert.equal(entry.disabled,true);
+ assert.match(hint.textContent,/erneut|Versuch/);
+ x.api=async()=>({...x.state});
+ await x.tick();
+ assert.equal(x.renders,1);
+});

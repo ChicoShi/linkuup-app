@@ -23,10 +23,7 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.ConfigSrvc = ConfigSrvc;
 	
 	$scope.init = function() {
-//		if ($scope.data.authenticated) {
-			console.log('RegisterCtrl.init()');
-			$scope.data.tosLine = AuthSrvc.tosLine();
-//		}
+		$scope.data.tosLine = AuthSrvc.tosLine().replace(/<a /g, '<a href="" ');
 	};
 	
 	$scope.captchaUrl = function() {
@@ -35,7 +32,7 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.initGoogleAuth = function() {
 		var result = AuthSrvc.google(ConfigSrvc.CACHE);
-		if (result) result.catch(function(message) { ErrorSrvc.showMessage(message, 'Google-Anmeldung'); });
+		if (result) result.catch(function(message) { ErrorSrvc.showMessage(message, $translate.instant('GOOGLE_SIGNIN_TITLE')); });
 	};
 	$scope.register = function() {
 		if ($scope.data.registerPending) return;
@@ -54,18 +51,18 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.registerSuccess = function(msg) {
-		if (!msg.pendingActivation) window.GWF_USER.update(JSON.parse(msg));
+		$scope.data.password = '';
+		$scope.data.password_retype = '';
+		if (!msg.pendingActivation) window.GWF_USER.update(JSON.parse(msg), true);
 		if (!msg.pendingActivation && window.GWF_USER.authenticated(true)) {
 			$rootScope.$broadcast('lup-authenticated', window.GWF_USER);
 		} else {
 			$scope.data.tos  = null;
 			$scope.data.captcha  = '';
 			$scope.data.username  = '';
-			$scope.data.password  = '';
-			$scope.data.password_retype  = '';
 			$scope.data.email  = '';
 			ErrorSrvc.showMessage(
-					"Registrierung übermittelt. Falls eine Freigabe erforderlich ist, folge der Bestätigungsnachricht. Danach kannst du dich anmelden.",
+					$translate.instant('MSG_SIGNUP_SENT'),
 					$translate.instant("TITLE_SIGNUP"));
 		}
 	};
@@ -78,5 +75,6 @@ angular.module('LUP').config(function($routeProvider) {
 	// --- Events --- //
 	////////////////////
 	$scope.$on('lup-inited', $scope.init);
+	$scope.$on('$translateChangeSuccess', $scope.init);
 	$scope.$on('$viewContentLoaded', $scope.init);
 });

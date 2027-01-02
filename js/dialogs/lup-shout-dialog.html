@@ -1,19 +1,14 @@
-<md-dialog class="place-dialog lup-purchase-dialog lup-shout-dialog" aria-label="{{'PLACE_SHOUT'|translate}}">
+<md-dialog class="place-dialog lup-shout-dialog" aria-label="{{'PLACE_SHOUT'|translate}}">
   <form ng-submit="send()">
-    <header class="place-dialog-header"><span class="place-dialog-symbol" aria-hidden="true"><i class="material-icons">campaign</i></span><div><span>LinkUUp</span><h2>{{'PLACE_SHOUT'|translate}}</h2></div><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
-    <md-dialog-content>
-      <div class="lup-shout-dialog-content">
-        <h3>{{'SHOUT_BENEFIT_TITLE'|translate}}</h3><p class="purchase-copy">{{'SHOUT_BENEFIT_COPY'|translate}}</p><p class="lup-shout-cost">{{data.cost}} {{'TITLE_CREDITS'|translate}} <small>· {{data.creditsPerKM}}/{{'SHOUT_KM'|translate}}</small></p>
-        <div id="lup-shout-map" class="lup-shout-map" role="application"></div>
-        <p class="lup-shout-map-status">{{data.mapStatus}}</p>
-        <div class="lup-shout-radius" layout="row" layout-align="start center">
-          <span class="purchase-range-label">{{'SHOUT_RADIUS'|translate}}</span>
-          <md-slider flex min="0.001" max="100" step="0.001" ng-model="data.radius" ng-change="updateRadius()" aria-label="{{'SHOUT_RADIUS'|translate}}"></md-slider>
-          <md-input-container><input type="number" min="0.001" max="100" step="0.001" ng-model="data.radius" ng-change="updateRadius()" aria-label="{{'SHOUT_RADIUS'|translate}}"></md-input-container><span>km</span>
-        </div>
-        <md-input-container class="md-block"><label>{{'PLACE_SHOUT'|translate}}</label><textarea ng-model="data.message" maxlength="512" rows="3" required></textarea></md-input-container>
-      </div>
-    </md-dialog-content>
-    <md-dialog-actions layout="row"><md-button type="button" ng-click="cancel()">{{'BTN_CANCEL'|translate}}</md-button><md-button class="md-raised md-primary purchase-confirm" type="submit" ng-disabled="!data.message.trim()"><i class="material-icons purchase-action-icon" aria-hidden="true">send</i><span class="purchase-action-label">{{'BTN_SEND'|translate}}</span><span class="purchase-action-price">{{data.cost}} <small>{{'TITLE_CREDITS'|translate}}</small></span></md-button></md-dialog-actions>
+  <header class="place-dialog-header"><h2>{{'PLACE_SHOUT'|translate}}</h2><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
+  <md-dialog-content><div class="place-dialog-body">
+    <label class="place-dialog-copy" for="shout-message">{{'SHOUT_BENEFIT_COPY'|translate}}</label>
+    <textarea id="shout-message" ng-model="data.message" maxlength="512" rows="3" required placeholder="{{'SHOUT_PLACEHOLDER'|translate}}"></textarea>
+    <div class="place-dialog-value"><label for="shout-radius">{{'SHOUT_RADIUS'|translate}}</label><span><input id="shout-radius" type="number" min="0.001" max="100" step="0.001" ng-model="data.radius" ng-change="updateRadius()">km</span></div>
+    <input type="range" min="0" max="{{data.steps}}" step="1" ng-model="data.step" ng-change="useStep()" aria-label="{{'SHOUT_RADIUS'|translate}}" aria-valuetext="{{data.radius}} km" style="--lup-fill:{{100 * data.step / data.steps}}%">
+    <div id="lup-shout-map" class="lup-shout-map" ng-hide="data.mapMissing" role="application" aria-label="{{'SHOUT_RADIUS'|translate}}"></div>
+    <p class="place-dialog-note">{{data.mapStatus}}</p>
+  </div></md-dialog-content>
+  <footer class="place-dialog-actions"><button type="button" ng-click="cancel()">{{'BTN_CANCEL'|translate}}</button><button class="place-dialog-primary" type="submit" ng-disabled="data.sending || !data.message.trim()">{{'BTN_SEND'|translate}}<small>{{data.cost}} {{'TITLE_CREDITS'|translate}}</small></button></footer>
   </form>
 </md-dialog>

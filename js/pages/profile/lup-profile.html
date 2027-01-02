@@ -2,7 +2,7 @@
  ng-class="{'has-own-user':data.user.isSelf()}"
  class="profile-page profile-journal" layout="row" flex>
 
-  <ng-include class="left-sidebar"src="'js/pages/sidenav/lup-sidenav.html?v='+V"></ng-include>
+  <ng-include class="left-sidebar" src="'js/pages/sidenav/lup-sidenav.html?v='+V"></ng-include>
 
   <md-content layout="column" class="user-profile-page" flex>
 
@@ -22,7 +22,11 @@
 	<!-- CONTENT -->
     <!-- Other's avatar -->
 	<div class="profile-portrait" ng-class="{'profile-online': data.user && data.user.isSelf() && data.authenticated}">
-		<div class="profile-portrait-image" ng-if="!canUploadProfile()">
+		<button type="button" ng-if="data.user.isSelf()" class="profile-preferences" ng-click="gotoSettings()"
+            aria-label="{{'TITLE_SETTINGS' | translate}}" title="{{'TITLE_SETTINGS' | translate}}">
+          <i class="material-icons" aria-hidden="true">settings</i>
+        </button>
+        <div class="profile-portrait-image" ng-if="!canUploadProfile()">
 		  <lup-avatar
 		   class="large-avatar"
 		   ng-user="data.user"></lup-avatar>
@@ -48,13 +52,35 @@
 		<div class="profile-portrait-identity" ng-if="data.user">
 			<h2>{{data.user.displayName()}}</h2>
 			<span class="profile-role" ng-style="profileRoleStyle(data.user)">{{profileRole(data.user)|translate}}</span>
+			<button ng-if="data.user.isSelf()" class="profile-status-line" type="button" ng-click="openProfileSettings($event, 'lup_status')"
+			        aria-label="{{'SETTING_LABEL_STATUS'|translate}} · {{data.profileStatus || ('PROFILE_STATUS_ADD'|translate)}}">
+				<span>{{data.profileStatus || ('PROFILE_STATUS_ADD'|translate)}}</span><i class="material-icons" aria-hidden="true">edit</i>
+			</button>
+			<p ng-if="!data.user.isSelf() && data.profileStatus" class="profile-status-line">{{data.profileStatus}}</p>
 		</div>
 	</div>
 		
 		<div class="user-top-information" ng-class="{ownuserprofile: data.user.isSelf()}">
 			<div class="countitems profile-stats">
 				<button type="button" class="countitem stat-locations profile-stat-pull" lup-pull-action="profilePullLocations()" lup-pull-open="profileOpenLocations()"><span class="profile-stat-signal" aria-hidden="true"></span><span class="profile-stat-pull-lever"><i class="material-icons">place</i></span><span class="count">{{data.user.visits()}}</span><span class="item">{{'LOCATIONS'|translate}}</span></button>
-				<button type="button" class="countitem stat-ups profile-stat-pull profile-up-pull" lup-pull-action="profilePullUp()" lup-pull-open="profileOpenUps()" ng-class="{'is-working': data.profileUpWorking}" title="Gemeinsamer Moment"><span class="profile-stat-signal" aria-hidden="true"></span><span class="profile-stat-pull-lever profile-up-pull-lever"><i class="material-icons">group</i></span><span class="count">{{data.user.likes()}}</span><span class="item">{{"UP's"|translate}}</span></button>
+				<div class="countitem stat-ups profile-heart-stat">
+					<button type="button" class="stat-ups profile-stat-pull profile-up-pull profile-heart-button"
+						lup-pull-action="profilePullUp()" lup-pull-open="tapProfileHeart()"
+						ng-class="{'has-heartbeat': profileHeartPulse}" ng-disabled="!data.user || data.profileUpWorking"
+						aria-busy="{{!!data.profileUpWorking}}" title="{{(data.user.isSelf() ? 'PROFILE_HEART_LIST' : 'PROFILE_HEART_GIVE')|translate}}"
+						aria-label="{{(data.user.isSelf() ? 'PROFILE_HEART_LIST' : 'PROFILE_HEART_GIVE')|translate}}">
+						<span class="profile-stat-signal" aria-hidden="true"></span>
+						<span class="profile-stat-pull-lever profile-up-pull-lever lup-heart-face" aria-hidden="true">
+							<svg viewBox="0 0 32 32" width="25" height="25" fill="currentColor">
+								<path stroke="#fff4e8" stroke-width="1.25" d="M16 28C13 25 2 18 2 10.8A7.8 7.8 0 0 1 16 6.5 7.8 7.8 0 0 1 30 10.8C30 18 19 25 16 28Z"/>
+								<path fill="none" stroke="#fff" stroke-opacity=".8" stroke-linecap="round" stroke-width="2.2" d="M6.4 11Q7 6.6 11.5 7"/>
+							</svg>
+						</span>
+					</button>
+					<button type="button" class="profile-heart-list" ng-click="profileOpenUps()" ng-disabled="!data.user" aria-label="{{'PROFILE_HEART_LIST'|translate}} · {{data.user.likes()}}">
+						<span class="count" aria-live="polite">{{data.user.likes()}}</span><span class="item">{{'TITLE_UPS'|translate}}</span>
+					</button>
+				</div>
 				<button type="button" class="countitem stat-friends profile-stat-pull" lup-pull-action="profilePullFriends()" lup-pull-open="profileOpenFriends()" lup-pull-effect="is-friend-gesture" title="{{profileFriendActionKey()|translate}}"><span class="profile-stat-signal" aria-hidden="true"></span><span class="profile-stat-pull-lever"><i class="material-icons">{{profileFriendActionIcon()}}</i></span><span class="count">{{data.user.friends()}}</span><span class="item">{{'TITLE_FRIENDS'|translate}}</span></button>
 				<button type="button" class="countitem stat-cuddles profile-stat-pull" lup-pull-action="profilePullCuddles()" lup-pull-open="profileOpenCuddles()" title="{{'CUDDLES'|translate}}"><span class="profile-stat-signal" aria-hidden="true"></span><span class="profile-stat-pull-lever"><i class="material-icons">qr_code_2</i></span><span class="count">{{data.user.cuddles()}}</span><span class="item">{{'CUDDLES'|translate}}</span></button>
 				<button type="button" ng-if="!data.user.isSelf()" class="countitem stat-message profile-stat-pull" aria-label="{{'PROFILE_ACTION_MESSAGE'|translate}}" title="{{'PROFILE_ACTION_MESSAGE'|translate}}" lup-pull-action="profilePullMessage()" lup-pull-open="profileOpenMessage()" lup-pull-effect="is-message-gesture"><span class="profile-stat-signal" aria-hidden="true"></span><span class="profile-stat-pull-lever"><i class="material-icons">forum</i></span><span class="count count-spacer" aria-hidden="true">&nbsp;</span><span class="item">{{'TAB_CHAT'|translate}}</span></button>
@@ -63,18 +89,30 @@
 	
 	<div class="cb"></div>
 
-	  <div class="profile-section-nav" ng-if="data.user && (data.user.isMember() || data.user.isSelf())" role="tablist" aria-label="{{'TITLE_PROFILE'|translate}}">
-		<button type="button" ng-class="{active: data.selectedTab === 0}" ng-click="selectProfileTab(0)" role="tab" aria-selected="{{data.selectedTab === 0}}" aria-controls="profile-about-panel">
+	  <div class="profile-section-nav" ng-keydown="profileTabKey($event)" ng-if="data.user && (data.user.isMember() || data.user.isSelf())" role="tablist" aria-label="{{'TITLE_PROFILE'|translate}}">
+		<button type="button" ng-class="{active: data.selectedTab === 0}" ng-click="selectProfileTab(0)"
+		        id="profile-about-tab" role="tab" ng-attr-tabindex="{{data.selectedTab === 0 ? 0 : -1}}" aria-selected="{{data.selectedTab === 0}}" aria-controls="profile-about-panel">
 		  <i class="material-icons" aria-hidden="true">person_outline</i><span>{{'SHD_PROFILE_ABOUT'|translate}}</span>
 		</button>
-		<button type="button" ng-class="{active: data.selectedTab === 1}" ng-click="selectProfileTab(1)" role="tab" aria-selected="{{data.selectedTab === 1}}" aria-controls="profile-gallery-panel">
+		<button type="button" ng-class="{active: data.selectedTab === 1}" ng-click="selectProfileTab(1)"
+		        id="profile-gallery-tab" role="tab" ng-attr-tabindex="{{data.selectedTab === 1 ? 0 : -1}}" aria-selected="{{data.selectedTab === 1}}" aria-controls="profile-gallery-panel">
 		  <i class="material-icons" aria-hidden="true">photo_library</i><span>{{'TAB_GALLERY'|translate}}</span>
 		</button>
 	  </div>
 	
       <section class="profile-body" ng-if="data.user && (data.user.isMember() || data.user.isSelf())">
-        <div id="profile-about-panel" role="tabpanel" ng-show="data.selectedTab === 0"><ng-include src="'js/pages/profile/lup-profile-information.html?v='+V"></ng-include></div>
-        <div id="profile-gallery-panel" role="tabpanel" ng-if="data.selectedTab === 1"><ng-include src="'js/pages/profile/lup-profile-gallery.html?v='+V"></ng-include></div>
+        <div id="profile-about-panel" role="tabpanel" aria-labelledby="profile-about-tab" tabindex="0"
+             aria-busy="{{!!data.profileInfoLoading}}" ng-show="data.selectedTab === 0">
+          <div class="profile-load-error" ng-if="data.profileInfoError" role="alert">
+            <span>{{'PROFILE_LOAD_ERROR'|translate}}</span>
+            <button type="button" class="photo-retry" ng-click="loadInformation()">{{'PLACE_RETRY'|translate}}</button>
+          </div>
+          <ng-include ng-if="data.profileInfoLoaded" src="'js/pages/profile/lup-profile-information.html?v='+V"></ng-include>
+        </div>
+        <div id="profile-gallery-panel" role="tabpanel" aria-labelledby="profile-gallery-tab" tabindex="0"
+             aria-busy="{{!!data.galleryLoading}}" ng-show="data.selectedTab === 1">
+          <ng-include ng-if="data.selectedTab === 1" src="'js/pages/profile/lup-profile-gallery.html?v='+V"></ng-include>
+        </div>
       </section>
 
 	  <div class="only-registered" ng-if="(data.user.isSelf()) && !data.ownUser.isMember()">

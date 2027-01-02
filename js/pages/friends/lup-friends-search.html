@@ -1,1 +1,34 @@
-<section class="place-friend-search" ng-controller="SearchFriendsCtrl"><div class="place-search-row"><label class="place-search"><i class="material-icons" aria-hidden="true">search</i><input type="search" ng-model="data.friendsearch" ng-model-options="{debounce:200}" ng-change="searchFriends(data.friendsearch)" placeholder="{{'SEARCH_NEW_FRIENDS'|translate}}" aria-label="{{'SEARCH_NEW_FRIENDS'|translate}}" autocomplete="off"></label><button class="place-search-qr" type="button" ng-click="showQRCode()" aria-label="{{'QR_FRIEND_DIALOG_TITLE'|translate}}"><i class="material-icons" aria-hidden="true">qr_code_2</i></button></div><div class="place-friend-results" ng-if="data.friendsearchusers.length"><article class="place-friend" ng-repeat="user in data.friendsearchusers track by user.id()"><button class="place-friend-profile" type="button" ng-click="gotoProfile(user)"><lup-avatar ng-user="user"></lup-avatar><span><strong>{{user.displayName()}}</strong><small>{{user.status()}}</small></span></button><button class="place-search-qr" type="button" ng-if="!user.isSelf() && data.ownUser.isAuthed() && !user.isPreview && !user.isFriend() && !user.JSON.relation_pending && !user.JSON.relation_incoming" ng-click="FriendSrvc.addFriend(user).catch(catchUnknown)" ng-disabled="FriendSrvc.busy[user.id()]" aria-label="{{'PROFILE_ACTION_ADD_FRIEND'|translate}}"><i class="material-icons" aria-hidden="true">person_add_alt_1</i></button><button class="place-search-qr" type="button" ng-if="!user.isSelf() && data.ownUser.isAuthed() && !user.isPreview && !user.isFriend() && user.JSON.relation_pending" ng-click="FriendSrvc.cancelFriendRequest(user).catch(catchUnknown)" ng-disabled="FriendSrvc.busy[user.id()]" aria-label="{{'PROFILE_ACTION_FRIEND_PENDING'|translate}}"><i class="material-icons" aria-hidden="true">hourglass_top</i></button></article></div></section>
+<section class="place-friend-search" ng-controller="SearchFriendsCtrl">
+  <div class="place-search-row">
+    <label class="place-search"><i class="material-icons" aria-hidden="true">search</i><input type="search" ng-model="data.friendsearch" ng-model-options="{debounce:200}" ng-change="searchFriends(data.friendsearch)" placeholder="{{'SEARCH_NEW_FRIENDS'|translate}}" aria-label="{{'SEARCH_NEW_FRIENDS'|translate}}" autocomplete="off"></label>
+    <button class="place-search-qr studio-trigger" type="button" ng-click="showQRCode()" aria-haspopup="dialog"
+            aria-label="{{'QR_FRIEND_DIALOG_TITLE'|translate}}" title="{{'QR_FRIEND_DIALOG_TITLE'|translate}}">
+      <svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="7" height="7" rx="1.8"/><rect x="14.5" y="2.5" width="7" height="7" rx="1.8"/><rect x="2.5" y="14.5" width="7" height="7" rx="1.8"/><path d="M14.5 16v-1.5H17m4.5 0v3H18v4h-3.5m7 0h-.1M6 6h.01M18 6h.01M6 18h.01"/></svg>
+    </button>
+  </div>
+  <div class="place-friend-results" ng-if="data.friendsearchusers.length">
+    <article class="place-friend" ng-repeat="user in data.friendsearchusers track by user.id()">
+      <button class="place-friend-profile" type="button" ng-click="gotoProfile(user)">
+        <lup-avatar ng-user="user"></lup-avatar>
+        <span><strong>{{user.displayName()}}</strong><small>{{user.status()}}</small></span>
+      </button>
+      <div class="place-friend-actions" ng-if="!user.isSelf() && data.ownUser.isAuthed() && !user.isPreview && !user.isFriend()">
+        <button class="friend-action friend-positive" type="button" ng-if="!user.JSON.relation_pending && !user.JSON.relation_incoming"
+                ng-click="FriendSrvc.addFriend(user).catch(catchUnknown)" ng-disabled="!!FriendSrvc.busy[user.id()]"
+                aria-label="{{'PROFILE_ACTION_ADD_FRIEND'|translate}}" title="{{'PROFILE_ACTION_ADD_FRIEND'|translate}}">
+          <svg class="friend-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="9" cy="7.5" r="3.6"/><path d="M2.5 20v-1.6c0-3.1 3.2-5 6.5-5 1.5 0 2.8.3 3.9.9M18 10v8m-4-4h8"/></svg>
+        </button>
+        <button class="friend-action" type="button" ng-if="user.JSON.relation_pending && !user.JSON.relation_incoming"
+                ng-click="FriendSrvc.cancelFriendRequest(user).catch(catchUnknown)" ng-disabled="!!FriendSrvc.busy[user.id()]"
+                aria-label="{{'PROFILE_ACTION_CANCEL_FRIEND_REQUEST'|translate}}" title="{{'PROFILE_ACTION_CANCEL_FRIEND_REQUEST'|translate}}">
+          <svg class="friend-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M8 4 3 9l5 5M4 9h11a5.5 5.5 0 0 1 0 11h-4"/></svg>
+          <span>{{'PROFILE_ACTION_FRIEND_PENDING'|translate}}</span>
+        </button>
+        <button class="friend-action" type="button" ng-if="user.JSON.relation_incoming"
+                ng-click="gotoProfile(user)" aria-label="{{'FRIEND_REQUEST_VIEW'|translate}}" title="{{'FRIEND_REQUEST_VIEW'|translate}}">
+          <svg class="friend-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 5.5h18v13H3zM4 7l8 6 8-6"/></svg>
+        </button>
+      </div>
+    </article>
+  </div>
+</section>

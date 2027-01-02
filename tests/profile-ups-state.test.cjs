@@ -100,6 +100,28 @@ test('Unset account basics do not light up as completed profile facts',()=>{
   assert.equal(field.visible,false);assert.equal(field.value,undefined);assert.equal(s.renderProfileSetting(field),'');
  }
 });
+test('Profile status appears only above the actions, even with an incomplete catalogue',()=>{
+ const s=profile(true);
+ s.data.profile={JSON:{lup_status:'Am See',lup_city:'Bremen'}};
+ s.rebuildProfileGroups();
+ const fields=s.data.profileGroups.flatMap(group=>group.fields);
+ assert.equal(s.data.profileStatus,'Am See');
+ assert.equal(fields.some(f=>f.key==='lup_status'),false);
+ assert.equal(fields.find(f=>f.key==='lup_city').value,'Bremen');
+});
+test('Colour preview uses only a visible six-digit colour',()=>{
+ const s=scope();
+ setup('js/pages/profile/lup-profile.js','ProfileCtrl',{$scope:s,SettingsSrvc:{CACHE:{User:{color:{}}}}});
+ s.data.user=user(2);
+ const colour=(value,flags={})=>s.buildProfileGroups({JSON:{color:value},...flags}).flatMap(g=>g.fields).find(f=>f.key==='color');
+ assert.equal(colour('#a7BCff').swatch,'#a7BCff');
+ for(const flags of [{EMPTY:{color:true}},{ERRORS:{color:'denied'}},{ACL:{color:'acl_noone'}}]){
+  assert.equal(colour('#a7bcff',flags).swatch,undefined);
+ }
+ for(const value of ['#12', ['#a7bcff'], 'red', '#a7bcff;background:none']){
+  assert.equal(colour(value).swatch,undefined);
+ }
+});
 function likesSetup(){
  const s=scope(),state={calls:0,fail:false,values:[2,7,3,8,5]},users=new Map([1,2,7,8].map(id=>[id,user(id)]));
  setup('js/pages/likes/lup-likes.js','LikesCtrl',{$scope:s,$routeParams:{id:2},$q:q,UserSrvc:{withUser:async id=>users.get(id)},LikeSrvc:{getLikeList:()=>{state.calls++;return state.fail?Promise.reject('denied'):Promise.resolve(packet(state.values.slice()))}}});
@@ -118,4 +140,59 @@ test('Ups reject mismatched/truncated responses and cannot repaint a page after 
  state.values=[2,7];await s.init();assert.equal(s.data.upsError,true);
  state.values=[2,7,5];const pending=s.init();s.handlers.$destroy();s.data.upConnections=['new page'];await pending;
  assert.deepEqual(s.data.upConnections,['new page']);
+});
+
+test('Status und Biografie werden unabhängig aktualisiert, auch beim Leeren', () => {
+ const s=scope();
+ const settings={CACHE:{LinkUUp:{lup_status:{options:{var:'  Am See  '}}}}};
+ setup('js/pages/profile/lup-profile.js','ProfileCtrl',{$scope:s,SettingsSrvc:settings});
+ const card={JSON:{about_me:'Kurzprofil',lup_status:'alt'},ERRORS:{}};
+ s.data.user=user(1);
+ s.syncOwnProfileAbout(card,{name:'lup_status',options:{var:'neuer Status'}});
+ assert.equal(card.JSON.about_me,'Kurzprofil');
+ assert.equal(s.visibleProfileStatus(card),'Am See');
+ settings.CACHE.LinkUUp.lup_status.options.var='';
+ assert.equal(s.visibleProfileStatus(card),'');
+ settings.CACHE.LinkUUp.lup_status.options.var='neu';
+ card.ERRORS.lup_status='denied';
+ assert.equal(s.visibleProfileStatus(card),'');
+});
+
+test('Beim Profilwechsel werden keine privaten Statuswerte aus dem Cache sichtbar', () => {
+ const s=scope(),settings={CACHE:{LinkUUp:{lup_status:{options:{var:'privat'}}}}};
+ setup('js/pages/profile/lup-profile.js','ProfileCtrl',{$scope:s,SettingsSrvc:settings});
+ s.data.user=user(2); s.data.user.JSON.lup_status='alt';
+ const card={JSON:{},canGloballySee:()=>true};
+ assert.equal(s.visibleProfileStatus(card),'');
+ card.JSON.lup_status='Besuch';
+ assert.equal(s.visibleProfileStatus(card),'Besuch');
+ for(const acl of ['acl_hidden','acl_noone']){
+  card.ACL={lup_status:acl};
+  assert.equal(s.visibleProfileStatus(card),'');
+ }
+ card.ACL={};card.EMPTY={lup_status:true};
+ assert.equal(s.visibleProfileStatus(card),'');
+ card.EMPTY={};card.canGloballySee=()=>false;
+ assert.equal(s.visibleProfileStatus(card),'');
+});
+
+test('High Fives unterscheiden Ausfall und leere Liste und ignorieren verspätete Antworten', async () => {
+ const s=scope(),u=user(1);
+ let n=0,finish;
+ setup('js/pages/cuddles/lup-cuddles.js','CuddlesCtrl',{
+  $scope:s,$routeParams:{id:1},UserSrvc:{withUser:()=>Promise.resolve(u)},
+  CuddleSrvc:{getUserCuddles(){
+   if(++n===1)return Promise.reject('offline');
+   if(n===2)return Promise.resolve({hasMore:()=>false});
+   return new Promise(resolve=>{finish=resolve;});
+  }}
+ },{GWF_User:{ghost:()=>null},console:{log(){},warn(){}}});
+ const loading=s.init();s.init();
+ assert.equal(s.data.cuddlesLoading,true);
+ await loading;assert.equal(n,1);assert.equal(s.data.cuddlesError,true);
+ await s.init();assert.equal(s.data.cuddlesError,false);assert.equal(s.data.cuddlesLoading,false);
+ const last=s.init();await Promise.resolve();s.handlers.$destroy();
+ s.data.cuddles=['other'];
+ finish({hasMore:()=>{throw Error('must not parse')}});await last;
+ assert.deepEqual(s.data.cuddles,['other']);
 });

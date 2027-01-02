@@ -2,16 +2,21 @@
   <header class="place-social-heading place-events-heading"><span class="place-eyebrow">{{'PLACE_EVENTS_EYEBROW'|translate}}</span><h1>{{'TAB_NOTIFICATIONS'|translate}}</h1><p>{{'PLACE_EVENTS_COPY'|translate}}</p></header>
   <section class="place-empty" ng-if="NotificationSrvc.COUNT === 0"><span class="place-empty-mark"><i class="material-icons" aria-hidden="true">notifications_none</i></span><h3>{{'PLACE_EVENTS_EMPTY'|translate}}</h3><p>{{'PLACE_EVENTS_EMPTY_COPY'|translate}}</p></section>
   <md-list id="lup-notification-list" class="lup-notification-list place-event-list" md-virtual-repeat-container md-dense flex>
-    <md-list-item md-on-demand md-virtual-repeat="notification in data.notifications" data-index="{{$index}}" class="lup-swipeable place-event-row" in-view="$inview&&markRead(notification)" ng-class="{'lup-notification-unread':notification.unread()}">
-      <div class="place-event-card">
-        <button class="place-event-avatar" type="button" ng-click="gotoProfile(notification.friend)" ng-disabled="!notification.friend" aria-label="{{notification.friend.displayName()}}"><lup-avatar ng-user="notification.friend"></lup-avatar></button>
+    <md-list-item md-on-demand md-virtual-repeat="notification in data.notifications" data-notification-id="{{notification.id()}}" data-index="{{$index}}" class="lup-swipeable place-event-row" in-view="$inview&&markRead(notification)" ng-class="{'lup-notification-unread':notification.unread()}">
+      <div class="place-event-card" ng-class="{'has-friend-request': notification.TYPE === 3 && notification.friend.JSON.relation_incoming && !notification.friend.isFriend()}">
+        <button class="place-event-avatar" type="button" ng-click="gotoProfile(notification.friend)" ng-disabled="!notification.friend" aria-label="{{notification.friend.displayName()}}">
+          <lup-avatar ng-user="notification.friend"></lup-avatar>
+          <i class="material-icons event-kind" aria-hidden="true" ng-if="notification.TYPE">{{['','place','star','person_add','send','people','person_remove'][notification.TYPE]}}</i>
+        </button>
         <div class="place-event-copy">
-          <button class="place-event-name" type="button" ng-click="gotoProfile(notification.friend)" ng-if="notification.friend">{{notification.friend.displayName()}}</button>
-          <time class="lup-item-date">{{notification.displayDate()}}</time>
+          <div class="event-byline">
+            <button class="place-event-name" type="button" ng-click="gotoProfile(notification.friend)" ng-if="notification.friend">{{notification.friend.displayName()}}</button>
+            <time class="lup-item-date">{{notification.displayDate()}}</time>
+          </div>
           <p ng-if="notification.TYPE === 0">{{'LOADING_NOTIFICATION'|translate}}</p>
           <p ng-if="notification.TYPE === 1">{{'PLACE_EVENT_VISIT'|translate}}</p>
           <p ng-if="notification.TYPE === 2">{{'PLACE_EVENT_REVIEW'|translate}}</p>
-          <p ng-if="notification.TYPE === 3">{{(notification.friend.JSON.relation_incoming ? 'PLACE_EVENT_REQUEST' : 'PLACE_EVENT_REQUEST_CLOSED')|translate}}</p>
+          <p ng-if="notification.TYPE === 3">{{(notification.friend.JSON.relation_incoming && !notification.friend.isFriend() ? 'PLACE_EVENT_REQUEST' : 'PLACE_EVENT_REQUEST_CLOSED')|translate}}</p>
           <p ng-if="notification.TYPE === 4">{{(notification.friend.JSON.relation_pending ? 'PLACE_EVENT_REQUESTED' : 'PLACE_EVENT_REQUEST_CLOSED')|translate}}</p>
           <p ng-if="notification.TYPE === 5 && notification.other.isSelf()">{{'PLACE_EVENT_CONNECTED'|translate}}</p>
           <p ng-if="notification.TYPE === 5 && notification.other.isNotSelf()">{{'PLACE_EVENT_CONNECTED_WITH'|translate}} {{notification.other.displayName()}}.</p>
@@ -19,8 +24,21 @@
           <p ng-if="notification.TYPE === 6 && notification.other.isNotSelf()">{{'PLACE_EVENT_REMOVED_WITH'|translate}} {{notification.other.displayName()}}.</p>
           <div class="place-event-links"><button type="button" ng-if="notification.room" ng-click="gotoRoom(notification.room)"><i class="material-icons" aria-hidden="true">place</i><span>{{notification.room.name()}}</span></button><button type="button" ng-if="notification.TYPE === 2" ng-click="showComment(notification.data().comment, notification.data().rating)">{{'PLACE_EVENT_READ'|translate}}</button></div>
         </div>
-        <button type="button" class="place-event-accept" ng-if="notification.TYPE === 3 && notification.friend.JSON.relation_incoming" ng-click="acceptFriendRequest(notification)" ng-disabled="!notification.friend || notification.working" aria-label="{{'PROFILE_ACTION_ACCEPT_FRIEND_REQUEST'|translate}}"><i class="material-icons" aria-hidden="true">done</i></button>
-      <button type="button" class="place-event-decline" ng-if="notification.TYPE === 3 && notification.friend.JSON.relation_incoming" ng-click="acceptFriendRequest(notification,true)" ng-disabled="!notification.friend || notification.working" aria-label="{{'PROFILE_ACTION_DENY_FRIEND_REQUEST'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button>
+        <div class="friend-decisions" ng-if="notification.TYPE === 3 && notification.friend.JSON.relation_incoming && !notification.friend.isFriend()"
+             ng-attr-aria-busy="{{!!notification.working}}">
+          <button type="button" class="place-event-accept friend-action friend-positive" ng-click="acceptFriendRequest(notification)"
+                  ng-disabled="!notification.friend || notification.working || FriendSrvc.busy[notification.friend.id()]"
+                  aria-label="{{ 'FRIEND_ACCEPT_FROM' | translate:{name:notification.friend.displayName()} }}">
+            <svg class="friend-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5L20 6.8"/></svg>
+            {{'FRIEND_ACCEPT_SHORT'|translate}}
+          </button>
+          <button type="button" class="place-event-decline friend-action friend-negative" ng-click="acceptFriendRequest(notification,true)"
+                  ng-disabled="!notification.friend || notification.working || FriendSrvc.busy[notification.friend.id()]"
+                  aria-label="{{ 'FRIEND_DECLINE_FROM' | translate:{name:notification.friend.displayName()} }}">
+            <svg class="friend-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            {{'FRIEND_DECLINE_SHORT'|translate}}
+          </button>
+        </div>
       </div>
     </md-list-item>
   </md-list>

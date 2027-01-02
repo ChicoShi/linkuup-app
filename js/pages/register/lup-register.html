@@ -21,15 +21,17 @@
       </div>
     </section>
 
-    <section class="auth-panel register-panel" aria-label="Registrieren">
+    <section class="auth-panel register-panel" aria-label="{{'TITLE_SIGNUP'|translate}}">
       <p class="auth-kicker">LINKUUP START</p>
       <h1>Neu dabei</h1>
       <p class="auth-intro">Erstelle dein Profil und entscheide selbst, was sichtbar ist.</p>
       <ng-include src="'js/pages/register/lup-register-form.html?v='+V"></ng-include>
     </section>
 
-    <nav class="auth-legal" aria-label="Rechtliches">
+    <nav class="auth-legal" aria-label="{{'PLACE_LEGAL_HEADING'|translate}}">
       <button type="button" ng-click="gotoImpressum()">{{'IMPRESSUM'|translate}}</button>
+      <span aria-hidden="true"></span>
+      <button type="button" ng-click="gotoTOS()">{{'TOS'|translate}}</button>
       <span aria-hidden="true"></span>
       <button type="button" ng-click="gotoPrivacy()">{{'PRIVACY'|translate}}</button>
     </nav>

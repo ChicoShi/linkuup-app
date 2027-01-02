@@ -17,6 +17,16 @@ test('Keyboard resize and Safari pan share one paint; pinch zoom does not reflow
  x.viewport.scale=2;x.viewport.height=200;x.events['viewport:resize']();x.flush();assert.equal(x.style['--lup-viewport-height'],'410.5px');
  x.viewport.scale=1;x.viewport.height=844;x.viewport.offsetTop=0;x.doc.activeElement=null;x.events['viewport:resize']();x.flush();assert.equal(x.classes['lup-soft-keyboard-open'],false);
 });
+test('A fully panned Safari keyboard still occupies height and ignores a transient zero size',()=>{
+ const x=setup();x.doc.activeElement={matches:()=>true};x.viewport.height=450;x.viewport.offsetTop=394;
+ x.events['viewport:scroll']();x.flush();
+ assert.equal(x.classes['lup-soft-keyboard-open'],true);
+ assert.equal(x.style['--lup-viewport-top'],'394px');
+ x.viewport.height=0;x.events['viewport:resize']();x.flush();
+ assert.equal(x.style['--lup-viewport-height'],'450px');
+ x.viewport.height=844;x.viewport.offsetTop=0;x.events['viewport:scrollend']();x.flush();
+ assert.equal(x.classes['lup-soft-keyboard-open'],false);
+});
 test('Android layout resize and browsers without VisualViewport retain a visible composer',()=>{
  const x=setup(false);x.doc.activeElement={matches:()=>true};x.win.innerHeight=390;x.events.resize();x.flush();assert.equal(x.style['--lup-viewport-height'],'390px');assert.equal(x.classes['lup-soft-keyboard-open'],true);
  x.win.innerWidth=844;x.win.innerHeight=390;x.events.orientationchange();x.flush();assert.equal(x.classes['lup-soft-keyboard-open'],false);
@@ -27,4 +37,11 @@ test('Send preserves an active composer focus; other forms and disabled actions 
  x.events['document:pointerdown'](event);assert.equal(prevented,1);
  button.disabled=true;x.events['document:pointerdown'](event);assert.equal(prevented,1);
  button.disabled=false;button.form={};x.events['document:pointerdown'](event);assert.equal(prevented,1);
+});
+test('Jump to latest keeps the keyboard only in the same conversation',()=>{
+ const x=setup(), room={}, button={form:null,closest:()=>room};let prevented=0;
+ x.doc.activeElement={form:{},matches:()=>true,closest:()=>room};
+ const event={target:{closest:()=>button},preventDefault(){prevented++}};
+ x.events['document:pointerdown'](event);assert.equal(prevented,1);
+ button.closest=()=>({});x.events['document:pointerdown'](event);assert.equal(prevented,1);
 });

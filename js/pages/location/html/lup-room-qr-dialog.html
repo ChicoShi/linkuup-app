@@ -1,6 +1,26 @@
-<md-dialog class="place-dialog place-qr-dialog" aria-label="{{'QR_ROOM_DIALOG_TITLE'|translate}}">
-  <form ng-cloak><header class="place-dialog-header"><span class="place-dialog-symbol" aria-hidden="true"><i class="material-icons">qr_code_2</i></span><div><span>{{'PLACE_CATEGORY'|translate}}</span><h2>{{'QR_ROOM_DIALOG_TITLE'|translate}}</h2></div><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
-    <md-dialog-content><div class="place-dialog-body"><p class="place-dialog-room" ng-if="data.room">{{data.room.name()}}</p><p class="place-dialog-copy">{{'QR_ROOM_DIALOG_PARAGRAPH'|translate}}</p><a class="place-qr-code" ng-href="{{data.target}}" aria-label="{{'PLACE_OPEN_LOCATION'|translate}}"><img class="qrcode" ng-src="{{data.url}}" alt="{{'PLACE_QR_ALT'|translate}}"></a><p class="place-qr-caption"><i class="material-icons" aria-hidden="true">center_focus_strong</i>{{'QR_ROOM_DIALOG_SCAN'|translate}}</p><p class="place-dialog-hint">{{'QR_ROOM_DIALOG_NOTE'|translate}}</p></div></md-dialog-content>
-    <footer class="place-dialog-actions"><button class="place-dialog-primary" type="button" ng-click="cancel()">{{'PLACE_DONE'|translate}}</button></footer>
-  </form>
+<md-dialog class="place-dialog place-qr-dialog studio-dialog studio-qr" aria-label="{{'QR_ROOM_DIALOG_TITLE'|translate}}">
+  <header class="place-dialog-header studio-head">
+    <span class="studio-label"><svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="7" height="7" rx="1.8"/><rect x="14.5" y="2.5" width="7" height="7" rx="1.8"/><rect x="2.5" y="14.5" width="7" height="7" rx="1.8"/><path d="M14.5 16v-1.5H17m4.5 0v3H18v4h-3.5m7 0h-.1M6 6h.01M18 6h.01M6 18h.01"/></svg>LinkUUp</span>
+    <button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}">
+      <svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </header>
+  <md-dialog-content>
+    <div class="place-dialog-body studio-body">
+      <h2>{{'QR_ROOM_DIALOG_TITLE'|translate}}</h2>
+      <div class="studio-owner" ng-if="data.room">
+        <svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 22S4.5 15 4.5 10a7.5 7.5 0 0 1 15 0C19.5 15 12 22 12 22Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span dir="auto">{{data.room.name()}}</span>
+      </div>
+      <a class="place-qr-code studio-code" ng-href="{{data.target}}" ng-click="ok()" aria-label="{{'PLACE_OPEN_CHAT'|translate}}" ng-class="{'is-unavailable':qrUnavailable}">
+        <img class="qrcode" lup-studio-qr ng-src="{{data.url}}" alt="{{'PLACE_QR_ALT'|translate}}">
+        <span ng-if="qrUnavailable" role="status">{{'STUDIO_QR_UNAVAILABLE'|translate}}</span>
+      </a>
+      <p ng-if="!qrUnavailable">{{'QR_ROOM_DIALOG_PARAGRAPH'|translate}}</p>
+      <a class="studio-open" ng-href="{{data.target}}" ng-click="ok()">
+        {{'PLACE_OPEN_CHAT'|translate}}
+        <svg class="studio-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>
+      </a>
+    </div>
+  </md-dialog-content>
 </md-dialog>

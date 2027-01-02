@@ -1,7 +1,11 @@
 <div
  class="lup-avatar md-avatar"
  ng-class="{'lup-male':ngUser && ngUser.isMale(),'lup-female':ngUser && ngUser.isFemale(),'lup-guest':ngUser && ngUser.isGuest(),'bot':ngUser && ngUser.isBot()}">
-  <span></span>
-	<div class="img" ng-if="ngUser" ng-style="{'background-image': 'url(' + ngUser.avatarURI() + ')'}"></div>
+  <span class="lup-avatar-placeholder" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" focusable="false">
+      <circle cx="16" cy="10.5" r="5.5"/>
+      <path d="M5 27c0-5.3 4.7-8 11-8s11 2.7 11 8"/>
+    </svg>
+  </span>
   <i class="lup-avatar-ring" aria-hidden="true"></i>
 </div>

@@ -18,20 +18,20 @@ angular.module('LUP').config(function($routeProvider) {
 }).controller('LoginCtrl', function($rootScope, $scope, $location, $mdDialog,
 		$translate, AuthSrvc, WebsocketSrvc, UserSrvc, ErrorSrvc, ConfigSrvc, LoadingSrvc) {
 
-	$scope.data.title = 'TITLE_LOGIN';
+	$scope.data.title = 'LOGIN';
 
 	$scope.ConfigSrvc = ConfigSrvc;
 
 	$scope.data.error = null;
 	$scope.data.errors = {};
-	$scope.data.tosLine = AuthSrvc.tosLine();
 	$scope.data.loginPending = false;
 
-	$scope.init = function() {
-		console.log('LoginCtrl.init()', window.GWF_USER);
-		$scope.data.tosLine = AuthSrvc.tosLine();
-	};
-	$scope.$on('lup-inited', $scope.init);
+	function refreshTerms() {
+		// Native link semantics allow Tab and Enter on the compiled dialog links.
+		$scope.data.tosLine = AuthSrvc.tosLine().replace(/<a /g, '<a href="" ');
+	}
+	$scope.$on('lup-inited', refreshTerms);
+	$scope.$on('$translateChangeSuccess', refreshTerms);
 	$scope.$on('$viewContentLoaded', function () {
 		setTimeout(function () {
 			requestAnimationFrame(function () {
@@ -86,6 +86,7 @@ angular.module('LUP').config(function($routeProvider) {
 			return;
 		}
 		$scope.data.loginPending = true;
+		$scope.data.passwordVisible = false;
 		var submitLogin = function(pos) {
 			console.log('LoginCtrl.login() has position', pos);
 			$scope.data.error = null;
@@ -104,12 +105,13 @@ angular.module('LUP').config(function($routeProvider) {
 
 	$scope.loginSuccess = function(response) {
 		$scope.data.loginPending = false;
-		window.GWF_USER.update(JSON.parse(response));
+		$scope.data.password = '';
+		$scope.data.passwordVisible = false;
+		window.GWF_USER.update(JSON.parse(response), true);
 		LoadingSrvc.stopTask('oauth');
 		$rootScope.$broadcast('lup-authenticated', window.GWF_USER);
 	};
 	$scope.loginFailure = function(response) {
-		console.log('LoginCtrl.loginFailure()', response);
 		$scope.data.loginPending = false;
 		LoadingSrvc.stopTask('oauth');
 		// A native WebSocket failure rejects with an Event object. It is not a
@@ -118,7 +120,7 @@ angular.module('LUP').config(function($routeProvider) {
 		if (response === undefined || response === null || response === 'err_websocket_connection' ||
 			(response && typeof response === 'object' &&
 				(typeof Event === 'undefined' || response instanceof Event || response.type === 'error'))) {
-			ErrorSrvc.showError(t('err_websocket_connection'));
+			ErrorSrvc.showError(t('err_websocket_connection'), t('ERR_TITLE_CONNECTION'));
 		} else {
 			ErrorSrvc.populateScope($scope, response);
 		}
@@ -155,7 +157,7 @@ angular.module('LUP').config(function($routeProvider) {
 	//////////////////////////
 	$scope.initGoogleAuth = function() {
 		var result = AuthSrvc.google(ConfigSrvc.CACHE);
-		if (result) result.catch(function(message) { ErrorSrvc.showMessage(message, 'Google-Anmeldung'); });
+		if (result) result.catch(function(message) { ErrorSrvc.showMessage(message, t('GOOGLE_SIGNIN_TITLE')); });
 	};
 
 	//////////////////
@@ -165,17 +167,11 @@ angular.module('LUP').config(function($routeProvider) {
 		console.log('LoginCtrl.init()');
 		$scope.data.email = '';
 		$scope.data.password = '';
+		$scope.data.passwordVisible = false;
 		$scope.data.nickname = '';
+		$scope.data.tos = false;
 		$scope.data.loginPending = false;
-		if ($scope.data.authenticated) {
-			console.log('LoginCtrl.init()');
-			let link_tos = sprintf('<a ng-click="gotoTOS();" class="toslink">%s</a>', $translate.instant('TOS_TOS'));
-			let link_privacy = sprintf('<a ng-click="gotoPrivacy();" class="toslink">%s</a>', $translate.instant('TOS_PRIVACY'));
-			let line = $translate.instant('TOS_LINE');
-			line = line.replace('{link_tos}', link_tos);
-			line = line.replace('{link_privacy}', link_privacy);
-			$scope.data.tosLine = line;
-		}
+		refreshTerms();
 	};
 	// The root data object is shared between routes. Always clear stale guest
 	// values when this controller is created after a logout.

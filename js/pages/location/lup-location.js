@@ -36,63 +36,71 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.data.message = '';
 	$scope.data.roomReady = false;
 	$scope.data.roomLoadFailed = false;
-	$scope.data.newRoomMessages = $scope.data.newRoomMessages || false;
+	$scope.data.newRoomMessages = false;
 	$scope.data.topComments = $scope.data.topComments || [];
-	$scope.data.selectedTab = $scope.data.selectedTab || 0;
-	$scope.data.selectedTab2 = $scope.data.selectedTab2 || 0;
+	// Each room starts fresh. Visited panels keep their DOM and scroll position
+	// while Material disconnects their watchers until they become visible again.
+	$scope.data.selectedTab = 0;
+	$scope.data.chatOpened = false;
+	$scope.data.visitorsOpened = false;
 	$scope.data.manualLocationTab = false;
-	$scope.data.rating = 3;
+	$scope.data.rating = 0;
 	$scope.data.commentText = '';
 	$scope.data.commentInput = '';
 	$scope.data.showInput = true;
 	var visitorCache = {source: null, signature: '', users: []};
-	var chatScrollElement = null;
+	var chatScrollElement = null, tail;
 
 	function getChatScrollElement() {
 		return document.querySelector('.location-chat-surface .chat-msgs');
 	}
 
-	function isChatAtBottom(element) {
-		return element && element.scrollHeight - element.scrollTop - element.clientHeight <= 24;
+	function clearNewMessages() {
+		if (!$scope.data.newRoomMessages) { return; }
+		$scope.$evalAsync(function() {
+			if (!disposed && $scope.data.selectedTab === 1 && tail.following()) {
+				$scope.data.newRoomMessages = false;
+			}
+		});
 	}
 
-	function bindChatScroll(attempt) {
-		// The location template is inserted asynchronously. Bind once it exists,
-		// and clear the catch-up affordance as soon as the reader reaches bottom.
+	var disposed = false, moved = false, initialScrollPending = false;
+	$scope.data.chatJoining = false;
+	$scope.data.roomSending = false;
+	// Bind on actual template load, including late arrivals and re-created tabs.
+	$scope.bindChatScroll = function() {
 		$timeout(function() {
+			if (disposed) { return; }
 			var element = getChatScrollElement();
-			if (!element) {
-				// ng-include may finish after the route controller. Retry briefly so
-				// manual scrolling always clears the unseen-message indicator.
-				if ((attempt || 0) < 20) {
-					$timeout(function() { bindChatScroll((attempt || 0) + 1); }, 50, false);
-				}
-				return;
-			}
-			if (element === chatScrollElement) {
-				return;
-			}
+			if (!element || element === chatScrollElement) { return; }
 			if (chatScrollElement) {
 				window.jQuery(chatScrollElement).off('.lupRoomMessages');
+				tail.dispose();
 			}
 			chatScrollElement = element;
-			window.jQuery(element).on('scroll.lupRoomMessages', function() {
-				if ($scope.data.newRoomMessages && isChatAtBottom(this)) {
-					$scope.$evalAsync(function() {
-						$scope.data.newRoomMessages = false;
-					});
-				}
+			tail = window.LupChatTail(element, function() {
+				return !disposed && $scope.data.selectedTab === 1;
+			}, clearNewMessages);
+			window.jQuery(element).on('wheel.lupRoomMessages touchstart.lupRoomMessages', function() {
+				moved = true;
+				tail.scrolled();
+			}).on('scroll.lupRoomMessages', function() {
+				tail.scrolled();
+				if (!tail.following()) { moved = true; }
 			});
+			// A fast join can finish before ng-include has mounted the list.
+			if (initialScrollPending) { $scope.scrollChatToBottom(true); }
 		}, 0, false);
-	}
-	
+	};
+
 	$scope.init = function() {
 		console.log('LocationCtrl.init()', $routeParams.id);
-		bindChatScroll();
+		$scope.bindChatScroll();
 		if ($scope.data.authenticated) {
 			$scope.data.user = GWF_USER;
 			$scope.data.roomLoadFailed = false;
 			RoomSrvc.withRoom($routeParams.id).then($scope.loadedRoom)['catch'](function(error) {
+				if (disposed) { return; }
 				$scope.data.roomLoadFailed = true;
 				$scope.catchUnknown(error);
 			});
@@ -103,13 +111,53 @@ angular.module('LUP').config(function($routeProvider) {
 	
     var gastroDestroyed = false;
     $scope.data.gastroAvailable = false;
+    $scope.data.gastroState = 'idle';
+    var gastroSequence = 0;
+    $scope.refreshGastro = function() {
+        var sequence = ++gastroSequence, room = $scope.data.room, rid = String(room.id());
+        $scope.data.gastroAvailable = false;
+        $scope.data.gastroOrdering = false;
+        if (!['app.localhost','localhost','127.0.0.1'].includes(location.hostname)) {
+            $scope.data.gastroState = 'unavailable'; return Promise.resolve();
+        }
+        $scope.data.gastroState = 'loading';
+        var abort = new AbortController(), timer = setTimeout(function(){abort.abort();},10000);
+        function current(){return !gastroDestroyed && sequence===gastroSequence && String($scope.data.room.id())===rid;}
+        // "unavailable" is the local pilot gate above, "forbidden" is the answer of the server.
+        // Ordering is for members. Guests get "forbidden" there, which is no outage: show them the public card instead.
+        function load(method) {
+            return fetch('/backend/index.php?_mo=LinkUUp&_me='+method+'&_fmt=json&_ajax=1&room='+encodeURIComponent(rid),{credentials:'same-origin',signal:abort.signal}).then(function(r){
+                if(r.status===403 && method==='GastroLocal')return load('GastroMenu');
+                if(!r.ok){var failure=new Error('Gastro request failed');failure.gastroState=r.status===403?'forbidden':'service';throw failure;}
+                return r.json();
+            });
+        }
+        return load($scope.data.authenticated===false?'GastroMenu':'GastroLocal')
+            .then(function(raw){var g=raw && (raw.data||raw);if(!g || typeof g.canManage!=='boolean')throw new Error('Invalid Gastro response');
+                $scope.$evalAsync(function(){if(!current())return;
+                    $scope.data.gastroAvailable=!!(g.canManage||g.menuPublished||g.orderingEnabled||(Array.isArray(g.orders)&&g.orders.length));
+                    $scope.data.gastroOrdering=!!g.orderingEnabled;
+                    $scope.data.gastroState='ready';
+                    $scope.$emit('lup-gastro-context',$scope.data.gastroAvailable?{id:rid,name:room.name(),canManage:g.canManage}:null);
+                });
+            }).catch(function(failure){$scope.$evalAsync(function(){if(current())$scope.data.gastroState=(failure && failure.gastroState)||'error';});})
+            .finally(function(){clearTimeout(timer);});
+    };
     function notifyGastro(frame, message) {
         if (!gastroDestroyed && frame && frame.contentWindow) frame.contentWindow.postMessage(message, location.origin);
     }
-    $scope.openGastro = function() {
+    $scope.openGastro = function(review, operator) {
+        review=review===true;
         if (gastroDestroyed) return;
-        if (!$scope.data.gastroAvailable) return $mdDialog.show({
-            controller: ['$scope', '$mdDialog', function(dialogScope, dialog) { dialogScope.close = function() { dialog.hide(); }; }],
+        if (!review && ($scope.data.gastroState !== 'ready' || !$scope.data.gastroAvailable)) return $mdDialog.show({
+            locals: {cardData:$scope.data, retryCard:function(){return $scope.refreshGastro();}, showCard:function(){$scope.openGastro();}},
+            // The build renames the injected services after the parameters, so both must carry the same name.
+            controller: ['$scope', '$mdDialog', 'cardData', 'retryCard', 'showCard', function($scope, $mdDialog, cardData, retryCard, showCard) {
+                $scope.cardData=cardData;
+                $scope.close=function(){$mdDialog.hide();};
+                $scope.retry=function(){return retryCard();};
+                $scope.openCard=function(){$mdDialog.hide();showCard();};
+            }],
             templateUrl: 'js/dialogs/lup-no-menu-dialog.html?v='+window.LUP_BUILD,
             parent: angular.element(document.body),
             clickOutsideToClose: true,
@@ -120,25 +168,31 @@ angular.module('LUP').config(function($routeProvider) {
         var d = document.getElementById('lup-gastro-sheet');
         if (!d) {
             d = document.createElement('dialog');d.id='lup-gastro-sheet';
-            var close=document.createElement('button');close.textContent='×';close.className='lup-gastro-close';close.setAttribute('aria-label',$translate.instant('GASTRO_CLOSE'));close.onclick=function(){d.close()};
-            var frame=document.createElement('iframe');frame.title=$translate.instant('GASTRO_CARD');frame.addEventListener('load',function(){notifyGastro(frame,{type:'gastro-visibility',visible:d.open});if(d.open)notifyGastro(frame,{type:'gastro-refresh'})});d.addEventListener('close',function(){notifyGastro(frame,{type:'gastro-visibility',visible:false})});d.appendChild(close);d.appendChild(frame);document.body.appendChild(d);
+            var close=document.createElement('button');close.type='button';close.innerHTML='<i class="material-icons" aria-hidden="true">close</i>';close.className='place-dialog-close';close.setAttribute('aria-label',$translate.instant('GASTRO_CLOSE'));close.onclick=function(){d.close()};
+            var frame=document.createElement('iframe');frame.title=$translate.instant('GASTRO_CARD');frame.addEventListener('load',function(){d.classList.remove('has-dialog');notifyGastro(frame,{type:'gastro-visibility',visible:d.open});if(d.open)notifyGastro(frame,{type:'gastro-refresh'})});d.addEventListener('close',function(){notifyGastro(frame,{type:'gastro-visibility',visible:false})});d.appendChild(close);d.appendChild(frame);document.body.appendChild(d);
         }
-        if(d.dataset.room!==id){d.dataset.room=id;d.querySelector('iframe').src='preview/gastro/embed.html?room='+encodeURIComponent(id);}
+        var mode=review?'review':operator===true?'operator':'public';
+        if(d.dataset.room!==id || d.dataset.mode!==mode){d.dataset.room=id;d.dataset.mode=mode;d.querySelector('iframe').src='preview/gastro/embed.html?room='+encodeURIComponent(id)+'&mode='+mode+'&v='+encodeURIComponent(window.LUP_BUILD||'gastro-equal-tabs424');}
         d.showModal();
         notifyGastro(d.querySelector('iframe'),{type:'gastro-refresh',visible:true});
     };
     $scope.$on('$routeChangeStart',function(){gastroDestroyed=true;});
-    $scope.$on('lup-open-gastro',function(event,id){if($scope.data.room && String($scope.data.room.id())===String(id))$scope.openGastro();});
-    $scope.$on('$destroy',function(){gastroDestroyed=true;var d=document.getElementById('lup-gastro-sheet');if(d)d.remove();});
+    $scope.$on('lup-open-gastro',function(event,id){if($scope.data.room && String($scope.data.room.id())===String(id))$scope.openGastro(false,true);});
+    function closeGastroFromFrame(event) {
+        var d=document.getElementById('lup-gastro-sheet');
+        var frame=d && d.querySelector('iframe');
+        if(gastroDestroyed || event.origin!==location.origin || !frame || event.source!==frame.contentWindow || !event.data) return;
+        if(event.data.type==='gastro-close') d.close();
+        if(event.data.type==='gastro-dialog') d.classList.toggle('has-dialog',event.data.open===true);
+    }
+    window.addEventListener('message',closeGastroFromFrame);
+    $scope.$on('$destroy',function(){gastroDestroyed=true;window.removeEventListener('message',closeGastroFromFrame);var d=document.getElementById('lup-gastro-sheet');if(d)d.remove();});
 	$scope.loadedRoom = function(room) {
+		if (disposed) { return; }
 		console.log('LocationCtrl.loadedRoom()', room);
 		$scope.data.room = room;
 		$scope.data.roomReady = true;
-        $scope.data.gastroAvailable=false;
-        if(['app.localhost','localhost','127.0.0.1'].includes(location.hostname)){
-            var rid=String(room.id());
-            fetch('/backend/index.php?_mo=LinkUUp&_me=GastroLocal&_fmt=json&_ajax=1&room='+encodeURIComponent(rid),{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(raw){var g=raw.data||raw;$scope.$evalAsync(function(){if(!gastroDestroyed && String($scope.data.room.id())===rid){$scope.data.gastroAvailable=typeof g.canManage==='boolean' && !!(g.canManage||g.menuPublished||g.orderingEnabled||(Array.isArray(g.orders)&&g.orders.length));$scope.$emit('lup-gastro-context',$scope.data.gastroAvailable?{id:rid,name:room.name(),canManage:g.canManage}:null);}});}).catch(angular.noop);
-        }
+        $scope.refreshGastro();
 		$scope.afterLoadedRoom();
 	};
 	
@@ -199,12 +253,9 @@ angular.module('LUP').config(function($routeProvider) {
 		var requestedTab = /\/chat$/.test(currentPath) ? 1 :
 			(/\/visitors$/.test(currentPath) ? 2 : 0);
 		var applyTab = function() {
-			/* A person can select Online while the room request is still in flight.
-			 * In that case the route is still /location/:id (gotoTab 0), so never
-			 * overwrite their deliberate selection with the route's default tab. */
-			if (requestedTab === 0 && $scope.data.manualLocationTab) {
-				return;
-			}
+			if (disposed) { return; }
+			// A delayed position or room response must never undo a newer selection.
+			if ($scope.data.manualLocationTab) { return; }
 			var tab = requestedTab;
 			/* Reading who is visibly present is an information view. Only Chat is
 			 * access-controlled by the physical radius; otherwise Online visibly
@@ -213,13 +264,9 @@ angular.module('LUP').config(function($routeProvider) {
 				tab = 0;
 			}
 			$scope.data.selectedTab = tab;
-			$scope.data.selectedTab2 = tab;
 		};
 
-		/* Do not briefly render Online and then kick the person back to Location
-		 * while the browser is still resolving GPS.  A requested chat/online tab
-		 * now waits for that one decisive position result; range protection stays
-		 * exactly as strict once a position is known or denied. */
+		// Only a requested chat needs a position before it can be selected.
 		if (requestedTab === 1 && !PositionSrvc.hasPosition(true)) {
 			PositionSrvc.probe().then(applyTab, applyTab)['catch']($scope.catchUnknown);
 		}
@@ -267,7 +314,7 @@ angular.module('LUP').config(function($routeProvider) {
 		}).then(function() {
 			return CommentSrvc.withOwnComment($scope.data.room);
 		}).then($scope.loadedOwnComment).then(function() {
-			return ErrorSrvc.showMessage("Deine Stimme wurde aktualisiert.", "Danke");
+			return ErrorSrvc.showMessage($translate.instant('MSG_VOTE_SAVED'), $translate.instant('MSGT_THX'));
 		})['catch']($scope.catchUnknown);
 	};
 
@@ -316,7 +363,7 @@ angular.module('LUP').config(function($routeProvider) {
 		console.log('LocationCtrl.onVoteDialog()');
 		var room = $scope.data.room;
 		var oldRating = Number($scope.data.rating);
-		if (!Number.isFinite(oldRating) || oldRating < 1 || oldRating > 10) { oldRating = 3; }
+		if (!Number.isInteger(oldRating) || oldRating < 1 || oldRating > 10) { oldRating = 0; }
 		var oldComment = $scope.data.commentInput;
 		var scope = $scope;
 		
@@ -333,7 +380,7 @@ angular.module('LUP').config(function($routeProvider) {
 				// The rating component has an isolate scope. Keep the selected value
 				// explicitly on this dialog scope before it is destroyed.
 				$scope.data.rating = Number($scope.data.rating) || 0;
-				if ($scope.data.rating < 1 || $scope.data.rating > 10) {
+				if (!Number.isInteger($scope.data.rating) || $scope.data.rating < 1 || $scope.data.rating > 10) {
 					return;
 				}
 				$mdDialog.cancel();
@@ -363,7 +410,6 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.onRoomVoteComment = function(rating, commentText) {
-		console.log('LocationCtrl.onRoomVoteComment()', rating, commentText);
 		commentText = (commentText || '').trim();
 		$scope.data.rating = rating;
 		$scope.data.commentInput = commentText;
@@ -390,31 +436,56 @@ angular.module('LUP').config(function($routeProvider) {
 	//////////////////
 	// --- Chat --- //
 	//////////////////
-	$scope.joinChat = function(event) {
-		let room = $scope.data.room;
+	/** 350 m or 1,2 km */
+	function distanceText(km) {
+		km = Number(km) || 0;
+		return km < 1 ? Math.round(km * 1000) + ' m' :
+			km.toLocaleString($translate.use() || 'de', {maximumFractionDigits: 1}) + ' km';
+	}
+	// Any newer tab choice supersedes an outstanding GPS request, even if
+	// the user leaves Online and returns to Location before the reply.
+	var chatIntent = 0;
+	$scope.chooseLocationTab = function() {
+		++chatIntent;
+		$scope.data.manualLocationTab = true;
+	};
+	$scope.joinChat = function(event, selectTab) {
+		var room = $scope.data.room, tab = $scope.data.selectedTab, intent = ++chatIntent;
+		function current() {
+			return !disposed && intent === chatIntent && room === $scope.data.room && tab === $scope.data.selectedTab;
+		}
+		function finish() {
+			if (!current()) { return; }
+			if ($scope.inChatRange()) {
+				if (selectTab) {
+					$scope.chooseLocationTab();
+					$scope.data.selectedTab = 1;
+					// md-on-select performs the single server join.
+					return;
+				}
+				return $scope.chatVisible();
+			}
+			var msg = $translate.instant('MSG_JOIN_TOO_FAR', {
+				current_distance: distanceText(room.distance()),
+				needed_distance: distanceText(room.radius()),
+				room_name: room.name(),
+			});
+			return DialogSrvc.openHTMLDialog(`<p>${msg}</p>`, room.name());
+		}
 		// A location check only makes sense with a real browser position. Ask at
 		// the moment the person actually enters the chat; this is a user gesture,
 		// so Chromium can show a fresh permission prompt after an F5 reload.
 		if (!PositionSrvc.hasPosition(true)) {
 			return PositionSrvc.probe().then(function(position) {
-				return $scope.updatePosition(position);
-			}).then(function() {
-				return $scope.joinChat(event);
-			}, function(error) {
+				if (current()) { return $scope.updatePosition(position); }
+			}).then(finish, function(error) {
+				if (!current()) { return; }
 				return DialogSrvc.openHTMLDialog(
-					'<p>Bitte erlaube den Standort im Browser, damit Entfernung und Chat-Radius geprüft werden können.</p>',
-					'Standort aktivieren');
+					'<p>' + $translate.instant('LOCATION_PERMISSION_COPY') + '</p>',
+					$translate.instant('LOCATION_PERMISSION_TITLE'));
 			})['catch']($scope.catchUnknown);
 		}
-		if (room.inChatRange()) {
-			return $scope.chatVisible();
-		}
-		let msg = $translate.instant('MSG_JOIN_TOO_FAR', {
-			current_distance: Number(room.distance()).toFixed(1),
-			needed_distance: Number(room.radius()).toFixed(1),
-			room_name: room.name(),
-		});
-		return DialogSrvc.openHTMLDialog(`<p>${msg}</p>`, room.name());
+		return finish();
 	};
 
 	$scope.chatVisible = function() {
@@ -423,16 +494,25 @@ angular.module('LUP').config(function($routeProvider) {
 		// websocket transition.  That visual state is not proof of a live server
 		// membership. Re-join idempotently so the server remains authoritative and
 		// a visible composer can never point at a room that was already parted.
-		if (!$scope.inChatRange() || $scope.data.chatJoining) {
+		if (disposed || !$scope.inChatRange() || $scope.data.chatJoining) {
 			return;
 		}
+		var room = $scope.data.room;
+		$scope.bindChatScroll();
 		$scope.data.chatJoining = true;
-		return ChatSrvc.join($scope.data.room).then(function() {
+		return ChatSrvc.join(room).then(function() {
+			if (disposed || room !== $scope.data.room) { return; }
+			if ($scope.data.selectedTab !== 1) { return; }
 			$scope.joinedRoom();
-			$scope.scrollChatToBottom(true);
+			if (!moved) {
+				initialScrollPending = true;
+				$scope.scrollChatToBottom(true);
+			}
 		}).finally(function() {
-			$scope.data.chatJoining = false;
-		})['catch']($scope.catchUnknown);
+			if (!disposed) { $scope.data.chatJoining = false; }
+		})['catch'](function(error) {
+			if (!disposed) { return $scope.catchUnknown(error); }
+		});
 	};
 
 	// The top "Chat" control is always a valid way to inspect a location's
@@ -449,19 +529,15 @@ angular.module('LUP').config(function($routeProvider) {
 	};
 
 	$scope.openPlaceChat = function(event) {
-		var selectChat = function() {
-			if ($scope.inChatRange()) {
-				$scope.data.manualLocationTab = true;
-				$scope.data.selectedTab = 1;
-			}
-		};
-		if ($scope.inChatRange()) { selectChat(); return; }
-		var result = $scope.joinChat(event);
-		return result && result.then ? result.then(selectChat) : result;
+		$scope.chooseLocationTab();
+		if ($scope.inChatRange()) { $scope.data.selectedTab = 1; return; }
+		return $scope.joinChat(event, true);
 	};
 
 	$scope.openChatTab = function() {
 		if ($scope.inChatRange()) {
+			$scope.chooseLocationTab();
+			$scope.data.chatOpened = true;
 			return $scope.chatVisible();
 		}
 	};
@@ -471,30 +547,44 @@ angular.module('LUP').config(function($routeProvider) {
 		HelpSrvc.showHelp('help_chat', $translate.instant('HELP_CHAT'));
 	};
 
-	$scope.scrollChatToBottom = function(focusInput) {
-		// Wait for Angular to render the newest ng-repeat message before reading
-		// the scroll height. This also preserves the cursor after Enter/send.
-		$scope.data.newRoomMessages = false;
+	$scope.scrollChatToBottom = function(initial) {
+		// Joining is asynchronous. Never steal the keyboard or interrupt reading.
+		var room = $scope.data.room;
 		return $timeout(function() {
-			var $chat = window.jQuery('.location-chat-surface .chat-msgs:visible');
-			$chat.each(function() {
-				this.scrollTop = this.scrollHeight;
-			});
-			if (focusInput) {
-				window.jQuery('.location-chat-surface .chatbottom input:visible').first().focus();
-			}
-		}, 0, false);
+			if (disposed || room !== $scope.data.room || $scope.data.selectedTab !== 1) { return; }
+			if (initial && (moved || !initialScrollPending)) { return; }
+			var el = getChatScrollElement();
+			if (!el || !el.clientHeight || (initial && el.scrollTop)) { return; }
+			initialScrollPending = false;
+			if (tail && el === chatScrollElement) { tail.jump(); }
+			else { el.scrollTop = el.scrollHeight; }
+			$scope.data.newRoomMessages = false;
+		}, 0);
 	};
 
 	$scope.sendMessage = function() {
-		console.log('LocationCtrl.sendMessage()');
-		var message = ($scope.data.message || '').trim();
-		if (message) {
-			ChatSrvc.sendMessage($scope.data.room, message);
+		var draft = $scope.data.message, message = (draft || '').trim(), room = $scope.data.room;
+		if (disposed || !message || $scope.data.roomSending || !$scope.inChatRange()) { return; }
+		$scope.data.roomSending = true;
+		function failed(error) {
+			if (!disposed && room === $scope.data.room) {
+				return $scope.catchUnknown(error || $translate.instant('err_no_connection'));
+			}
 		}
-		jQuery('.chatbottom button').removeClass('sendmessage');
-		$scope.data.message = '';
-		$scope.scrollChatToBottom(true);
+		var send;
+		try { send = ChatSrvc.sendMessage(room, message); }
+		catch (error) {
+			$scope.data.roomSending = false;
+			return failed(error);
+		}
+		return send.then(function() {
+			if (disposed || room !== $scope.data.room || $scope.data.message !== draft) { return; }
+			$scope.data.message = '';
+			// A send acknowledgement may arrive well after the reader scrolled up.
+			if (tail) { $timeout(tail.sync, 0, false); }
+		}, failed).finally(function() {
+			if (!disposed) { $scope.data.roomSending = false; }
+		});
 	};
 
 	$scope.leaveChat = function() {
@@ -514,11 +604,12 @@ angular.module('LUP').config(function($routeProvider) {
 		}
 		return ShoutSrvc.open(message).then(function(result) {
 			$scope.data.message = '';
-			return ErrorSrvc.showMessage('Gesendet im Umkreis von ' + result.radius + ' km an ' + result.locations + ' Locations (' + result.recipients + ' Empfänger).', 'Shout');
+			return ShoutSrvc.showSent(result);
 		})['catch'](angular.noop);
 	};
 
 	$scope.onMessageRead = function(lupMessage) {
+		if (disposed || $scope.data.selectedTab !== 1 || !$scope.inChatRange()) { return; }
 		console.log('LocationCtrl.onMessageRead()', lupMessage);
 		ChatSrvc.markRead(lupMessage);
 	};
@@ -542,15 +633,17 @@ angular.module('LUP').config(function($routeProvider) {
 		if (!room || room.id() !== $scope.data.room.id()) {
 			return;
 		}
-		if (!(message && message.isOwnMessage())) {
-			// Incoming chat must never move the reader. The explicit arrow is the
-			// only way to catch up with unseen lines.
+		if ($scope.data.selectedTab === 1 && tail && tail.following()) {
+			$timeout(tail.sync, 0, false);
+		} else if (!(message && message.isOwnMessage())) {
 			$scope.data.newRoomMessages = true;
 		}
 	});
 	$scope.$on('$destroy', function() {
+		disposed = true;
 		if (chatScrollElement) {
 			window.jQuery(chatScrollElement).off('.lupRoomMessages');
+			tail.dispose();
 		}
 	});
 	//////////
@@ -562,17 +655,22 @@ angular.module('LUP').config(function($routeProvider) {
 	$scope.mapsHref = function(room) {
 //		console.log("LocationCtrl.mapsHref()", room);
 		var destination = $scope.mapsDestination(room);
+		if (!destination) return undefined;
 		return "https://www.google.com/maps/dir/?api=1&dir_action=navigate&travelmode=walking&destination=" + encodeURIComponent(destination);
 	};
 	
 	$scope.mapsDestination = function(room) {
 //		console.log("LocationCtrl.mapsDestination()", room);
-		var lat = Number(room.lat());
-		var lng = Number(room.lng());
-		if (Number.isFinite(lat) && Number.isFinite(lng)) {
+		if (!room) return null;
+		var rawLat = room.lat(), rawLng = room.lng();
+		var lat = Number(rawLat), lng = Number(rawLng);
+		var supplied = function(value) { return value !== null && value !== undefined && String(value).trim() !== ''; };
+		// 0,0 is an unset-coordinate sentinel in current LinkUUp imports/test venues.
+		if (supplied(rawLat) && supplied(rawLng) && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0)) {
 			return lat + "," + lng;
 		}
-		return [room.street(), room.zip(), room.city()].filter(Boolean).join(', ');
+		var street = String(room.street() || '').trim(), zip = String(room.zip() || '').trim(), city = String(room.city() || '').trim();
+		return street && (zip || city) ? [street, zip, city].filter(Boolean).join(', ') : null;
 	};
 
 	/////////////////////
@@ -639,15 +737,15 @@ angular.module('LUP').config(function($routeProvider) {
 	// --- Visitors --- //
 	//////////////////////
 	$scope.visitorsVisible = function() {
+		$scope.chooseLocationTab();
+		$scope.data.visitorsOpened = true;
 		console.log('LocationCtrl.visitorsVisible()');
 		HelpSrvc.showHelp('help_visitors', $translate.instant('HELP_VISITORS'));
 	};
 
 	$scope.openVisitorsTab = function() {
-		$scope.data.manualLocationTab = true;
+		$scope.chooseLocationTab();
 		$scope.data.selectedTab = 2;
-		$scope.data.selectedTab2 = 2;
-		return $scope.visitorsVisible();
 	};
 	
 	$scope.sortedVisitors = function() {
@@ -698,6 +796,7 @@ angular.module('LUP').config(function($routeProvider) {
 		if (user.JSON.relation_incoming) return 'incoming';
 		return user.JSON.relation_pending ? 'pending' : 'new';
 	};
+	var visitorTapWindow = 350;
 	$scope.visitorActionPending = {};
 	$scope.changeVisitorFriend = function(user, action) {
 		if (!$scope.canContactVisitor(user) || !user.isMember() ||
@@ -706,9 +805,21 @@ angular.module('LUP').config(function($routeProvider) {
 		var methods = {new:'addFriend', pending:'cancelFriendRequest', incoming:'acceptFriendRequest', friend:'removeFriend'};
 		if (action === 'decline' && state !== 'incoming') return;
 		var method = action === 'decline' ? 'denyFriendRequest' : methods[state];
-		$scope.visitorActionPending[user.id()] = true;
+		var id = user.id(), started = Date.now();
+		$scope.visitorActionPending[id] = true;
+		function release() { delete $scope.visitorActionPending[id]; }
 		return FriendSrvc[method](user, function() {return $scope.canContactVisitor(user);})
-			.finally(function() {delete $scope.visitorActionPending[user.id()];})
+			.finally(function() {
+				// A fast reply can put the inverse action under the second tap.
+				var remaining = visitorTapWindow - Math.max(0, Date.now() - started);
+				if (!disposed && remaining > 0 &&
+					((state === 'new' && user.JSON.relation_pending) ||
+					 (state === 'pending' && !user.JSON.relation_pending))) {
+					$timeout(release, remaining);
+				} else {
+					release();
+				}
+			})
 			['catch']($scope.catchUnknown);
 	};
 

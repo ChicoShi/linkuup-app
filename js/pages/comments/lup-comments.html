@@ -5,9 +5,9 @@
     <div class="place-loading" ng-if="!data.roomReady" role="status"><i class="material-icons" aria-hidden="true">forum</i><span>{{(data.roomLoadFailed ? 'PLACE_LOAD_ERROR' : 'PLACE_LOADING')|translate}}</span><button class="place-tool" type="button" ng-if="data.roomLoadFailed" ng-click="init()">{{'PLACE_RETRY'|translate}}</button></div>
     <md-content class="place-voices-scroll" ng-if="data.roomReady">
       <div class="place-content">
-        <header class="place-voices-intro"><span class="place-eyebrow">{{'PLACE_VOICES'|translate}}</span><h1>{{data.room.name()}}</h1><p>{{'LUP_REVIEWS_COPY'|translate}}</p></header>
+        <header class="place-voices-intro"><span class="place-eyebrow">{{'PLACE_VOICES'|translate}}</span><h1>{{data.room.name()}}</h1><p>{{data.room.info() || ('LUP_REVIEWS_COPY'|translate)}}</p></header>
         <div class="place-rating-summary"><span class="place-rating-symbol" aria-hidden="true"><i class="material-icons">star</i></span><div><strong>{{data.room.votes() ? (data.room.rating() | number:1) : '—'}}</strong><span>{{'LUP_REVIEWS_OUT_OF_TEN'|translate}}</span></div><p><b>{{data.room.votes() || 0}}</b> {{'LUP_REVIEWS_VOTES'|translate}}</p></div>
-        <button class="place-primary" type="button" ng-click="onVoteDialog($event)"><span class="place-primary-icon"><i class="material-icons" aria-hidden="true">edit_note</i></span><span><strong>{{'LUP_REVIEWS_COMPOSE'|translate}}</strong><small>{{'LUP_REVIEWS_COMPOSE_COPY'|translate}}</small></span><i class="material-icons" aria-hidden="true">arrow_forward</i></button>
+        <button aria-haspopup="dialog" class="place-primary" type="button" ng-click="onVoteDialog($event)"><span class="place-primary-icon"><i class="material-icons" aria-hidden="true">edit_note</i></span><span><strong>{{'LUP_REVIEWS_COMPOSE'|translate}}</strong><small>{{'LUP_REVIEWS_COMPOSE_COPY'|translate}}</small></span><i class="material-icons" aria-hidden="true">arrow_forward</i></button>
         <div class="place-voices-list-heading"><h2>{{'LUP_REVIEWS_CURRENT'|translate}}</h2><span>{{data.comments.pagination.nItems || 0}}</span></div>
         <div class="place-review-list">
           <article class="place-review" ng-repeat="comment in data.comments.items track by comment.id()" ng-if="!comment.deleted">

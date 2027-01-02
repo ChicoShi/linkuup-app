@@ -1,0 +1,2 @@
+
+[2026-11-10T00:25:14.046354+01:00] Mein-Betrieb-Zugang: fehlende Klickrückmeldung reproduziert. preview/gastro/app.js meldet Prüfung und weiterhin fehlendeServereinrichtung; Fehlerzustand/erneuteBedienbarkeit getestet. Embed-/AppCache aktualisiert.146AppTests bestanden; gezielterFehlertest ebenfalls; echterBrowserBuild433 zeigtPrüfmeldung undErgebnis,keineConsoleErrors. MFA bleibtgesperrt,nichtumgangen. NächsterSchritt: Simion – separate sichereMFA-Konfiguration klären; keineVollfreigabe.

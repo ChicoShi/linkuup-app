@@ -1,16 +1,25 @@
-<md-dialog class="place-dialog lup-purchase-dialog lup-distance-dialog" aria-label="{{'TITLE_BUY_DISTANCE'|translate}}">
-  <form ng-submit="buy()">
-    <header class="place-dialog-header"><span class="place-dialog-symbol" aria-hidden="true"><i class="material-icons">social_distance</i></span><div><span>LinkUUp</span><h2>{{'TITLE_BUY_DISTANCE'|translate}}</h2></div><button class="place-dialog-close" type="button" ng-click="cancel()" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
-    <md-dialog-content><div class="lup-distance-dialog-content">
-      <h3>{{'DISTANCE_BENEFIT_TITLE'|translate}}</h3><p class="purchase-copy">{{'DISTANCE_HELP'|translate}}</p>
-      <p class="lup-distance-cost">{{cost()}} {{'TITLE_CREDITS'|translate}} <small>· {{data.creditsPerKM}}/{{'SHOUT_KM'|translate}}</small></p>
-      <div layout="row" layout-align="start center" class="lup-distance-slider">
-        <span class="purchase-range-label">{{'DISTANCE_ADDITIONAL'|translate}}</span>
-        <md-slider flex min="1" max="1000" step="1" ng-model="data.meters" ng-change="update()" aria-label="{{'DISTANCE_ADDITIONAL'|translate}}"></md-slider>
-        <md-input-container><input type="number" min="1" max="1000" step="1" ng-model="data.meters" ng-change="update()" aria-label="{{'DISTANCE_ADDITIONAL'|translate}}"></md-input-container><span>m</span>
-      </div>
-      <p class="lup-distance-note">{{'DISTANCE_NOTE'|translate}}</p>
-    </div></md-dialog-content>
-    <md-dialog-actions layout="row"><md-button type="button" ng-click="cancel()">{{'BTN_CANCEL'|translate}}</md-button><md-button class="md-raised md-primary purchase-confirm" type="submit" ng-disabled="data.buying"><i class="material-icons purchase-action-icon" aria-hidden="true">near_me</i><span class="purchase-action-label">{{'BTN_BUY'|translate}}</span><span class="purchase-action-price">{{cost()}} <small>{{'TITLE_CREDITS'|translate}}</small></span></md-button></md-dialog-actions>
+<md-dialog class="place-dialog lup-distance-dialog" aria-label="{{'TITLE_BUY_DISTANCE'|translate}}">
+  <form name="distance" ng-submit="distance.$valid && buy()" novalidate>
+  <header class="place-dialog-header"><h2>{{'TITLE_BUY_DISTANCE'|translate}}</h2><button class="place-dialog-close" type="button" ng-click="cancel()" ng-disabled="data.buying" aria-label="{{'PLACE_CLOSE'|translate}}"><i class="material-icons" aria-hidden="true">close</i></button></header>
+  <md-dialog-content><div class="place-dialog-body">
+    <p>{{'DISTANCE_HELP'|translate}}</p>
+    <div class="distance-map" aria-hidden="true">
+      <svg viewBox="0 0 300 82" width="300" height="82" fill="none" focusable="false">
+        <path class="distance-streets" d="M-5 18L52 35 108 -12 M45 89L56 52 98 18 153 38 181 1 270 26 310 -3 M-9 62L42 73 79 48 164 83 M128 -8L116 23 M130 91L149 36 M172 86L203 49 252 61 282 91 M201 48L222 10 M244 60L263 24 M267 78L310 41"/>
+        <path class="distance-path" d="M23 51C68 51 84 9 135 33S203 79 274 30" pathLength="100"/>
+        <path class="distance-progress" d="M23 51C68 51 84 9 135 33S203 79 274 30" pathLength="100" ng-attr-stroke-dasharray="{{rangeMeters/10}} 100"/>
+        <circle cx="23" cy="51" r="13" fill="currentColor" opacity=".22"/><circle cx="23" cy="51" r="6" fill="currentColor" stroke="white" stroke-width="2"/>
+        <path d="M274 34C271 30 264 23 264 17a10 10 0 1 1 20 0c0 6-7 13-10 17Z" fill="#ff896c" stroke="#743022"/><circle cx="274" cy="17" r="3.5" fill="#4a2331"/>
+      </svg>
+    </div>
+    <div class="place-dialog-value"><label for="distance-meters">{{'DISTANCE_ADDITIONAL'|translate}}</label><span><input id="distance-meters" type="number" required inputmode="numeric" min="1" max="1000" step="1" ng-model="data.meters" ng-change="update()" ng-disabled="data.buying" aria-describedby="distance-hint">m</span></div>
+    <div id="distance-hint" aria-live="polite"><span ng-if="!validMeters()">{{'DISTANCE_INVALID'|translate}}</span></div>
+    <input type="range" min="1" max="1000" step="1" ng-model="rangeMeters" ng-change="update(rangeMeters)" ng-disabled="data.buying" aria-label="{{'DISTANCE_ADDITIONAL'|translate}}" aria-valuetext="{{rangeMeters}} m" style="--lup-fill:{{rangeMeters / 10}}%">
+    <div class="distance-choices">
+      <button type="button" ng-repeat="step in [50,100,250,500]" ng-click="update(step)" aria-pressed="{{data.meters===step}}" ng-disabled="data.buying">{{step}} m</button>
+    </div>
+    <p class="place-dialog-note">{{'DISTANCE_NOTE'|translate}}</p>
+  </div></md-dialog-content>
+  <footer class="place-dialog-actions"><button type="button" ng-click="cancel()" ng-disabled="data.buying">{{'BTN_CANCEL'|translate}}</button><button class="place-dialog-primary" type="submit" ng-disabled="data.buying || distance.$invalid || !validMeters()" aria-busy="{{!!data.buying}}">{{(data.buying ? 'PLACE_LOADING' : 'BTN_BUY')|translate}}<small aria-live="polite" ng-if="validMeters()">{{cost()}} {{'TITLE_CREDITS'|translate}}</small></button></footer>
   </form>
 </md-dialog>
